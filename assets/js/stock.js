@@ -12,7 +12,6 @@ function createLinks(symbol) {
       <li><a href="https://www.barchart.com/stocks/quotes/${symbol}/overview" target="_blank">Barchart</a> [ <a href="https://www.barchart.com/stocks/quotes/${symbol}/analyst-ratings" target="_blank">Analyst Ratings</a> | <a href="https://www.barchart.com/stocks/quotes/${symbol}/earnings-estimates" target="_blank">Analyst Estimates</a> | <a href="https://www.barchart.com/stocks/quotes/${symbol}/options?view=sbs_ohl" target="_blank">Options</a> | <a href="https://www.barchart.com/stocks/quotes/${symbol}/insider-trades" target="_blank">Insider Trading</a> ]</li>
       <li><a href="https://www.dataroma.com/m/stock.php?sym=${symbol}" target="_blank">Dataroma (Holders &amp; Insider Trading)</a></li>
       <li><a href="https://www.earningswhispers.com/stocks/${symbol}" target="_blank">Earnings Whispers</a></li>
-      <li><a href="https://stocksera.pythonanywhere.com/ticker/?quote=${symbol}" target="_blank">Stocksera (Analysis)</a> [ <a href="https://stocksera.pythonanywhere.com/ticker/short_volume/?quote=${symbol}" target="_blank">Short Vol</a> | <a href="https://stocksera.pythonanywhere.com/ticker/options/?quote=${symbol}" target="_blank">Options</a> | <a href="https://stocksera.pythonanywhere.com/ticker/borrowed_shares/?quote=${symbol}" target="_blank">Cost to Borrow</a> ]</li>
 
     </ul>
   `;
