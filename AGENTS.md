@@ -7,8 +7,9 @@ A static, installable site of mobile-friendly tools that run in the browser, ser
 - `index.md`: the tool list. Add a link here for each new tool.
 - `*.md`: one tool per page. Front matter sets the layout, CDN `scripts` and the `handler` name.
 - `*.html`: standalone pages, also with front matter, built on `_layouts/base.html`.
-- `_layouts/`: `base` (head, header, footer, scripts), and on it `default` (text input to output), `supplier` (generate button), `empty`, `index`.
+- `_layouts/`: `base` (head, header, footer, scripts), and on it `default` (text input to output), `supplier` (generate button), `tool` (modes and several fields), `empty`, `index`.
 - `assets/js/handlers.js`: one function per `handler` name; `page.js` wires it to the page.
+- `assets/js/specs/`: for `layout: tool` pages, the fields and results for each `tool` name; `tool-shell.js` builds the controls.
 - `assets/js/tools/`: tool logic as ES modules with no DOM use except where noted. CDN libraries are passed in or read from globals.
 - `assets/js/common.js`: input, output and copy behaviour. Output is always written as text.
 - `assets/js/editor.js`: the DevTools page. It alone runs `localStorage['.profile']`.

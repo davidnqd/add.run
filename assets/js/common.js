@@ -17,6 +17,13 @@ async function show(callback) {
   }
   // A slower, older run must not overwrite a newer result.
   if (run !== latestRun) return;
+  if (failed) {
+    // Clear the old result at once, but wait before reporting, so half-typed input isn't flagged.
+    output.textContent = '';
+    output.classList.remove('error');
+    await new Promise((done) => setTimeout(done, 700));
+    if (run !== latestRun) return;
+  }
   output.textContent = text ?? '';
   output.classList.toggle('error', failed);
 }

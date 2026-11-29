@@ -20,15 +20,22 @@ body {
   flex-flow: column;
 }
 
+header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
 h1 {
   margin: 0;
-  text-align: right;
+  font-size: 1.25rem;
+  line-height: 1.3;
 }
 
 header a {
-  font-size: 2em;
+  flex: 0 0 auto;
   font-weight: bold;
-  float: left;
+  line-height: 2.5rem;
 }
 
 header a:hover {
@@ -47,55 +54,54 @@ main {
   border-radius: 0.3rem;
 }
 
-footer span {
-  float: left;
+/* Tool pages scroll instead of squashing. The widget pages rely on shrinking. */
+main[data-handler] > *, main[data-supplier] > *, main[data-tool] > * {
+  flex-shrink: 0;
 }
 
 footer {
-  text-align: right;
-  background-color: #111;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  line-height: 1.75rem;
+  white-space: nowrap;
 }
 
-textarea, input {
-  outline: none;
+:focus-visible {
+  outline: 2px solid #8fd18f;
+  outline-offset: 1px;
+}
+
+input, select, textarea {
+  font: inherit;
+  color: #e8e8e8;
+  background-color: #1b1b1b;
+  border: 1px solid #777;
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  min-height: 2.75rem;
+  width: 100%;
 }
 
 textarea {
-  white-space: pre;
-  overflow-wrap: normal;
-
-  background-color: transparent;
-  color: #e8e8e8;
-  width: 100%;
-  border: 0;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.9rem;
   height: 10rem;
-  flex: 0 0 auto;
+  resize: vertical;
 }
 
 button {
-  background-color: transparent;
+  font: inherit;
+  background-color: #222;
   cursor: pointer;
   color: #e8e8e8;
-  border: 0;
-  min-width: 3em;
-  min-height: 3em;
-}
-
-input {
-  border: 0;
-  border-radius: 0.3rem;
-}
-
-fieldset {
-  border: 0;
+  border: 1px solid #777;
   border-radius: 0.5rem;
-  background-color: #222222;
-  margin-bottom: 0.5rem;
-}
-
-label {
-  padding-left: 1rem;
-  padding-right: 0.5rem;
+  min-width: 3em;
+  min-height: 2.75rem;
+  padding: 0 1rem;
 }
 
 p {
@@ -105,21 +111,8 @@ p {
   margin-inline-end: 0px;
 }
 
-pre#output {
-  min-height: 8rem;
-  overflow-wrap: normal;
-  height: 100%;
-  resize: both;
-  overflow: auto;
-  background-color: #323232;
-  margin: 0;
-  border-left: 1rem solid #326932;
-  padding-left: 0.5rem;
-  border-radius: 0.5rem;
-}
-
 a {
-  color: #5a965a;
+  color: #6aae6a;
   text-decoration: none;
 }
 
@@ -127,21 +120,100 @@ a:hover {
   text-decoration: underline;
 }
 
-#copy {
-  position: absolute;
-  right: 0;
-  padding: 2px 7px 5px 7px;
-  margin: 5px;
-  background-color: #767676;
-  border: 1px solid;
-  border-radius: 6px;
-  font-size: 0.8rem;
-  z-index: 1;
-  transition: 0.1s;
+/* Padding widens the tap area of links in text without moving the text. */
+main p a, main dd a, footer a, header a {
+  display: inline-block;
+  padding-block: 0.2rem;
 }
-.highlight {
-  position: relative;
-  flex: 2 1 0;
+
+.field-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-block: 0.25rem;
+  color: #bbb;
+  font-size: 0.9rem;
+}
+
+pre#output, .results {
+  margin: 0;
+  padding: 0.6rem;
+  min-height: 2.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background-color: #1b1b1b;
+  border: 1px solid #777;
+  border-left: 0.5rem solid #3d7d3d;
+  border-radius: 0.5rem;
+}
+
+pre#output {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+}
+
+pre#output.error, .results.error {
+  color: #ff9c9c;
+  border-left-color: #c44;
+}
+
+main.supplier pre#output {
+  text-align: center;
+  font-size: 1.1rem;
+}
+
+.generate {
+  flex-shrink: 0;
+  margin-top: 0.75rem;
+  min-height: 3.5rem;
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #6aae6a;
+}
+
+.modes {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.modes button {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 0.4rem;
+  font-size: 0.9rem;
+}
+
+.modes button[aria-pressed="true"] {
+  background-color: #1f3a1f;
+  border-color: #6aae6a;
+  color: #8fd18f;
+}
+
+.drop {
+  border: 2px dashed #777;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+.drop.over {
+  border-color: #8fd18f;
+}
+
+.results dt {
+  color: #aaa;
+  font-size: 0.8rem;
+}
+
+.results dd {
+  margin: 0 0 0.5rem;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+
+.results dl {
+  margin: 0;
 }
 
 /* The snackbar - position it at the bottom and in the middle of the screen */
@@ -179,32 +251,8 @@ a:hover {
   to {bottom: 0; opacity: 0;}
 }
 
-pre#output.error {
-  color: #ff9c9c;
-  border-left-color: #a33;
-  white-space: pre-wrap;
-}
-
-main.supplier pre {
-  text-align: center;
-  font-size: 2rem;
-  padding-top: 0.5rem;
-}
-
-.generate {
-  border: 1px solid;
-  font-weight: bold;
-  font-size: 2rem;
-  border-radius: 0.5rem;
-  min-width: 3rem;
-  line-height: 3rem;
-  margin: 1rem;
-  background-color: #222;
-  color: #5a965a;
-}
-
-body:has(main.index) h1 {
-  text-align: center;
+body:has(main.index) header {
+  justify-content: center;
 }
 
 main.index a {

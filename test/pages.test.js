@@ -7,6 +7,7 @@ import SparkMD5 from 'spark-md5';
 import JSON5 from 'json5';
 import jsyaml from 'js-yaml';
 import { handlers } from '../assets/js/handlers.js';
+import { specs } from '../assets/js/specs/index.js';
 
 Object.assign(globalThis, { SparkMD5, JSON5, jsyaml });
 
@@ -28,6 +29,15 @@ test('every handler named by a page exists', () => {
   const names = pages.map((file) => /^handler: (.+)$/m.exec(read(file))?.[1]).filter(Boolean);
 
   const missing = names.filter((name) => typeof handlers[name] !== 'function');
+
+  assert.ok(names.length > 0);
+  assert.deepEqual(missing, []);
+});
+
+test('every tool named by a page has a spec', () => {
+  const names = pages.map((file) => /^tool: (.+)$/m.exec(read(file))?.[1]).filter(Boolean);
+
+  const missing = names.filter((name) => !specs[name]);
 
   assert.ok(names.length > 0);
   assert.deepEqual(missing, []);

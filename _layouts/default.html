@@ -3,9 +3,8 @@ layout: base
 ---
 <main data-handler="{{ page.handler }}">
   {{ content }}
-  <textarea id="input" name="input" aria-label="Input" placeholder="as you type input here, the output will be shown below" autofocus></textarea>
-  <div class="highlight">
-    <button id="copy" type="button">copy</button>
-    <pre id="output" aria-live="polite"></pre>
-  </div>
+  <div class="field-label"><label for="input">Input</label></div>
+  <textarea id="input" name="input" autofocus></textarea>
+  <div class="field-label"><span>Output</span><button id="copy" type="button">Copy</button></div>
+  <pre id="output" aria-live="polite"></pre>
 </main>
