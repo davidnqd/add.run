@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <title>Stock Macro Resources - add.run</title>
-  <meta name="description" content="Market news, index, futures, crypto, bond and currency quotes.">
+  <meta name="description" content="Market news, index, futures, bond and currency quotes.">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
@@ -27,7 +27,8 @@
       <div class="tradingview-widget-container__widget"></div>
       <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-timeline.js" async>
       {
-      "feedMode": "all_symbols",
+      "feedMode": "market",
+      "market": "stock",
       "colorTheme": "dark",
       "isTransparent": false,
       "displayMode": "regular",
@@ -116,28 +117,6 @@
             {
               "name": "CBOT:ZC1!",
               "displayName": "Corn"
-            }
-          ]
-        },
-        {
-          "name": "Crypto",
-          "originalName": "Crypto",
-          "symbols": [
-            {
-              "name": "BTCUSD",
-              "displayName": "Bitcoin"
-            },
-            {
-              "name": "ETHUSD",
-              "displayName": "Ethereum"
-            },
-            {
-              "name": "SOLUSD",
-              "displayName": "Solana"
-            },
-            {
-              "name": "BTC.D",
-              "displayName": "Bitcoin Dominance"
             }
           ]
         },
