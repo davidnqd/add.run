@@ -15,6 +15,15 @@ const read = (file) => fs.readFileSync(new URL(file, root), 'utf8');
 const pages = fs.readdirSync(root).filter((file) => /\.(md|html)$/.test(file));
 const TEXT = 'héllo <b> & 😀';
 
+// ESLint can't read the front matter Jekyll needs, so the syntax is checked here.
+test('the service worker is valid JavaScript once Jekyll tags are removed', () => {
+  const source = read('sw.js').replace(/^---\n---\n/, '').replace(/{%.*?%}|{{.*?}}/g, '');
+
+  const parse = () => new Function(source);
+
+  assert.doesNotThrow(parse);
+});
+
 test('every handler named by a page exists', () => {
   const names = pages.map((file) => /^handler: (.+)$/m.exec(read(file))?.[1]).filter(Boolean);
 

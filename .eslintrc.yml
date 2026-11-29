@@ -17,10 +17,9 @@ overrides:
   - files: [assets/js/editor.js]
     globals:
       showSnackbar: readonly
-  - files: [assets/js/tools/regex.worker.js, sw.js]
+  - files: [assets/js/tools/regex.worker.js]
     env:
       worker: true
-      serviceworker: true
   - files: [test/*.js]
     env:
       node: true

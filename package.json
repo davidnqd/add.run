@@ -5,7 +5,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "lint": "eslint assets/js test sw.js",
+    "lint": "eslint assets/js test",
     "test": "node --test"
   },
   "devDependencies": {
