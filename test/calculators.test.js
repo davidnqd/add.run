@@ -13,7 +13,7 @@ import { validateDocument } from '../src/lib/calculators/data.js';
 import { brief, createHistory, LIMIT, memoryStorage } from '../src/lib/history.js';
 import { evaluate, formatNumber } from '../src/lib/tools/expression.js';
 import { isoInZone, parseInZone, zonedInstant } from '../src/lib/tools/time.js';
-import { describeErrors, schemaAddress, schemaDraft } from '../src/lib/tools/schema.js';
+import { builtInSchema, describeErrors, schemaAddress, schemaDraft } from '../src/lib/tools/schema.js';
 
 Object.assign(globalThis, { cronstrue, SparkMD5, JSON5, jsyaml, Papa, Diff });
 
@@ -443,4 +443,29 @@ test('count is no longer a separate mode', () => {
   const found = modes.includes('count');
 
   assert.equal(found, false);
+});
+
+for (const [address, expected] of [
+  ['https://json-schema.org/draft/2020-12/schema', 'https://json-schema.org/draft/2020-12/schema'],
+  ['https://json-schema.org/draft/2019-09/schema#', 'https://json-schema.org/draft/2019-09/schema'],
+  ['https://json-schema.org/draft-07/schema', 'http://json-schema.org/draft-07/schema'],
+  ['https://example.com/schema', undefined],
+]) {
+  test(`built-in definition for ${address}`, () => {
+    const given = address;
+
+    const found = builtInSchema(given);
+
+    assert.equal(found, expected);
+  });
+}
+
+test('a schema document is checked against the built-in definition without a download', async () => {
+  const asked = [];
+  const values = { document: '$schema: http://json-schema.org/draft-07/schema#\ntype: string', schema: '' };
+
+  const outcome = await validateDocument(values, { ask: fakeWorkers(asked) });
+
+  assert.deepEqual(asked.map(([worker]) => worker), ['schema.worker.js']);
+  assert.deepEqual(outcome, [['Result', 'Valid']]);
 });

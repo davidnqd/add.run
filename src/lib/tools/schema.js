@@ -7,6 +7,15 @@ export const VALIDATORS = {
   '2020-12': { global: 'ajv2020', src: `${AJV}ajv2020.min.js`, integrity: 'sha512-p5sFpd2pipqqvDr+bipEI4bGzNEE24IPv3NQtNcQeh+FAnFKBD8JaUpmKfoznN3vi2SGBEFusWxWARbfDyYjtg==' },
 };
 
+// The official definitions of JSON Schema itself, which Ajv has built in.
+const BUILT_IN = ['http://json-schema.org/draft-07/schema', 'https://json-schema.org/draft/2019-09/schema', 'https://json-schema.org/draft/2020-12/schema'];
+
+// The built-in definition an address names, however it is written.
+export function builtInSchema(address) {
+  const bare = (url) => url.replace(/^https?:/, '').replace(/#$/, '');
+  return typeof address === 'string' ? BUILT_IN.find((id) => bare(id) === bare(address)) : undefined;
+}
+
 export function schemaDraft(schema) {
   const declared = String(schema?.$schema ?? '');
   if (declared.includes('draft-04')) throw new Error('Draft-04 schemas are not supported');

@@ -9,7 +9,9 @@ self.onmessage = async ({ data: { validator, schema, document } }) => {
     // The draft already chose the validator, so the declaration itself is dropped.
     const copy = typeof schema === 'object' ? { ...schema } : schema;
     delete copy.$schema;
-    const validate = new Ajv({ allErrors: true, strict: false, validateSchema: false, logger: false }).compile(copy);
+    const ajv = new Ajv({ allErrors: true, strict: false, validateSchema: false, logger: false });
+    // Ajv refuses a second copy of a definition it already holds, so use its own.
+    const validate = (typeof copy.$id === 'string' && ajv.getSchema(copy.$id)) || ajv.compile(copy);
     const valid = validate(document);
     self.postMessage({ valid, errors: (validate.errors ?? []).slice(0, 100).map(({ instancePath, message, params }) => ({ instancePath, message, params })) });
   } catch (error) {

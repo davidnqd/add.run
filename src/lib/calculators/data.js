@@ -1,6 +1,6 @@
 // Never saved to the device: documents can hold secrets.
 import { convertData } from '../tools/data.js';
-import { describeErrors, schemaAddress, schemaDraft, VALIDATORS } from '../tools/schema.js';
+import { builtInSchema, describeErrors, schemaAddress, schemaDraft, VALIDATORS } from '../tools/schema.js';
 import { askWorker } from '../run-worker.js';
 import { brief } from '../history.js';
 
@@ -10,7 +10,11 @@ const libraries = () => ({ jsyaml: globalThis.jsyaml, JSON5: globalThis.JSON5, P
 export async function validateDocument({ document: text, schema: pasted }, { confirmed, ask = askWorker } = {}) {
   const data = globalThis.jsyaml.load(text);
   let schemaText = pasted;
-  if (!pasted.trim()) {
+  // A document that is itself a schema names a built-in definition: nothing to download.
+  const builtIn = !pasted.trim() && builtInSchema(data?.$schema);
+  if (builtIn) {
+    schemaText = JSON.stringify({ $schema: builtIn, $id: builtIn });
+  } else if (!pasted.trim()) {
     const url = schemaAddress(data);
     // Nothing is downloaded until this exact address has been confirmed.
     if (confirmed !== url) {
