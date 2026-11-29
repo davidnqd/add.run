@@ -10,6 +10,7 @@ import { ShareDialog } from './ShareDialog.jsx';
 import { SharedResult } from './SharedResult.jsx';
 import { Spotlight } from './Spotlight.jsx';
 import { TipCup } from './TipJar.jsx';
+import { SiteShare } from './SiteShare.jsx';
 import { SearchButton } from './Bar.jsx';
 import { readShared } from '../share.js';
 
@@ -104,6 +105,7 @@ export function App() {
           </div>
           <nav class="bar" aria-label="Controls">
             <span class="copyright">© {new Date().getFullYear()} David Duong</span>
+            <SiteShare />
             <TipCup />
             <SearchButton />
           </nav>

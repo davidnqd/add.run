@@ -280,6 +280,18 @@ test('a script does not run until Run is pressed', async ({ page }) => {
   await expect(entries(page)).toHaveCount(0);
 });
 
+test('the home page shares the site address', async ({ page }) => {
+  // Without a system share sheet, the link itself is shown.
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'share', { value: undefined }); });
+  await page.goto('/');
+
+  await page.getByRole('button', { name: 'Share add.run' }).click();
+
+  const dialog = page.getByRole('dialog', { name: 'Share link' });
+  await expect(dialog.getByRole('link')).toHaveAttribute('href', 'https://add.run/');
+  await expect(dialog).toContainText('Share add.run with this link.');
+});
+
 test('search opens a tool by name', async ({ page, isMobile }) => {
   await page.goto('/');
   if (isMobile) await page.getByRole('button', { name: 'Search tools' }).click();
