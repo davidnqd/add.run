@@ -13,6 +13,8 @@ const { pages } = read('./src/routes.yml');
 const libraries = [...read('./src/libraries.yml'), ...Object.values(VALIDATORS)];
 
 export default defineConfig({
+  // Lets other devices on the local network open `npm run preview -- --host` by a .local name.
+  preview: { allowedHosts: ['.local'] },
   build: {
     // Nothing inline: the Content Security Policy forbids it.
     modulePreload: { polyfill: false },
