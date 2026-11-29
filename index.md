@@ -11,6 +11,7 @@ Calculators:
 [Date Calculator](/date)
 [Number Calculator](/number)
 [String Calculator](/string)
+[Data Calculator](/data)
 
 JavaScript:
 

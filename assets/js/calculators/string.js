@@ -1,86 +1,52 @@
 // No history: inputs here can be tokens or secrets.
 import * as enc from '../tools/encoding.js';
 import { digest, SHA_ALGORITHMS } from '../tools/digest.js';
-import { convertData } from '../tools/data.js';
 import { diffText } from '../tools/diff.js';
 import { runRegexInWorker } from '../tools/regex.js';
 import { countText, toCamelCase, toKebabCase, toSnakeCase } from '../tools/text.js';
-import { describeErrors, schemaAddress, schemaDraft, VALIDATORS } from '../tools/schema.js';
-import { askWorker } from '../run-worker.js';
 
-const FORMAT_LIBRARIES = { json: 'json5', yaml: 'js-yaml', csv: 'PapaParse' };
 const input = (label = 'Text') => ({ id: 'input', label, type: 'textarea', optional: true });
-const direction = { id: 'direction', label: 'Direction', type: 'actions', options: ['encode', 'decode'] };
-const codec = (id, label, encode, decode) => ({
-  id,
-  label,
-  fields: [input('Input'), direction],
-  run: (values) => [['Output', (values.direction === 'decode' ? decode : encode)(values.input)]],
-});
+const hashes = ['MD5', ...SHA_ALGORITHMS];
+const hash = async (name, value) => [name, name === 'MD5' ? globalThis.SparkMD5.hash(value) : await digest(name, value)];
 
-const libraries = () => ({ jsyaml: globalThis.jsyaml, JSON5: globalThis.JSON5, Papa: globalThis.Papa });
-
-export async function validateDocument({ document: text, schema: pasted }, { confirmed, ask = askWorker } = {}) {
-  const data = globalThis.jsyaml.load(text);
-  let schemaText = pasted;
-  if (!pasted.trim()) {
-    const url = schemaAddress(data);
-    // Nothing is downloaded until this exact address has been confirmed.
-    if (confirmed !== url) {
-      return { confirm: { token: url, message: `Download the schema from ${url}? Your document is not sent.`, label: 'Fetch and validate' } };
-    }
-    schemaText = (await ask(new URL('../schema-fetch.worker.js', import.meta.url), { url })).text;
-  }
-  const schema = globalThis.jsyaml.load(schemaText);
-  if (!schema || (typeof schema !== 'object' && typeof schema !== 'boolean')) throw new Error('The schema is not an object');
-  const result = await ask(new URL('../schema.worker.js', import.meta.url), { validator: VALIDATORS[schemaDraft(schema)], schema, document: data });
-  return result.valid
-    ? [['Result', 'Valid']]
-    : [['Result', `Invalid: ${result.errors.length} error${result.errors.length === 1 ? '' : 's'}`], ...describeErrors(result.errors)];
-}
+const CODECS = {
+  'base64-encode': ['Base64', enc.base64Encode],
+  'base64-decode': ['Text', enc.base64Decode],
+  'url-encode': ['URL encoded', enc.urlEncode],
+  'url-decode': ['Text', enc.urlDecode],
+  'hex-encode': ['Hex', enc.bytesToHex],
+  'hex-decode': ['Text', (value) => enc.fromBytes(enc.hexToBytes(value))],
+};
+const pair = (name, id) => ({ name, buttons: [[`${id}-encode`, 'Encode'], [`${id}-decode`, 'Decode']] });
+// One pill of buttons per group, side by side. A group without a name takes a whole row.
+const OPERATIONS = [
+  pair('Base64', 'base64'),
+  pair('URL', 'url'),
+  pair('Hex', 'hex'),
+  { name: 'Hash', buttons: [['SHA-256', 'SHA-256'], ['MD5', 'MD5']] },
+  { buttons: [['all', 'All'], ['SHA-1', 'SHA-1'], ['SHA-384', 'SHA-384'], ['SHA-512', 'SHA-512']] },
+];
 
 export const string = {
   id: 'string',
   history: false,
   functions: [
-    codec('base64', 'Base64', enc.base64Encode, enc.base64Decode),
-    codec('url', 'URL encoding', enc.urlEncode, enc.urlDecode),
-    codec('hex', 'Hex', enc.bytesToHex, (value) => enc.fromBytes(enc.hexToBytes(value))),
     {
-      id: 'hash',
-      label: 'Hash',
-      libraries: ({ algorithm }) => (['all', 'MD5'].includes(algorithm) ? ['spark-md5'] : []),
+      id: 'quick',
+      label: 'Encode and hash',
+      libraries: ({ operation }) => (['all', 'MD5'].includes(operation) ? ['spark-md5'] : []),
       fields: [
-        input('Text'),
-        { id: 'algorithm', label: 'Algorithm', type: 'actions', options: ['all', 'MD5', ...SHA_ALGORITHMS] },
+        { id: 'input', label: 'Text', type: 'text', optional: true },
+        { id: 'operation', type: 'operations', groups: OPERATIONS, options: OPERATIONS.flatMap((group) => group.buttons.map(([value]) => value)) },
       ],
       // SparkMD5 is the global from its CDN script.
-      async run({ input: value, algorithm }) {
-        const wanted = algorithm === 'all' ? ['MD5', ...SHA_ALGORITHMS] : [algorithm];
-        return Promise.all(wanted.map(async (name) => [name, name === 'MD5' ? globalThis.SparkMD5.hash(value) : await digest(name, value)]));
+      async run({ input: value, operation }) {
+        if (CODECS[operation]) {
+          const [label, convert] = CODECS[operation];
+          return [[label, convert(value)]];
+        }
+        return Promise.all((operation === 'all' ? hashes : [operation]).map((name) => hash(name, value)));
       },
-    },
-    {
-      id: 'convert',
-      label: 'JSON, YAML, CSV',
-      libraries: ({ from, to }) => [...new Set([FORMAT_LIBRARIES[from], FORMAT_LIBRARIES[to]])],
-      fields: [
-        input('Input'),
-        { id: 'from', label: 'From', type: 'select', options: ['json', 'yaml', 'csv'] },
-        { id: 'to', label: 'To', type: 'select', options: ['yaml', 'json', 'csv'] },
-        { id: 'layout', label: 'JSON layout', type: 'select', options: ['indented', 'compact'] },
-      ],
-      run: ({ input: value, from, to, layout }) => [['Output', convertData(value, from, to, { ...libraries(), minify: layout === 'compact' })]],
-    },
-    {
-      id: 'validate',
-      label: 'Validate against a schema',
-      libraries: ['js-yaml'],
-      fields: [
-        { id: 'document', label: 'Document (YAML or JSON)', type: 'textarea' },
-        { id: 'schema', label: 'Schema (empty uses the document\'s "$schema")', type: 'textarea', optional: true },
-      ],
-      run: validateDocument,
     },
     {
       id: 'regex',

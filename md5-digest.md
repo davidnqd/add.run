@@ -3,9 +3,9 @@ layout: calculator
 title: MD5 Digest
 description: Generate an MD5 digest
 calculator: string
-function: hash
+function: quick
 presets:
-  algorithm: MD5
+  operation: MD5
 ---
 
 Part of the [String Calculator](/string).

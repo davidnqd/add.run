@@ -70,6 +70,32 @@ function actions(field) {
   return { nodes: [element('div', { className }, ...buttons)], unlabelled: true, set, read: () => chosen };
 }
 
+// Named pills of action buttons, side by side, all acting on the same input.
+function operations(field) {
+  let chosen = field.options[0];
+  const buttons = [];
+  const set = (value) => {
+    if (!field.options.includes(value)) return;
+    chosen = value;
+    buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.value === value)));
+  };
+  const groups = field.groups.map(({ name, buttons: choices }) => {
+    const pill = element('div', { className: 'pill' }, ...choices.map(([value, text]) => {
+      const button = element('button', { type: 'button', textContent: text, value });
+      if (name && text !== name) button.setAttribute('aria-label', `${name} ${text}`);
+      button.addEventListener('click', () => {
+        set(value);
+        button.form.requestSubmit();
+      });
+      buttons.push(button);
+      return button;
+    }));
+    return element('div', { className: name ? 'group' : 'group wide' }, ...(name ? [element('span', { textContent: name })] : []), pill);
+  });
+  set(resolve(field.value) ?? chosen);
+  return { nodes: [element('div', { className: 'operations' }, ...groups)], unlabelled: true, set, read: () => chosen };
+}
+
 function segmented(field, id, options) {
   const inputs = options.map((option) => element('input', { type: 'radio', name: id, value: option }));
   const set = (value) => inputs.forEach((input) => { if (input.value === value) input.checked = true; });
@@ -83,6 +109,7 @@ function segmented(field, id, options) {
 
 function control(field, id) {
   if (field.type === 'actions') return actions(field);
+  if (field.type === 'operations') return operations(field);
   if (field.type === 'select') {
     const options = resolve(field.options);
     if (options.length <= SEGMENTS) return segmented(field, id, options);
@@ -211,7 +238,7 @@ export function mountCalculator(root, calculator, { functionId, presets, query, 
     };
     fields.replaceChildren(...controls.flatMap(([field, c]) => [...label(field, c), ...c.nodes]));
     // The keypad carries its own Run key, and action buttons replace it.
-    run.hidden = current.fields.some((field) => ['keypad', 'actions'].includes(field.type));
+    run.hidden = current.fields.some((field) => ['keypad', 'actions', 'operations'].includes(field.type));
   }
 
   function list() {

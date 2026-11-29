@@ -9,7 +9,7 @@ import jsyaml from 'js-yaml';
 import Papa from 'papaparse';
 import * as Diff from 'diff';
 import { calculators } from '../assets/js/calculators/index.js';
-import { validateDocument } from '../assets/js/calculators/string.js';
+import { validateDocument } from '../assets/js/calculators/data.js';
 import { createHistory, LIMIT } from '../assets/js/history.js';
 import { evaluate, formatNumber } from '../assets/js/tools/expression.js';
 import { isoInZone, parseInZone, zonedInstant } from '../assets/js/tools/time.js';
@@ -164,33 +164,51 @@ test('number bases', async () => {
 const TEXT = 'héllo <b> & 😀';
 for (const [name, algorithm] of [['MD5', 'md5'], ['SHA-1', 'sha1'], ['SHA-256', 'sha256'], ['SHA-384', 'sha384'], ['SHA-512', 'sha512']]) {
   test(`${name} matches the reference implementation`, async () => {
-    const values = { input: TEXT, algorithm: name };
+    const values = { input: TEXT, operation: name };
 
-    const rows = await run('string', 'hash', values);
+    const rows = await run('string', 'quick', values);
 
     assert.equal(rows[name], createHash(algorithm).update(TEXT).digest('hex'));
   });
 }
 
-for (const [fn, direction, input, expected] of [
-  ['base64', 'encode', TEXT, Buffer.from(TEXT).toString('base64')],
-  ['base64', 'decode', 'aGk', 'hi'],
-  ['url', 'encode', 'a b&c', 'a%20b%26c'],
-  ['hex', 'decode', '68c3a9', 'hé'],
+test('all hashes are listed together', async () => {
+  const values = { input: 'abc', operation: 'all' };
+
+  const rows = await run('string', 'quick', values);
+
+  assert.deepEqual(Object.keys(rows), ['MD5', 'SHA-1', 'SHA-256', 'SHA-384', 'SHA-512']);
+});
+
+for (const [operation, input, label, expected] of [
+  ['base64-encode', TEXT, 'Base64', Buffer.from(TEXT).toString('base64')],
+  ['base64-decode', 'aGk', 'Text', 'hi'],
+  ['url-encode', 'a b&c', 'URL encoded', 'a%20b%26c'],
+  ['url-decode', 'a%20b', 'Text', 'a b'],
+  ['hex-encode', 'hé', 'Hex', '68c3a9'],
+  ['hex-decode', '68c3a9', 'Text', 'hé'],
 ]) {
-  test(`${fn} ${direction}`, async () => {
-    const values = { input, direction };
+  test(operation, async () => {
+    const values = { input, operation };
 
-    const rows = await run('string', fn, values);
+    const rows = await run('string', 'quick', values);
 
-    assert.equal(rows.Output, expected);
+    assert.equal(rows[label], expected);
   });
 }
+
+test('the String calculator opens on a single-line input', () => {
+  const [first] = calculators.string.functions;
+
+  const field = first.fields[0];
+
+  assert.deepEqual([first.id, field.type], ['quick', 'text']);
+});
 
 test('JSON5 converts to YAML', async () => {
   const values = { input: '{a: 1, "b": [2]}', from: 'json', to: 'yaml', layout: 'indented' };
 
-  const rows = await run('string', 'convert', values);
+  const rows = await run('data', 'convert', values);
 
   assert.equal(rows.Output, 'a: 1\nb:\n  - 2\n');
 });
@@ -198,7 +216,7 @@ test('JSON5 converts to YAML', async () => {
 test('YAML converts to compact JSON', async () => {
   const values = { input: 'a: 1', from: 'yaml', to: 'json', layout: 'compact' };
 
-  const rows = await run('string', 'convert', values);
+  const rows = await run('data', 'convert', values);
 
   assert.equal(rows.Output, '{"a":1}');
 });
@@ -327,14 +345,6 @@ test('no calculator takes files before the isolation moves', () => {
   const taking = functions.filter((f) => f.fields.some((field) => field.type === 'file'));
 
   assert.deepEqual(taking, []);
-});
-
-test('every hash algorithm has its own button', () => {
-  const field = calculators.string.functions.find((f) => f.id === 'hash').fields.find((f) => f.id === 'algorithm');
-
-  const buttons = [field.type, field.options];
-
-  assert.deepEqual(buttons, ['actions', ['all', 'MD5', 'SHA-1', 'SHA-256', 'SHA-384', 'SHA-512']]);
 });
 
 test('only the date and number calculators keep history', () => {

@@ -351,6 +351,30 @@ form {
   text-transform: capitalize;
 }
 
+.operations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.operations .group > span {
+  display: block;
+  margin-bottom: 0.2rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.operations .wide {
+  grid-column: 1 / -1;
+}
+
+.operations button {
+  font-size: 0.9rem;
+  padding: 0 0.25rem;
+}
+
 .run {
   background-color: var(--primary);
   border-color: var(--primary);

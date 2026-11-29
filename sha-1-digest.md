@@ -3,9 +3,9 @@ layout: calculator
 title: SHA-1 Digest
 description: Generate a SHA-1 Digest
 calculator: string
-function: hash
+function: quick
 presets:
-  algorithm: SHA-1
+  operation: SHA-1
 ---
 
 Part of the [String Calculator](/string).

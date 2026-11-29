@@ -2,7 +2,7 @@
 layout: calculator
 title: YAML to JSON Converter
 description: Converts YAML to JSON in your browser.
-calculator: string
+calculator: data
 function: convert
 presets:
   from: yaml
@@ -10,4 +10,4 @@ presets:
   layout: compact
 ---
 
-Part of the [String Calculator](/string).
+Part of the [Data Calculator](/data).

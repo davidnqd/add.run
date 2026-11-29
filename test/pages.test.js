@@ -50,7 +50,7 @@ const libraries = yaml.load(read('_data/libraries.yml'));
 
 test('every library a calculator asks for is listed', () => {
   const names = new Set(libraries.map((library) => library.name));
-  const values = [{ algorithm: 'all', from: 'json', to: 'yaml' }, { algorithm: 'MD5', from: 'csv', to: 'csv' }];
+  const values = [{ operation: 'all', from: 'json', to: 'yaml' }, { operation: 'MD5', from: 'csv', to: 'csv' }];
 
   const asked = Object.values(calculators).flatMap((c) => c.functions)
     .flatMap((f) => (typeof f.libraries === 'function' ? values.flatMap(f.libraries) : f.libraries ?? []));

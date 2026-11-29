@@ -3,9 +3,9 @@ layout: calculator
 title: SHA-512 Digest
 description: Generate a SHA-512 Digest
 calculator: string
-function: hash
+function: quick
 presets:
-  algorithm: SHA-512
+  operation: SHA-512
 ---
 
 Part of the [String Calculator](/string).
