@@ -88,12 +88,12 @@ export function App() {
               {shared && <SharedResult result={shared} onClose={() => setShared(null)} />}
               <Home sections={routes.sections} />
             </main>
-            <footer>
-              <TipCup />
-              <span>· © {new Date().getFullYear()} David Duong</span>
-            </footer>
           </div>
-          <nav class="bar" aria-label="Controls"><SearchButton /></nav>
+          <nav class="bar" aria-label="Controls">
+            <span class="copyright">© {new Date().getFullYear()} David Duong</span>
+            <TipCup />
+            <SearchButton />
+          </nav>
         </>
       )}
       {update && (

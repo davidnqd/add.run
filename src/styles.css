@@ -553,8 +553,9 @@ main.index h1 {
   font-size: 2rem;
 }
 
-main.index + footer {
-  margin-top: 0.25rem;
+.bar .copyright {
+  margin: 0 auto 0 0.25rem;
+  font-size: 0.8rem;
 }
 
 main.index {

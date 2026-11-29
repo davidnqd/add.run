@@ -169,6 +169,19 @@ test('the main text box is named by its placeholder, without a visible label', a
   await expect(page.locator('.inputs .field-label')).toHaveCount(0);
 });
 
+test('the home page keeps the copyright, tip jar and search on one line', async ({ page }) => {
+  await page.goto('/');
+  const bar = page.locator('.bar');
+
+  const boxes = await Promise.all([bar.locator('.copyright'), bar.getByRole('link', { name: 'Tip Jar' }), bar.getByRole('button', { name: 'Search tools' })].map((part) => part.boundingBox()));
+
+  const [text, cup, search] = boxes;
+  const middle = (box) => box.y + box.height / 2;
+  expect(Math.abs(middle(text) - middle(search))).toBeLessThan(4);
+  expect(Math.abs(middle(cup) - middle(search))).toBeLessThan(4);
+  expect(search.x - (cup.x + cup.width)).toBeLessThan(24);
+});
+
 test('search opens a tool by name', async ({ page, isMobile }) => {
   await page.goto('/');
   if (isMobile) await page.getByRole('button', { name: 'Search tools' }).click();
