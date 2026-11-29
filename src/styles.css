@@ -153,6 +153,15 @@ input, select, textarea {
   width: 100%;
 }
 
+/* iOS sizes its own date controls wider than the width given unless their look is reset. */
+input[type="date"], input[type="datetime-local"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
 /* Text under 16px makes iOS zoom in on focus. */
 textarea {
   font-family: ui-monospace, Menlo, Consolas, monospace;

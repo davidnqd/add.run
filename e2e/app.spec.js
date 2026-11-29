@@ -166,3 +166,14 @@ test('the controls sit at the bottom right without covering anything', async ({ 
   expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
+
+for (const address of ['/date?mode=difference', '/date?mode=convert', '/date?mode=countdown']) {
+  test(`nothing on ${address} is wider than the screen`, async ({ page }) => {
+    await page.goto(address);
+    await expect(page.locator('.inputs')).toBeVisible();
+
+    const wide = await page.locator('.inputs').evaluate((form) => form.scrollWidth - form.clientWidth);
+
+    expect(wide).toBe(0);
+  });
+}
