@@ -1,5 +1,5 @@
 import { Keypad } from './Keypad.jsx';
-import { resolve, SEGMENTS } from '../form.js';
+import { resolve, rowsFor, SEGMENTS } from '../form.js';
 
 const caption = (field, option) => field.captions?.[option] ?? option;
 
@@ -17,8 +17,8 @@ export function Field({ field, value, onChange, onRun }) {
   if (field.type === 'operations') {
     return (
       <div class="operations">
-        {field.groups.map(({ name, buttons, separate }) => (
-          <div key={name} class={separate ? 'group wide' : 'group'}>
+        {field.groups.map(({ name, buttons, separate, wide }) => (
+          <div key={name} class={separate || wide ? 'group wide' : 'group'}>
             <span>{name}</span>
             <div class={separate ? 'buttons' : 'pill'}>
               {buttons.map(([option, text]) => (
@@ -63,13 +63,29 @@ export function Field({ field, value, onChange, onRun }) {
         </select>
       )}
       {field.type === 'textarea' && <textarea {...common} />}
+      {field.type === 'autotext' && (
+        <textarea
+          {...common}
+          class="auto"
+          rows={rowsFor(value)}
+          wrap="off"
+          enterkeyhint="go"
+          // Enter runs, as in a one-line box. Shift with Enter starts a new line.
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && !event.shiftKey && !event.ctrlKey && !event.metaKey) {
+              event.preventDefault();
+              event.currentTarget.form.requestSubmit();
+            }
+          }}
+        />
+      )}
       {field.type === 'keypad' && (
         <>
           <input {...common} type="text" inputMode="decimal" />
           <Keypad value={value} onChange={onChange} />
         </>
       )}
-      {!options && field.type !== 'textarea' && field.type !== 'keypad' && <input {...common} type={field.type ?? 'text'} />}
+      {!options && !['textarea', 'autotext', 'keypad'].includes(field.type) && <input {...common} type={field.type ?? 'text'} />}
     </>
   );
 }

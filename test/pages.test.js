@@ -6,7 +6,7 @@ import yaml from 'js-yaml';
 import { calculators } from '../src/lib/calculators/index.js';
 import { VALIDATORS } from '../src/lib/tools/schema.js';
 import { findPage } from '../src/router.js';
-import { reuseTarget, startingValues, takesQuery } from '../src/form.js';
+import { reuseTarget, rowsFor, startingValues, takesQuery } from '../src/form.js';
 import { pageHtml } from '../build/pages.js';
 
 const root = new URL('..', import.meta.url);
@@ -138,7 +138,8 @@ for (const [name, calculator, id, rows, expected] of [
   ['an encoded string', 'string', 'quick', [['Base64', 'YWJj']], 'input'],
   ['a keypad result', 'number', 'keypad', [['Result', '42']], 'expression'],
   ['converted data with line breaks', 'data', 'convert', [['Output', 'a: 1\n']], 'input'],
-  ['line breaks and a single-line input', 'string', 'quick', [['Text', 'a\nb']], undefined],
+  ['line breaks in the growing box', 'string', 'quick', [['Text', 'a\nb']], 'input'],
+  ['line breaks and a single-line field', 'number', 'units', [['cm', 'a\nb']], undefined],
   ['several results', 'string', 'quick', [['MD5', 'a'], ['SHA-1', 'b']], undefined],
   ['no result yet', 'string', 'quick', [], undefined],
   ['a mode with two inputs', 'string', 'diff', [['Differences', 'x']], undefined],
@@ -149,5 +150,15 @@ for (const [name, calculator, id, rows, expected] of [
     const field = reuseTarget(mode, rows);
 
     assert.equal(field?.id, expected);
+  });
+}
+
+for (const [name, text, expected] of [['one line', 'abc', 1], ['three lines', 'a\nb\nc', 3], ['a long paste', 'x\n'.repeat(40), 10]]) {
+  test(`the box has the rows for ${name}`, () => {
+    const given = text;
+
+    const rows = rowsFor(given);
+
+    assert.equal(rows, expected);
   });
 }

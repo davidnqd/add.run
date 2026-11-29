@@ -155,6 +155,10 @@ textarea {
   resize: vertical;
 }
 
+textarea.auto {
+  height: auto;
+}
+
 button {
   font: inherit;
   background-color: var(--button);

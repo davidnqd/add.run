@@ -222,7 +222,7 @@ test('the String calculator opens on a single-line input', () => {
 
   const field = first.fields[0];
 
-  assert.deepEqual([first.id, field.type], ['quick', 'text']);
+  assert.deepEqual([first.id, field.type], ['quick', 'autotext']);
 });
 
 test('JSON5 converts to YAML', async () => {
@@ -423,13 +423,19 @@ for (const bad of ['0101', '0000000x', '012345678']) {
   });
 }
 
-test('count is a button on the main screen', async () => {
-  const values = { input: 'two words', operation: 'count' };
+for (const [operation, label, expected] of [
+  ['count-characters', 'Characters', 13],
+  ['count-words', 'Words', 3],
+  ['count-lines', 'Lines', 2],
+]) {
+  test(`${operation} gives that one number`, async () => {
+    const values = { input: 'one two\nthree', operation };
 
-  const rows = await run('string', 'quick', values);
+    const rows = await run('string', 'quick', values);
 
-  assert.deepEqual(rows, { Words: 2, Characters: 9, 'Without spaces': 8, 'Reading minutes': 1 });
-});
+    assert.deepEqual(rows, { [label]: expected });
+  });
+}
 
 test('count is no longer a separate mode', () => {
   const modes = calculators.string.functions.map((mode) => mode.id);

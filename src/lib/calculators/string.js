@@ -22,6 +22,7 @@ const CODECS = {
   'binary-decode': ['Text', (value) => enc.fromBytes(enc.binaryToBytes(value))],
 };
 const pair = (name, id) => ({ name, buttons: [[`${id}-encode`, 'Encode'], [`${id}-decode`, 'Decode']] });
+const COUNTS = { 'count-characters': ['Characters', 'characters'], 'count-words': ['Words', 'words'], 'count-lines': ['Lines', 'lines'] };
 // One group of buttons per heading, side by side.
 const OPERATIONS = [
   pair('Base64', 'base64'),
@@ -29,8 +30,8 @@ const OPERATIONS = [
   pair('Hex', 'hex'),
   pair('Binary', 'binary'),
   // This one needs no input.
-  { name: 'Generate UUID', buttons: [['uuid-v4', 'v4'], ['uuid-v7', 'v7']] },
-  { name: 'Text', buttons: [['count', 'Count']] },
+  { name: 'Generate UUID', wide: true, buttons: [['uuid-v4', 'v4'], ['uuid-v7', 'v7']] },
+  { name: 'Count', wide: true, buttons: [['count-characters', 'Characters'], ['count-words', 'Words'], ['count-lines', 'Lines']] },
   // One-way functions get a button each rather than a shared pill.
   { name: 'Hash', separate: true, buttons: ['MD5', ...SHA_ALGORITHMS, 'all'].map((name) => [name, name === 'all' ? 'All' : name]) },
 ];
@@ -42,14 +43,15 @@ export const string = {
     {
       id: 'quick',
       label: 'Encode, hash and count',
+      // Looks like one line, and grows when the text has line breaks.
       libraries: ({ operation }) => (['all', 'MD5'].includes(operation) ? ['spark-md5'] : []),
       fields: [
-        { id: 'input', label: 'Text', type: 'text', optional: true },
+        { id: 'input', label: 'Text', type: 'autotext', optional: true },
         { id: 'operation', type: 'operations', groups: OPERATIONS, options: OPERATIONS.flatMap((group) => group.buttons.map(([value]) => value)) },
       ],
       expression({ input: value, operation }) {
         if (operation.startsWith('uuid-')) return `UUID ${operation.slice(5)}`;
-        if (operation === 'count') return `Count of ${brief(value) || 'empty text'}`;
+        if (COUNTS[operation]) return `${COUNTS[operation][0]} in ${brief(value) || 'empty text'}`;
         const name = operation === 'all' ? 'All hashes' : operation.replace(/^(base64|url|hex|binary)-/, (match, kind) => `${{ base64: 'Base64', url: 'URL', hex: 'Hex', binary: 'Binary' }[kind]} `);
         return `${name} of ${brief(value) || 'empty text'}`;
       },
@@ -57,10 +59,9 @@ export const string = {
       async run({ input: value, operation }) {
         if (operation === 'uuid-v4') return [['UUID', uuidv4()]];
         if (operation === 'uuid-v7') return [['UUID', uuidv7()]];
-        if (operation === 'count') {
-          // The input is a single line, so lines aren't counted.
-          const c = countText(value);
-          return [['Words', c.words], ['Characters', c.characters], ['Without spaces', c.charactersNoSpaces], ['Reading minutes', c.readingMinutes]];
+        if (COUNTS[operation]) {
+          const [label, key] = COUNTS[operation];
+          return [[label, countText(value)[key]]];
         }
         if (CODECS[operation]) {
           const [label, convert] = CODECS[operation];
