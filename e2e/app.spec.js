@@ -222,6 +222,64 @@ test('a page has its heading and text before any script runs', async ({ browser,
   await context.close();
 });
 
+test('a result shows while typing, and only Run adds it to history', async ({ page }) => {
+  await page.goto('/calculator');
+  const box = page.locator('#field-expression');
+
+  await box.fill('6*7');
+  await expect(entries(page)).toContainText(['42']);
+  await box.fill('6*8');
+  await expect(entries(page)).toContainText(['48']);
+  await expect(entries(page)).toHaveCount(1);
+  await run(page);
+  await box.fill('6*9');
+
+  await expect(entries(page)).toContainText(['48', '54']);
+});
+
+test('Run pressed straight after typing is kept in history', async ({ page }) => {
+  await page.goto('/calculator');
+
+  await page.locator('#field-expression').fill('2+2');
+  await run(page);
+  // Longer than the pause that shows a live result.
+  await page.waitForTimeout(600);
+
+  await expect(entries(page)).toHaveCount(1);
+  await expect(page.locator('.tape > li.preview')).toHaveCount(0);
+});
+
+test('a button that runs at once gives one result', async ({ page }) => {
+  await page.goto('/md5-digest');
+  await page.getByRole('textbox', { name: 'Text' }).fill('abc');
+
+  await page.locator('.operations button[value="MD5"]').click();
+  await page.waitForTimeout(600);
+
+  await expect(entries(page)).toHaveCount(1);
+  await expect(page.locator('.tape > li.preview')).toHaveCount(0);
+});
+
+test('typing in the editor shows the converted data', async ({ page }) => {
+  await page.goto('/json-to-yaml');
+  await editor(page).click();
+
+  await page.keyboard.type('[1]');
+
+  await expect(entries(page)).toContainText(['- 1']);
+});
+
+test('a script does not run until Run is pressed', async ({ page }) => {
+  await page.goto('/javascript-runner');
+  await editor(page).click();
+
+  await page.keyboard.type('a: 1');
+  // Longer than the pause that shows a live result.
+  await page.waitForTimeout(600);
+
+  await expect(entries(page)).toHaveCount(0);
+});
+
 test('search opens a tool by name', async ({ page, isMobile }) => {
   await page.goto('/');
   if (isMobile) await page.getByRole('button', { name: 'Search tools' }).click();

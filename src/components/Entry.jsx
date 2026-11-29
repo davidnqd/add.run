@@ -22,7 +22,7 @@ export function Entry({ item, live, onRestore, onReuse, onConfirm }) {
     </>
   );
   return (
-    <li class={live ? 'answer live' : 'answer'}>
+    <li class={item.preview ? 'answer live preview' : live ? 'answer live' : 'answer'}>
       {item.confirm ? (
         <div class="results">
           <p>{item.confirm.message}</p>

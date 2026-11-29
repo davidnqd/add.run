@@ -90,7 +90,7 @@ pages:
     calculator: number
     mode: keypad
     about:
-      - Type a calculation or use the keys, then press Run. Earlier results stay above the keys, and Ans stands for the last one.
+      - Type a calculation or use the keys to see the result, and press Run to keep it. Earlier results stay above the keys, and Ans stands for the last one.
       - It handles brackets, powers, percentages, factorials, roots, logarithms and trigonometry. Degrees or radians is set in the mode menu.
     example:
       text: 2+3*4 gives 14.
@@ -148,7 +148,7 @@ pages:
     presets:
       operation: base64-encode
     about:
-      - Type or paste text and press Run to encode it. The text is read as UTF-8, so accents and emoji work.
+      - Type or paste text to see it encoded, and press Run to keep the result. The text is read as UTF-8, so accents and emoji work.
       - 'Base64 is an encoding, not encryption: anyone can decode it.'
     example:
       text: abc encodes to YWJj.
@@ -162,7 +162,7 @@ pages:
     presets:
       operation: base64-decode
     about:
-      - Paste Base64 and press Run to get the text. The URL-safe characters - and _ are accepted, and spaces and line breaks are ignored.
+      - Paste Base64 to see the text. The URL-safe characters - and _ are accepted, and spaces and line breaks are ignored.
     example:
       text: YWJj decodes to abc.
       values: {input: YWJj}
@@ -223,7 +223,7 @@ pages:
     presets:
       operation: count-words
     about:
-      - Paste text and press Words, Characters or Lines. An emoji or an accented letter counts as one character.
+      - Paste text to count its words, or press Characters or Lines. An emoji or an accented letter counts as one character.
     example:
       text: one two three is 3 words.
       values: {input: one two three}
@@ -249,7 +249,7 @@ pages:
     presets:
       operation: MD5
     about:
-      - Type or paste text and press Run to get its MD5 hash, written in hexadecimal. The text is read as UTF-8.
+      - Type or paste text to see its MD5 hash, written in hexadecimal. The text is read as UTF-8.
       - MD5 is broken for security. Use it only to compare with an existing checksum.
   - path: /sha-1-digest
     title: SHA-1 Hash Generator
@@ -259,7 +259,7 @@ pages:
     presets:
       operation: SHA-1
     about:
-      - Type or paste text and press Run to get its SHA-1 hash, written in hexadecimal. The text is read as UTF-8.
+      - Type or paste text to see its SHA-1 hash, written in hexadecimal. The text is read as UTF-8.
       - SHA-1 is no longer safe for signatures. Use SHA-256 or stronger for anything new.
   - path: /sha-256-digest
     title: SHA-256 Hash Generator
@@ -269,7 +269,7 @@ pages:
     presets:
       operation: SHA-256
     about:
-      - Type or paste text and press Run to get its SHA-256 hash, written in hexadecimal. The text is read as UTF-8.
+      - Type or paste text to see its SHA-256 hash, written in hexadecimal. The text is read as UTF-8.
       - A fast hash like this is not suitable for storing passwords.
   - path: /sha-384-digest
     title: SHA-384 Hash Generator
@@ -279,7 +279,7 @@ pages:
     presets:
       operation: SHA-384
     about:
-      - Type or paste text and press Run to get its SHA-384 hash, written in hexadecimal. The text is read as UTF-8.
+      - Type or paste text to see its SHA-384 hash, written in hexadecimal. The text is read as UTF-8.
       - A fast hash like this is not suitable for storing passwords.
   - path: /sha-512-digest
     title: SHA-512 Hash Generator
@@ -289,7 +289,7 @@ pages:
     presets:
       operation: SHA-512
     about:
-      - Type or paste text and press Run to get its SHA-512 hash, written in hexadecimal. The text is read as UTF-8.
+      - Type or paste text to see its SHA-512 hash, written in hexadecimal. The text is read as UTF-8.
       - A fast hash like this is not suitable for storing passwords.
   - path: /find-and-replace
     title: Find and Replace Text
@@ -315,7 +315,7 @@ pages:
     calculator: data
     mode: convert
     about:
-      - Paste a document, pick the formats in the mode menu and press Run. Comments in JSON5 input are accepted.
+      - Paste a document and pick the formats in the mode menu. The result shows as you type. Comments in JSON5 input are accepted.
   - path: /json-to-yaml
     title: JSON to YAML Converter
     description: Convert JSON to YAML in your browser.
@@ -325,7 +325,7 @@ pages:
       from: json
       to: yaml
     about:
-      - Paste JSON and press Run to get YAML. The other direction and CSV are in the mode menu.
+      - Paste JSON to see it as YAML. The other direction and CSV are in the mode menu.
   - path: /yaml-to-json
     title: YAML to JSON Converter
     description: Convert YAML to JSON in your browser.
@@ -336,7 +336,7 @@ pages:
       to: json
       layout: compact
     about:
-      - Paste YAML and press Run to get JSON, compact or indented as set in the mode menu.
+      - Paste YAML to see it as JSON, compact or indented as set in the mode menu.
   - path: /csv-to-json
     title: CSV to JSON Converter
     description: Convert CSV with a header row to JSON.
@@ -346,7 +346,7 @@ pages:
       from: csv
       to: json
     about:
-      - Paste CSV whose first line names the columns and press Run to get a JSON list with one object for each row.
+      - Paste CSV whose first line names the columns to see a JSON list with one object for each row.
   - path: /schema-validator
     title: JSON Schema Validator for JSON and YAML
     description: Validate a JSON or YAML document against a JSON Schema.

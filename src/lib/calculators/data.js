@@ -85,6 +85,8 @@ export const data = {
       label: 'Run a script',
       // A link must never be able to supply code that then runs.
       noQuery: true,
+      // Half-typed code must not run: it could loop or make requests.
+      manual: true,
       main: 'input',
       libraries: ['js-yaml'],
       fields: [

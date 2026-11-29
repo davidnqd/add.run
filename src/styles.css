@@ -960,3 +960,8 @@ main[data-calculator] {
   align-items: center;
   min-height: 2.5rem;
 }
+
+/* A result shown while typing is not in the history yet. */
+.tape .preview > .results {
+  border-left-style: dashed;
+}

@@ -3,6 +3,7 @@ import { createHistory, memoryStorage } from '../lib/history.js';
 import { loadLibrary } from '../lib/libraries.js';
 import { missingField, resolve, reuseTarget, startingValues, takesQuery } from '../form.js';
 import { formatCode } from '../format.js';
+import { previews } from '../preview.js';
 import routes from '../routes.yml';
 import { findPage } from '../router.js';
 import { About } from '../lib/about.js';
@@ -10,6 +11,10 @@ import { Bar } from './Bar.jsx';
 import { Entry } from './Entry.jsx';
 import { Field } from './Field.jsx';
 import { setActions } from './Spotlight.jsx';
+
+// How long typing has to pause before a result shows, and before a complaint does.
+const SETTLE = 200;
+const COMPLAIN = 1000;
 
 // What was typed in each calculator, kept in memory only while the app is open.
 const remembered = new Map();
@@ -41,6 +46,9 @@ export function Calculator({ calculator, page, query, onMode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const latest = useRef(0);
   const timer = useRef(null);
+  // The next preview, or its complaint. Any run cancels it.
+  const pending = useRef(null);
+  const previewing = useRef(false);
   const tape = useRef(null);
   const mode = calculator.functions.find((m) => m.id === state.modeId);
   const values = state.values[mode.id];
@@ -58,17 +66,22 @@ export function Calculator({ calculator, page, query, onMode }) {
   const stop = () => {
     latest.current++;
     clearInterval(timer.current);
+    clearTimeout(pending.current);
   };
   const setLive = (next) => setState((current) => ({ ...current, live: next }));
 
   // The newest keypad result is what Ans stands for.
   const answer = () => Number(history.list().find((entry) => entry.fn === 'keypad')?.rows?.[0]?.[1] ?? 0);
 
-  async function run(current, { save = false, confirmed, tick } = {}) {
+  async function run(current, { save = false, confirmed, tick, preview = false } = {}) {
     const id = ++latest.current;
-    if (!tick) clearInterval(timer.current);
-    // A tick updates the entry it belongs to; every other run is a new one.
-    const at = tick ?? Date.now();
+    if (!tick) {
+      previewing.current = preview;
+      clearInterval(timer.current);
+      clearTimeout(pending.current);
+    }
+    // A tick updates the entry it belongs to. A preview is one entry that keeps changing.
+    const at = tick ?? (preview ? 'preview' : Date.now());
     try {
       const missing = missingField(mode, current);
       if (missing) throw new Error(`Fill in "${missing.label}"`);
@@ -78,10 +91,10 @@ export function Calculator({ calculator, page, query, onMode }) {
       if (id !== latest.current) return;
       const expression = mode.expression?.(current) ?? '';
       if (outcome.confirm) {
-        setLive({ at, rows: [], expression, confirm: outcome.confirm });
+        setLive({ at, rows: [], expression, confirm: outcome.confirm, preview });
         return;
       }
-      setLive({ at, rows: outcome, expression });
+      setLive({ at, rows: outcome, expression, preview: at === 'preview' });
       if (save) {
         history.add({ at, fn: mode.id, values: current, expression, rows: outcome });
         setEntries(history.list());
@@ -90,7 +103,14 @@ export function Calculator({ calculator, page, query, onMode }) {
     } catch (error) {
       if (id !== latest.current) return;
       clearInterval(timer.current);
-      setLive({ at, rows: [], expression: '', error: `Error: ${error.message || error}` });
+      const failed = { at, rows: [], expression: '', error: `Error: ${error.message || error}`, preview };
+      if (!preview) {
+        setLive(failed);
+        return;
+      }
+      // Half-typed input is often wrong for a moment: drop the old result, and speak up only if it stays.
+      setLive(null);
+      pending.current = setTimeout(() => setLive(failed), COMPLAIN);
     }
   }
 
@@ -102,20 +122,38 @@ export function Calculator({ calculator, page, query, onMode }) {
     if (query && takesQuery(mode)) run(values);
     return stop;
   }, []);
+  // `typed` counts changes made by the user, so this never fires for the app's own.
+  useEffect(() => {
+    if (!state.typed) return undefined;
+    clearTimeout(pending.current);
+    pending.current = setTimeout(() => {
+      if (previews(mode, values)) {
+        run(values, { preview: true });
+        return;
+      }
+      // A preview of what is gone is removed. A result that was run stays, finished or not.
+      if (previewing.current) stop();
+      setState((current) => (current.live?.preview ? { ...current, live: null } : current));
+    }, SETTLE);
+    return () => clearTimeout(pending.current);
+  }, [state.typed]);
 
   const choose = (modeId, given) => {
     stop();
     const next = calculator.functions.find((m) => m.id === modeId) ?? calculator.functions[0];
     setState((current) => ({
       modeId: next.id,
+      typed: current.typed,
       values: { ...current.values, [next.id]: startingValues(next, given ?? current.values[next.id]) },
       revision: current.revision + 1,
       live: null,
     }));
   };
-  const change = (fieldId, value, byApp = false) => setState((current) => ({
+  // `ran` is a button that sets a value and runs at once, so there is nothing to preview.
+  const change = (fieldId, value, byApp = false, ran = false) => setState((current) => ({
     ...current,
     revision: current.revision + (byApp ? 1 : 0),
+    typed: byApp || ran ? current.typed : (current.typed ?? 0) + 1,
     values: { ...current.values, [mode.id]: { ...current.values[mode.id], [fieldId]: value } },
   }));
   const submit = (event) => {
@@ -132,6 +170,7 @@ export function Calculator({ calculator, page, query, onMode }) {
     if (!next) return;
     setState((current) => ({
       modeId: next.id,
+      typed: current.typed,
       values: { ...current.values, [next.id]: startingValues(next, entry.values) },
       revision: current.revision + 1,
       live: null,
@@ -157,7 +196,7 @@ export function Calculator({ calculator, page, query, onMode }) {
   // The newest result is kept in view. With none yet, the page's heading is.
   useLayoutEffect(() => {
     tape.current.scrollTop = items.length ? tape.current.scrollHeight : 0;
-  }, [about.path, items.length, live?.at, live?.rows?.length, live?.error, live?.confirm]);
+  }, [about.path, items.length, live?.at, live?.rows?.length, live?.error, live?.confirm, live?.preview && String(live.rows[0]?.[1] ?? '').length]);
 
   const code = mode.fields.filter((field) => field.code);
   const editor = () => document.querySelector(`[data-field="field-${code.at(-1)?.id}"]`)?.controls;
@@ -185,7 +224,7 @@ export function Calculator({ calculator, page, query, onMode }) {
       value={values[item.id] ?? resolve(item.value) ?? ''}
       onChange={(value) => change(item.id, value)}
       onRun={(value) => {
-        change(item.id, value);
+        change(item.id, value, false, true);
         run({ ...values, [item.id]: value }, { save: true });
       }}
     />

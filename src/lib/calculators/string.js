@@ -49,6 +49,8 @@ export const string = {
       label: 'Encode, hash and count',
       // Looks like one line, and grows when the text has line breaks.
       libraries: ({ operation }) => (operation === 'MD5' ? ['spark-md5'] : []),
+      // A new UUID is random, so it waits to be asked for.
+      manual: ({ operation }) => operation.startsWith('uuid-'),
       fields: [
         { id: 'input', label: 'Text', hideLabel: true, placeholder: 'Enter your text...', type: 'autotext', optional: true },
         { id: 'operation', type: 'operations', groups: OPERATIONS, options: OPERATIONS.flatMap((group) => group.buttons.map(([value]) => value)) },
