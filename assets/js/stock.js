@@ -1,7 +1,7 @@
 'use strict';
 
 function createLinks(symbol) {
-  history.pushState({}, '', `${location.protocol}//${location.host}${location.pathname}?q=${encodeURIComponent(symbol)}` )
+  history.replaceState({}, '', `${location.protocol}//${location.host}${location.pathname}?q=${encodeURIComponent(symbol)}` )
   document.getElementById("resources").innerHTML = `
     Find ${symbol} in
     <ul>
