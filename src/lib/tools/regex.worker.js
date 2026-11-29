@@ -1,10 +1,8 @@
-import { replaceText, runRegex } from './regex.js';
+import { replaceText } from './regex.js';
 
-self.onmessage = ({ data: { pattern, flags, text, replace } }) => {
+self.onmessage = ({ data: { replace } }) => {
   try {
-    self.postMessage(replace
-      ? { replaced: replaceText(replace.text, replace.find, replace.replacement, replace.options) }
-      : { matches: runRegex(pattern, flags, text) });
+    self.postMessage({ replaced: replaceText(replace.text, replace.find, replace.replacement, replace.options) });
   } catch (error) {
     self.postMessage({ error: error.message });
   }

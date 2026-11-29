@@ -17,7 +17,7 @@ import { readExif } from '../src/lib/tools/exif.js';
 import { clampCrop, targetSize } from '../src/lib/tools/image.js';
 import * as color from '../src/lib/tools/color.js';
 import { convertData } from '../src/lib/tools/data.js';
-import { replaceText, runRegex } from '../src/lib/tools/regex.js';
+import { replaceText } from '../src/lib/tools/regex.js';
 import { diffText } from '../src/lib/tools/diff.js';
 import * as words from '../src/lib/tools/text.js';
 import { convertBase, convertUnit } from '../src/lib/tools/units.js';
@@ -217,9 +217,6 @@ throws([
 ]);
 
 returns([
-  ['regex named groups', () => runRegex('(?<n>\\d)', 'g', 'a1b2').map((m) => [m.index, m.named.n]), [[1, '1'], [3, '2']]],
-  ['regex without g stops at one', () => runRegex('\\d', '', '12').length, 1],
-  ['empty regex terminates', () => runRegex('', 'g', 'ab').length, 3],
   ['line diff', () => diffText('a\nb\n', 'a\nc\n', Diff), [{ type: 'same', line: 'a' }, { type: 'removed', line: 'b' }, { type: 'added', line: 'c' }]],
   ['text counts', () => words.countText("It's a test.\nTwo 😀"), { words: 4, characters: 18, charactersNoSpaces: 14, lines: 2, readingMinutes: 1 }],
   ['empty text has no lines', () => words.countText('').lines, 0],
@@ -227,7 +224,6 @@ returns([
   ['snake case', () => words.toSnakeCase('parseHTMLString'), 'parse_html_string'],
   ['kebab case', () => words.toKebabCase('Éclair Tart 2'), 'éclair-tart-2'],
 ]);
-throws([['broken regex', () => runRegex('(', '', ''), SyntaxError]]);
 
 returns([
   ['decimal to hex', () => convertBase('255', 10, 16), 'ff'],

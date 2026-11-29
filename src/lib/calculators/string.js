@@ -4,7 +4,7 @@ import { digest, SHA_ALGORITHMS } from '../tools/digest.js';
 import { uuidv4, uuidv7 } from '../tools/generate.js';
 import { brief } from '../history.js';
 import { diffText } from '../tools/diff.js';
-import { replaceInWorker, replaceText, runRegexInWorker } from '../tools/regex.js';
+import { replaceInWorker, replaceText } from '../tools/regex.js';
 import { countText, toCamelCase, toKebabCase, toSnakeCase } from '../tools/text.js';
 
 const CASES = { 'camel-case': ['camelCase', toCamelCase], 'snake-case': ['snake_case', toSnakeCase], 'kebab-case': ['kebab-case', toKebabCase] };
@@ -41,6 +41,8 @@ const OPERATIONS = [
 export const string = {
   id: 'string',
   history: false,
+  // Shown under the Mode picker, for what is better done elsewhere.
+  links: [{ label: 'Test a regular expression on regex101', href: 'https://regex101.com/' }],
   functions: [
     {
       id: 'quick',
@@ -94,23 +96,6 @@ export const string = {
           ? await replaceInWorker(text, find, replacement, options)
           : replaceText(text, find, replacement, options);
         return [[`${result.count} replaced`, result.text]];
-      },
-    },
-    {
-      id: 'regex',
-      label: 'Regular expression',
-      expression: ({ pattern, flags, text }) => `/${brief(pattern, 30)}/${flags} on ${brief(text, 30)}`,
-      fields: [
-        { id: 'pattern', label: 'Pattern' },
-        { id: 'flags', label: 'Flags', value: 'g', optional: true },
-        { id: 'text', label: 'Text', type: 'textarea', optional: true },
-      ],
-      async run({ pattern, flags, text }) {
-        const matches = await runRegexInWorker(pattern, flags, text);
-        return [
-          ['Matches', matches.length],
-          ...matches.slice(0, 100).map((m) => [`At ${m.index}`, [m.match, ...m.groups.map((g, i) => `group ${i + 1}: ${g ?? ''}`)].join('\n')]),
-        ];
       },
     },
     {

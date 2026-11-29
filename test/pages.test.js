@@ -36,9 +36,18 @@ const address = (href) => new URL(href, 'https://add.run');
 test('every tile leads to an app page or a plain page', () => {
   const links = [...tiles.map((tile) => tile.href), ...sections.map((section) => section.href).filter(Boolean)];
 
-  const broken = links.filter((href) => !findPage(pages, address(href).pathname) && !plain.includes(`${address(href).pathname.slice(1)}.html`));
+  const inside = links.filter((href) => !href.startsWith('https://'));
+  const broken = inside.filter((href) => !findPage(pages, address(href).pathname) && !plain.includes(`${address(href).pathname.slice(1)}.html`));
 
   assert.deepEqual(broken, []);
+});
+
+test('the regular expression tile and link leave for regex101', () => {
+  const elsewhere = [...tiles.map((tile) => tile.href), ...calculators.string.links.map((link) => link.href)];
+
+  const outside = elsewhere.filter((href) => href.startsWith('https://'));
+
+  assert.deepEqual(outside, ['https://regex101.com/', 'https://regex101.com/']);
 });
 
 test('every tile names a real mode and button', () => {

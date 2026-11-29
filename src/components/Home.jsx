@@ -13,7 +13,7 @@ export function Home({ sections }) {
       <ul class="tiles">
         {section.tiles.map((tile) => (
           <li key={tile.href}>
-            <a href={tile.href}>
+            <a href={tile.href} {...(tile.href.startsWith('https:') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
               <Mark>{tile.mark}</Mark>
               <strong>{tile.title}</strong>
               <span>{tile.text}</span>

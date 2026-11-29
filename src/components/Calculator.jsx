@@ -134,6 +134,9 @@ export function Calculator({ calculator, page, query }) {
       <select id="function" value={mode.id} onChange={(event) => choose(event.currentTarget.value)}>
         {calculator.functions.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
       </select>
+      {calculator.links?.map((link) => (
+        <p key={link.href}><a href={link.href} target="_blank" rel="noopener noreferrer">{link.label} ↗</a></p>
+      ))}
       <form key={mode.id} onSubmit={submit} onKeyDown={keys}>
         {mode.fields.map((field) => (
           <Field
