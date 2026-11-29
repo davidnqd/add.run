@@ -27,8 +27,10 @@ export const number = {
       fields: [
         { id: 'value', label: 'Whole number' },
         { id: 'from', label: 'Written in base', type: 'select', options: ['10', '16', '8', '2'] },
+        { id: 'to', label: 'Output', type: 'select', options: ['All', 'Decimal', 'Hex', 'Octal', 'Binary'] },
       ],
-      run: ({ value, from }) => [['Decimal', 10], ['Hex', 16], ['Octal', 8], ['Binary', 2]]
+      run: ({ value, from, to = 'All' }) => [['Decimal', 10], ['Hex', 16], ['Octal', 8], ['Binary', 2]]
+        .filter(([label]) => to === 'All' || label === to)
         .map(([label, base]) => [label, convertBase(value, Number(from), base)]),
       expression: ({ value, from }) => `${value} (base ${from})`,
     },

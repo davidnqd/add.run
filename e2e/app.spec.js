@@ -292,6 +292,18 @@ test('the home page shares the site address', async ({ page }) => {
   await expect(dialog).toContainText('Share add.run with this link.');
 });
 
+test('the time zone sits beside the start date', async ({ page }) => {
+  await page.goto('/date-math');
+
+  const date = await page.locator('#field-start').boundingBox();
+  const zone = await page.locator('#field-zone').boundingBox();
+
+  expect(Math.abs(date.y - zone.y)).toBeLessThan(4);
+  expect(Math.abs(date.height - zone.height)).toBeLessThan(2);
+  expect(zone.x).toBeGreaterThanOrEqual(date.x + date.width);
+  expect(await page.locator('.inputs').evaluate((form) => form.scrollWidth - form.clientWidth)).toBe(0);
+});
+
 test('search opens a tool by name', async ({ page, isMobile }) => {
   await page.goto('/');
   if (isMobile) await page.getByRole('button', { name: 'Search tools' }).click();

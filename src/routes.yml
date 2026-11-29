@@ -44,7 +44,7 @@ pages:
     calculator: date
     mode: add
     about:
-      - Choose a start date, an amount and a unit. A negative amount counts backwards.
+      - Choose a start date, an amount and a unit. A negative amount counts backwards. The display format shows every form of the result, or just one.
       - Business days skip Saturdays and Sundays. Public holidays are not skipped.
     example:
       text: 2026-11-27 plus 1 business day is 2026-11-30.
@@ -102,7 +102,7 @@ pages:
     calculator: number
     mode: base
     about:
-      - Enter a whole number and say which base it is written in. It is shown in decimal, hex, octal and binary at once, however large it is.
+      - Enter a whole number and say which base it is written in. It is shown in decimal, hex, octal and binary at once, or only in the one you pick, however large it is.
     example:
       text: 255 in decimal is ff in hex.
       values: {value: '255', from: '10'}

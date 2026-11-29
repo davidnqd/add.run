@@ -47,18 +47,21 @@ export const date = {
       short: 'Add',
       label: 'Add to a date',
       fields: [
-        { id: 'start', label: 'Start date', type: 'date', value: today },
+        // Fields with the same `row` sit side by side.
+        { id: 'start', label: 'Start date', type: 'date', value: today, row: 'start' },
+        { ...zoneField(), row: 'start' },
         { id: 'amount', label: 'Amount (negative subtracts)', type: 'number', value: '1' },
         { id: 'unit', label: 'Unit', type: 'select', options: ['days', 'weeks', 'business days'] },
-        zoneField('Time zone for midnight'),
+        { id: 'show', label: 'Display format', type: 'select', options: ['All', 'Date', 'ISO 8601', 'Unix seconds', 'Unix milliseconds'] },
       ],
-      run({ start, amount, unit, zone }) {
+      run({ start, amount, unit, zone, show = 'All' }) {
         const count = Number(amount);
         if (!Number.isInteger(count) || Math.abs(count) > 100000) throw new Error('Use a whole amount, at most 100000');
         const add = { days: time.addDays, weeks: time.addWeeks, 'business days': time.addBusinessDays }[unit];
         const result = add(start, count);
         const note = unit === 'business days' ? [['Note', 'Weekends are skipped, holidays are not']] : [];
-        return [['Date', result], ['Weekday', weekday(result)], ...forms(midnight(result, zone), zone), ...note];
+        const rows = [['Date', result], ['Weekday', weekday(result)], ...forms(midnight(result, zone), zone), ...note];
+        return show === 'All' ? rows : rows.filter(([label]) => label === show);
       },
       expression: ({ start, amount, unit }) => `${start} ${Number(amount) < 0 ? '−' : '+'} ${Math.abs(amount)} ${unit}`,
     },

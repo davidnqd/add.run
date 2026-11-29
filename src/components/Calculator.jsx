@@ -229,6 +229,13 @@ export function Calculator({ calculator, page, query, onMode }) {
       }}
     />
   );
+  // Consecutive fields naming the same row share it.
+  const inRows = (fields) => fields.reduce((rows, item) => {
+    const last = rows.at(-1);
+    if (item.row && last?.[0].row === item.row) last.push(item);
+    else rows.push([item]);
+    return rows;
+  }, []);
   const act = (action) => () => {
     setMenuOpen(false);
     action();
@@ -271,7 +278,11 @@ export function Calculator({ calculator, page, query, onMode }) {
         })}
       </ol>
       <form id={formId} key={mode.id} class="inputs" onSubmit={submit} onKeyDown={keys}>
-        {mode.fields.filter((item) => !item.menu).map(field)}
+        {inRows(mode.fields.filter((item) => !item.menu)).map((row) => (row.length === 1 ? field(row[0]) : (
+          <div key={row[0].row} class="side-by-side">
+            {row.map((item) => <div key={item.id}>{field(item)}</div>)}
+          </div>
+        )))}
       </form>
       <Bar
         title={calculator.name}

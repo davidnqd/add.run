@@ -47,6 +47,34 @@ for (const [name, text, expected] of calculations) {
   });
 }
 
+for (const [to, expected] of [
+  ['All', ['Decimal', 'Hex', 'Octal', 'Binary']],
+  ['Hex', ['Hex']],
+  ['Binary', ['Binary']],
+]) {
+  test(`number bases show ${to}`, async () => {
+    const values = { value: '255', from: '10', to };
+
+    const rows = await run('number', 'base', values);
+
+    assert.deepEqual(Object.keys(rows), expected);
+  });
+}
+
+for (const [show, expected] of [
+  ['All', ['Date', 'Weekday', 'ISO 8601', 'Unix seconds', 'Unix milliseconds']],
+  ['Date', ['Date']],
+  ['Unix seconds', ['Unix seconds']],
+]) {
+  test(`adding to a date shows ${show}`, async () => {
+    const values = { start: '2026-11-29', amount: '1', unit: 'days', zone: 'UTC', show };
+
+    const rows = await run('date', 'add', values);
+
+    assert.deepEqual(Object.keys(rows), expected);
+  });
+}
+
 test('calculator: degrees', () => {
   const options = { degrees: true };
 
