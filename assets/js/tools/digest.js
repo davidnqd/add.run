@@ -9,11 +9,11 @@ export async function digest(algorithm, value) {
   return bytesToHex(await crypto.subtle.digest(algorithm, toBytes(value)));
 }
 
-// SparkMD5 is the global from the spark-md5 CDN script.
+// MD5 is included when SparkMD5, the global from the spark-md5 CDN script, is given.
 export async function digestFile(file, SparkMD5) {
   if (file.size > MAX_FILE_BYTES) throw new Error('Files up to 200 MB are supported');
   const buffer = await file.arrayBuffer();
-  const result = { MD5: SparkMD5.ArrayBuffer.hash(buffer) };
+  const result = SparkMD5 ? { MD5: SparkMD5.ArrayBuffer.hash(buffer) } : {};
   for (const algorithm of SHA_ALGORITHMS) result[algorithm] = await digest(algorithm, buffer);
   return result;
 }

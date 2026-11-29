@@ -1,8 +1,11 @@
 ---
-layout: default
+layout: calculator
 title: Base64 Encoder
 description: Tool encodes a given string using Base64 encoding.
-handler: base64-encode
+calculator: string
+function: base64
+presets:
+  direction: encode
 ---
 
-Encode a string with [Base64 ⎋](https://developer.mozilla.org/en-US/docs/Glossary/Base64) encoding in your browser, with UTF-8 support. Check out the [Base64 Decoder](/base64-decoder).
+Part of the [String Calculator](/string).

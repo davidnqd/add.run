@@ -1,4 +1,6 @@
 // Five-field cron: minute, hour, day of month, month, day of week.
+import { offsetAt, zonedInstant } from './time.js';
+
 const FIELDS = [
   { name: 'minute', min: 0, max: 59 },
   { name: 'hour', min: 0, max: 23 },
@@ -41,11 +43,11 @@ export function parseCron(expression) {
   return { minute, hour, day, month, weekday, anyDay: parts[2].startsWith('*'), anyWeekday: parts[4].startsWith('*') };
 }
 
-// utc: true reads the schedule as UTC, otherwise as the browser's local time.
-export function nextRuns(expression, { from = new Date(), count = 5, utc = false } = {}) {
+// The schedule is read in the given IANA time zone, by default the browser's.
+export function nextRuns(expression, { from = new Date(), count = 5, timeZone = new Intl.DateTimeFormat().resolvedOptions().timeZone } = {}) {
   const cron = parseCron(expression);
   // Walk wall-clock time using UTC arithmetic, then convert each match.
-  const wall = new Date(utc ? from.getTime() : from.getTime() - from.getTimezoneOffset() * 60000);
+  const wall = new Date(from.getTime() + offsetAt(from, timeZone));
   wall.setUTCSeconds(0, 0);
   wall.setUTCMinutes(wall.getUTCMinutes() + 1);
   const limit = wall.getUTCFullYear() + 9;
@@ -64,13 +66,9 @@ export function nextRuns(expression, { from = new Date(), count = 5, utc = false
       wall.setUTCHours(wall.getUTCHours() + 1, 0);
     } else {
       if (cron.minute.has(wall.getUTCMinutes())) {
-        if (utc) {
-          runs.push(new Date(wall));
-        } else {
-          const local = new Date(wall.getUTCFullYear(), wall.getUTCMonth(), wall.getUTCDate(), wall.getUTCHours(), wall.getUTCMinutes());
-          // Skip times that daylight saving jumps over.
-          if (local.getHours() === wall.getUTCHours() && local > from) runs.push(local);
-        }
+        const { date, skipped } = zonedInstant(wall.getTime(), timeZone);
+        // Times that daylight saving jumps over don't run.
+        if (!skipped && date > from) runs.push(date);
       }
       wall.setUTCMinutes(wall.getUTCMinutes() + 1);
     }

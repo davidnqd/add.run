@@ -1,8 +1,9 @@
 ---
-layout: tool
+layout: calculator
 title: Time Zones
 description: Format a time in another time zone and locale.
-tool: time-zones
+calculator: date
+function: convert
 ---
 
-See a time in another time zone and locale.
+Part of the [Date Calculator](/date).

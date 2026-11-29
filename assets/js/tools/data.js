@@ -1,6 +1,7 @@
-// jsyaml and Papa are the globals from their CDN scripts.
-export function parseData(text, format, { jsyaml, Papa } = {}) {
-  if (format === 'json') return JSON.parse(text);
+// jsyaml, Papa and JSON5 are the globals from their CDN scripts.
+export function parseData(text, format, { jsyaml, Papa, JSON5 } = {}) {
+  // JSON5, when given, also accepts comments, unquoted keys and trailing commas.
+  if (format === 'json') return (JSON5 ?? JSON).parse(text);
   if (format === 'yaml') return jsyaml.load(text);
   if (format === 'csv') {
     const result = Papa.parse(text.replace(/(\r?\n)+$/, ''), { header: true, skipEmptyLines: true });

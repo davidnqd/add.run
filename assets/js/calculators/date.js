@@ -1,0 +1,124 @@
+import * as time from '../tools/time.js';
+import { explainCron, nextRuns } from '../tools/cron.js';
+
+export const localZone = () => new Intl.DateTimeFormat().resolvedOptions().timeZone;
+const zones = () => ['UTC', ...Intl.supportedValuesOf('timeZone').filter((zone) => zone !== 'UTC')];
+const zoneField = (label = 'Time zone') => ({ id: 'zone', label, type: 'select', options: zones, value: localZone });
+const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+const today = () => time.dayInZone(new Date(), localZone());
+
+const forms = (date, zone) => [
+  ['ISO 8601', time.isoInZone(date, zone)],
+  ['Unix seconds', Math.floor(date.getTime() / 1000)],
+  ['Unix milliseconds', date.getTime()],
+];
+const readable = (date, zone, locale) => time.formatDate(date, { locale, timeZone: zone });
+const midnight = (day, zone) => time.zonedInstant(time.parseDay(day).getTime(), zone).date;
+const weekday = (day) => new Intl.DateTimeFormat(undefined, { weekday: 'long', timeZone: 'UTC' }).format(time.parseDay(day));
+
+export const date = {
+  id: 'date',
+  history: true,
+  functions: [
+    {
+      id: 'convert',
+      label: 'Convert a time',
+      fields: [
+        { id: 'value', label: 'Time (empty means now)', optional: true, placeholder: '1700000000 or 2026-11-29T12:00' },
+        zoneField(),
+        { id: 'locale', label: 'Locale (optional)', optional: true, placeholder: 'en-GB, fr-FR, ja-JP' },
+      ],
+      run({ value, zone, locale }, { now = new Date() } = {}) {
+        const instant = value.trim() ? time.parseInZone(value, zone) : now;
+        const chosen = locale.trim() || undefined;
+        return [
+          ...forms(instant, zone),
+          [zone, readable(instant, zone, chosen)],
+          ['UTC', readable(instant, 'UTC', chosen)],
+          ['Relative', time.formatRelative(instant, now, chosen)],
+        ];
+      },
+      expression: ({ value, zone }) => `${value.trim() || 'now'} in ${zone}`,
+    },
+    {
+      id: 'add',
+      label: 'Add to a date',
+      fields: [
+        { id: 'start', label: 'Start date', type: 'date', value: today },
+        { id: 'amount', label: 'Amount (negative subtracts)', type: 'number', value: '1' },
+        { id: 'unit', label: 'Unit', type: 'select', options: ['days', 'weeks', 'business days'] },
+        zoneField('Time zone for midnight'),
+      ],
+      run({ start, amount, unit, zone }) {
+        const count = Number(amount);
+        if (!Number.isInteger(count) || Math.abs(count) > 100000) throw new Error('Use a whole amount, at most 100000');
+        const add = { days: time.addDays, weeks: time.addWeeks, 'business days': time.addBusinessDays }[unit];
+        const result = add(start, count);
+        const note = unit === 'business days' ? [['Note', 'Weekends are skipped, holidays are not']] : [];
+        return [['Date', result], ['Weekday', weekday(result)], ...forms(midnight(result, zone), zone), ...note];
+      },
+      expression: ({ start, amount, unit }) => `${start} ${Number(amount) < 0 ? '−' : '+'} ${Math.abs(amount)} ${unit}`,
+    },
+    {
+      id: 'difference',
+      label: 'Days between dates',
+      fields: [
+        { id: 'from', label: 'From', type: 'date', value: today },
+        { id: 'to', label: 'To', type: 'date' },
+      ],
+      run({ from, to }) {
+        const d = time.difference(from, to);
+        return [
+          ['Days', d.days], ['Full weeks', d.weeks], ['Business days', d.businessDays],
+          ['Calendar span', [plural(d.years, 'year'), plural(d.months, 'month'), plural(d.remainingDays, 'day')].join(', ')],
+        ];
+      },
+      expression: ({ from, to }) => `${from} → ${to}`,
+    },
+    {
+      id: 'age',
+      label: 'Age',
+      fields: [{ id: 'birthday', label: 'Birthday', type: 'date' }, zoneField("Time zone for today's date")],
+      run: ({ birthday, zone }, { now = new Date() } = {}) => [['Age in years', time.age(birthday, time.dayInZone(now, zone))]],
+      expression: ({ birthday }) => `Age of ${birthday}`,
+    },
+    {
+      id: 'countdown',
+      label: 'Countdown',
+      tick: true,
+      fields: [{ id: 'target', label: 'Until', type: 'datetime-local' }, zoneField()],
+      run({ target, zone }, { now = new Date() } = {}) {
+        const instant = time.parseInZone(target, zone);
+        const left = time.countdown(instant.toISOString(), now);
+        const remaining = instant <= now ? 'That time has passed'
+          : [plural(left.days, 'day'), plural(left.hours, 'hour'), plural(left.minutes, 'minute'), plural(left.seconds, 'second')].join(', ');
+        return [['Remaining', remaining], ...forms(instant, zone)];
+      },
+      expression: ({ target, zone }) => `Until ${target.replace('T', ' ')} ${zone}`,
+    },
+    {
+      id: 'cron',
+      label: 'Cron schedule',
+      libraries: ['cronstrue'],
+      fields: [
+        { id: 'expression', label: 'Cron expression (minute hour day month weekday)', value: '0 9 * * 1-5' },
+        zoneField('Schedule runs in'),
+        { id: 'format', label: 'Show runs as', type: 'select', options: ['readable', 'ISO 8601', 'Unix seconds'] },
+      ],
+      // cronstrue is the global from its CDN script.
+      run({ expression, zone, format }, { now = new Date() } = {}) {
+        const show = {
+          readable: (run) => time.formatDate(run, { timeZone: zone, dateStyle: 'full', timeStyle: 'short' }),
+          'ISO 8601': (run) => time.isoInZone(run, zone),
+          'Unix seconds': (run) => Math.floor(run.getTime() / 1000),
+        }[format];
+        const runs = nextRuns(expression, { from: now, timeZone: zone });
+        return [
+          ['Meaning', explainCron(expression, globalThis.cronstrue)],
+          ...(runs.length ? runs.map((run, i) => [`Run ${i + 1}`, show(run)]) : [['Next run', 'This date never occurs']]),
+        ];
+      },
+      expression: ({ expression, zone }) => `${expression} in ${zone}`,
+    },
+  ],
+};

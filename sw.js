@@ -14,6 +14,8 @@ const LIBRARIES = [
   {% for p in site.pages %}{% for s in p.scripts %}{% if s.integrity %}'{{ s.src }}',
   {% endif %}{% endfor %}{% for s in p.styles %}{% if s.integrity %}'{{ s.src }}',
   {% endif %}{% endfor %}{% endfor %}
+  {% for library in site.data.libraries %}'{{ library.src }}',
+  {% endfor %}
 ];
 
 self.addEventListener('install', (event) => {

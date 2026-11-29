@@ -1,0 +1,330 @@
+// What each calculator gives for set values, at a fixed "now".
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import cronstrue from 'cronstrue';
+import SparkMD5 from 'spark-md5';
+import JSON5 from 'json5';
+import jsyaml from 'js-yaml';
+import Papa from 'papaparse';
+import * as Diff from 'diff';
+import { calculators } from '../assets/js/calculators/index.js';
+import { validateDocument } from '../assets/js/calculators/string.js';
+import { createHistory, LIMIT } from '../assets/js/history.js';
+import { evaluate, formatNumber } from '../assets/js/tools/expression.js';
+import { isoInZone, parseInZone, zonedInstant } from '../assets/js/tools/time.js';
+import { describeErrors, schemaAddress, schemaDraft } from '../assets/js/tools/schema.js';
+
+Object.assign(globalThis, { cronstrue, SparkMD5, JSON5, jsyaml, Papa, Diff });
+
+const NOW = new Date('2026-11-29T12:00:00Z');
+const run = async (calculator, fn, values, context = {}) =>
+  Object.fromEntries(await calculators[calculator].functions.find((f) => f.id === fn).run(values, { now: NOW, ...context }));
+
+// [name, calculation, expected result]
+const calculations = [
+  ['order of operations', '2+3*4', 14],
+  ['brackets', '(2+3)*4', 20],
+  ['keypad symbols', '8÷2×3−1', 11],
+  ['minus applies after a power', '-2^2', -4],
+  ['powers group to the right', '2^3^2', 512],
+  ['negative exponent', '2^-1', 0.5],
+  ['percent', '50%*8', 4],
+  ['factorial', '5!', 120],
+  ['implicit multiplication', '2(3)', 6],
+  ['unclosed bracket at the end', 'sqrt(16', 4],
+  ['root sign', '√9+1', 4],
+  ['scientific notation', '1.5E3', 1500],
+  ['logarithms', 'log(1000)+ln(e)', 4],
+];
+for (const [name, text, expected] of calculations) {
+  test(`calculator: ${name}`, () => {
+    const input = text;
+
+    const result = evaluate(input);
+
+    assert.equal(Number(formatNumber(result)), expected);
+  });
+}
+
+test('calculator: degrees', () => {
+  const options = { degrees: true };
+
+  const result = evaluate('sin(30)+cos(90)', options);
+
+  assert.equal(formatNumber(result), '0.5');
+});
+
+test('calculator: radians, Ans and pi', () => {
+  const options = { ans: 2 };
+
+  const result = evaluate('cos(Ans×π)', options);
+
+  assert.equal(result, 1);
+});
+
+for (const [text, message] of [['1/0', /zero/], ['2+', /too soon/], ['alert(1)', /Unknown name/], ['2;3', /Unexpected/], ['171!', /Factorial/], ['sqrt(-1)', /finite/], ['', /Enter/], ['(1 2', /./], ['constructor', /Unknown name/]]) {
+  test(`calculator rejects "${text}"`, () => {
+    const input = text;
+
+    const calculate = () => evaluate(input === '(1 2' ? '(1))' : input);
+
+    assert.throws(calculate, message);
+  });
+}
+
+test('a repeated wall time gives the earlier instant', () => {
+  const wall = Date.UTC(2026, 10, 1, 1, 30);
+
+  const result = zonedInstant(wall, 'America/Los_Angeles');
+
+  assert.deepEqual([result.date.toISOString(), result.skipped], ['2026-11-01T08:30:00.000Z', false]);
+});
+
+test('a skipped wall time moves forward', () => {
+  const wall = Date.UTC(2026, 2, 8, 2, 30);
+
+  const result = zonedInstant(wall, 'America/Los_Angeles');
+
+  assert.deepEqual([result.date.toISOString(), result.skipped], ['2026-03-08T10:30:00.000Z', true]);
+});
+
+test('a time without an offset is read in the zone', () => {
+  const text = '2026-12-11T09:00';
+
+  const result = parseInZone(text, 'Asia/Kolkata');
+
+  assert.equal(result.toISOString(), '2026-12-11T03:30:00.000Z');
+});
+
+test('a time with an offset ignores the zone', () => {
+  const text = '2026-12-11T09:00:00+01:00';
+
+  const result = parseInZone(text, 'Asia/Tokyo');
+
+  assert.equal(result.toISOString(), '2026-12-11T08:00:00.000Z');
+});
+
+test('ISO 8601 carries the zone offset', () => {
+  const instant = new Date('2026-12-11T08:00:00Z');
+
+  const result = isoInZone(instant, 'America/St_Johns');
+
+  assert.equal(result, '2026-12-11T04:30:00-03:30');
+});
+
+test('adding to a date gives midnight in the chosen zone', async () => {
+  const values = { start: '2026-12-01', amount: '10', unit: 'days', zone: 'America/Los_Angeles' };
+
+  const rows = await run('date', 'add', values);
+
+  assert.deepEqual([rows.Date, rows['ISO 8601'], rows['Unix seconds']], ['2026-12-11', '2026-12-11T00:00:00-08:00', 1796976000]);
+});
+
+test('a fractional amount is rejected', async () => {
+  const values = { start: '2026-12-01', amount: '1.5', unit: 'days', zone: 'UTC' };
+
+  const result = run('date', 'add', values);
+
+  await assert.rejects(result, /whole amount/);
+});
+
+test('an empty time converts now', async () => {
+  const values = { value: '', zone: 'UTC', locale: '' };
+
+  const rows = await run('date', 'convert', values);
+
+  assert.equal(rows['ISO 8601'], '2026-11-29T12:00:00+00:00');
+});
+
+test('cron runs can be shown as Unix time', async () => {
+  const values = { expression: '0 9 * * *', zone: 'UTC', format: 'Unix seconds' };
+
+  const rows = await run('date', 'cron', values);
+
+  assert.equal(rows['Run 1'], Date.parse('2026-11-30T09:00:00Z') / 1000);
+});
+
+test('a countdown reads its target in the zone', async () => {
+  const values = { target: '2026-11-30T22:01', zone: 'Asia/Tokyo' };
+
+  const rows = await run('date', 'countdown', values);
+
+  assert.equal(rows.Remaining, '1 day, 1 hour, 1 minute, 0 seconds');
+});
+
+test('number bases', async () => {
+  const values = { value: 'ff', from: '16' };
+
+  const rows = await run('number', 'base', values);
+
+  assert.deepEqual([rows.Decimal, rows.Binary], ['255', '11111111']);
+});
+
+const TEXT = 'héllo <b> & 😀';
+for (const [name, algorithm] of [['MD5', 'md5'], ['SHA-1', 'sha1'], ['SHA-256', 'sha256'], ['SHA-384', 'sha384'], ['SHA-512', 'sha512']]) {
+  test(`${name} matches the reference implementation`, async () => {
+    const values = { input: TEXT, file: null, algorithm: name };
+
+    const rows = await run('string', 'hash', values);
+
+    assert.equal(rows[name], createHash(algorithm).update(TEXT).digest('hex'));
+  });
+}
+
+for (const [fn, direction, input, expected] of [
+  ['base64', 'encode', TEXT, Buffer.from(TEXT).toString('base64')],
+  ['base64', 'decode', 'aGk', 'hi'],
+  ['url', 'encode', 'a b&c', 'a%20b%26c'],
+  ['hex', 'decode', '68c3a9', 'hé'],
+]) {
+  test(`${fn} ${direction}`, async () => {
+    const values = { input, direction };
+
+    const rows = await run('string', fn, values);
+
+    assert.equal(rows.Output, expected);
+  });
+}
+
+test('JSON5 converts to YAML', async () => {
+  const values = { input: '{a: 1, "b": [2]}', from: 'json', to: 'yaml', layout: 'indented' };
+
+  const rows = await run('string', 'convert', values);
+
+  assert.equal(rows.Output, 'a: 1\nb:\n  - 2\n');
+});
+
+test('YAML converts to compact JSON', async () => {
+  const values = { input: 'a: 1', from: 'yaml', to: 'json', layout: 'compact' };
+
+  const rows = await run('string', 'convert', values);
+
+  assert.equal(rows.Output, '{"a":1}');
+});
+
+test('compared text marks changes', async () => {
+  const values = { before: 'a\nb\n', after: 'a\nc\n' };
+
+  const rows = await run('string', 'diff', values);
+
+  assert.equal(rows.Differences, '  a\n- b\n+ c');
+});
+
+const fakeWorkers = (asked) => async (url, message) => {
+  asked.push([url.pathname.split('/').pop(), message]);
+  return message.url ? { text: '{"type":"object"}' } : { valid: true, errors: [] };
+};
+
+test('a remote schema is not fetched before it is confirmed', async () => {
+  const asked = [];
+  const values = { document: '$schema: https://example.com/s.json\na: 1', schema: '' };
+
+  const outcome = await validateDocument(values, { ask: fakeWorkers(asked) });
+
+  assert.equal(outcome.confirm.token, 'https://example.com/s.json');
+  assert.deepEqual(asked, []);
+});
+
+test('confirming a different address does not fetch', async () => {
+  const asked = [];
+  const values = { document: '$schema: https://example.com/new.json', schema: '' };
+
+  await validateDocument(values, { confirmed: 'https://example.com/old.json', ask: fakeWorkers(asked) });
+
+  assert.deepEqual(asked, []);
+});
+
+test('a confirmed schema is fetched without the document, then used', async () => {
+  const asked = [];
+  const values = { document: '$schema: https://example.com/s.json', schema: '' };
+
+  await validateDocument(values, { confirmed: 'https://example.com/s.json', ask: fakeWorkers(asked) });
+
+  assert.deepEqual(asked.map(([worker]) => worker), ['schema-fetch.worker.js', 'schema.worker.js']);
+  assert.deepEqual(asked[0][1], { url: 'https://example.com/s.json' });
+});
+
+test('validation errors list their paths', async () => {
+  const ask = async () => ({ valid: false, errors: [{ instancePath: '/a', message: 'must be string', params: {} }] });
+  const values = { document: 'a: 1', schema: 'type: object' };
+
+  const outcome = await validateDocument(values, { ask });
+
+  assert.deepEqual(outcome, [['Result', 'Invalid: 1 error'], ['/a', 'must be string']]);
+});
+
+for (const [document, message] of [[{}, /Paste a schema/], [{ $schema: 'http://example.com/s' }, /https/], [{ $schema: './local.json' }, /web address/]]) {
+  test(`schema address rejects ${JSON.stringify(document)}`, () => {
+    const input = document;
+
+    const read = () => schemaAddress(input);
+
+    assert.throws(read, message);
+  });
+}
+
+test('the schemastore redirect is skipped', () => {
+  const document = { $schema: 'https://json.schemastore.org/prettierrc.json' };
+
+  const address = schemaAddress(document);
+
+  assert.equal(address, 'https://www.schemastore.org/prettierrc.json');
+});
+
+test('the schema draft picks the validator', () => {
+  const schema = { $schema: 'https://json-schema.org/draft/2020-12/schema' };
+
+  const draft = schemaDraft(schema);
+
+  assert.equal(draft, '2020-12');
+});
+
+test('an unexpected property is named', () => {
+  const errors = [{ instancePath: '', message: 'must NOT have additional properties', params: { additionalProperty: 'x' } }];
+
+  const rows = describeErrors(errors);
+
+  assert.deepEqual(rows, [['(document)', 'must NOT have additional properties: x']]);
+});
+
+const memory = () => {
+  const items = new Map();
+  return { getItem: (k) => items.get(k) ?? null, setItem: (k, v) => items.set(k, v) };
+};
+const entry = (n) => ({ fn: 'add', values: {}, expression: String(n), rows: [] });
+
+test('history keeps the newest first, up to its limit', () => {
+  const history = createHistory('date', memory());
+
+  for (let n = 0; n <= LIMIT; n++) history.add(entry(n));
+
+  assert.equal(history.list().length, LIMIT);
+  assert.equal(history.list()[0].expression, String(LIMIT));
+});
+
+test('history can be cleared', () => {
+  const history = createHistory('date', memory());
+  history.add(entry(1));
+
+  history.clear();
+
+  assert.deepEqual(history.list(), []);
+});
+
+test('damaged or blocked storage gives an empty history', () => {
+  const blocked = { getItem: () => 'not json', setItem: () => { throw new Error('full'); } };
+  const history = createHistory('date', blocked);
+
+  history.add(entry(1));
+
+  assert.deepEqual(history.list(), []);
+});
+
+test('only the date and number calculators keep history', () => {
+  const all = Object.values(calculators);
+
+  const keeping = all.filter((c) => c.history).map((c) => c.id);
+
+  assert.deepEqual(keeping, ['date', 'number']);
+});

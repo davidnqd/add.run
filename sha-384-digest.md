@@ -1,8 +1,11 @@
 ---
-layout: default
+layout: calculator
 title: SHA-384 Digest
 description: Generate a SHA-384 Digest
-handler: sha-384
+calculator: string
+function: hash
+presets:
+  algorithm: SHA-384
 ---
 
-Generate your [SHA-384 ⎋](https://en.wikipedia.org/wiki/SHA-2) digest.
+Part of the [String Calculator](/string).

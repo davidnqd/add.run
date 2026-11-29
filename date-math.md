@@ -1,8 +1,9 @@
 ---
-layout: tool
+layout: calculator
 title: Date Math
-description: Add and subtract dates, count the days between them, and count down.
-tool: date-math
+description: Add and subtract dates.
+calculator: date
+function: add
 ---
 
-Add to a date, compare two dates, work out an age or count down.
+Part of the [Date Calculator](/date).

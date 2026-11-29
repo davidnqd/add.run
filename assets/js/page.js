@@ -1,17 +1,27 @@
-// Wires a page's controls to its handler. addInputListener, generate and copy come from common.js.
+// Wires a page to its calculator or generator. generate, copy and showSnackbar come from common.js.
 import { handlers } from './handlers.js';
-import { mountTool } from './tool-shell.js';
-import { specs } from './specs/index.js';
-
-const tool = document.querySelector('main[data-tool]');
-if (tool) mountTool(tool, specs[tool.dataset.tool]);
+import { mountCalculator } from './calculator.js';
+import { calculators } from './calculators/index.js';
 
 navigator.serviceWorker?.register('/sw.js').catch((error) => console.warn('Offline support is unavailable:', error));
 
-document.getElementById('copy')?.addEventListener('click', () => window.copy());
+const root = document.querySelector('main[data-calculator]');
+if (root) {
+  let storage;
+  try {
+    storage = window.localStorage;
+  } catch {
+    // Blocked storage only costs the history.
+  }
+  mountCalculator(root, calculators[root.dataset.calculator], {
+    functionId: root.dataset.function,
+    presets: JSON.parse(root.dataset.presets || 'null'),
+    query: new URLSearchParams(window.location.search).get('q'),
+    storage,
+  });
+}
 
-const input = document.querySelector('main[data-handler]');
-if (input) window.addInputListener(handlers[input.dataset.handler]);
+document.getElementById('copy')?.addEventListener('click', () => window.copy());
 
 const supplier = document.querySelector('main[data-supplier]');
 if (supplier) {

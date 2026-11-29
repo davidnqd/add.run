@@ -1,8 +1,9 @@
 ---
-layout: tool
+layout: calculator
 title: Timestamp Converter
 description: Convert Unix timestamps and ISO 8601 dates.
-tool: timestamp
+calculator: date
+function: convert
 ---
 
-Convert between Unix time, ISO 8601, UTC and your local time.
+Part of the [Date Calculator](/date).

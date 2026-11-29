@@ -1,8 +1,11 @@
 ---
-layout: default
+layout: calculator
 title: SHA-1 Digest
 description: Generate a SHA-1 Digest
-handler: sha-1
+calculator: string
+function: hash
+presets:
+  algorithm: SHA-1
 ---
 
-Generate your [SHA-1 ⎋](https://en.wikipedia.org/wiki/SHA-1) digest.
+Part of the [String Calculator](/string).

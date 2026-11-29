@@ -79,14 +79,14 @@ throws([
 ]);
 
 const SUNDAY = new Date('2026-11-29T00:00:00Z');
-const runs = (expression, count = 2) => nextRuns(expression, { from: SUNDAY, count, utc: true }).map((d) => d.toISOString().slice(0, 16));
+const runs = (expression, count = 2) => nextRuns(expression, { from: SUNDAY, count, timeZone: 'UTC' }).map((d) => d.toISOString().slice(0, 16));
 returns([
   ['cron steps', () => runs('*/15 * * * *'), ['2026-11-29T00:15', '2026-11-29T00:30']],
   ['cron weekday names', () => runs('0 9 * * mon-fri'), ['2026-11-30T09:00', '2026-12-01T09:00']],
   ['cron matches either day field', () => runs('0 0 13 * 5'), ['2026-12-04T00:00', '2026-12-11T00:00']],
   ['cron waits for a leap day', () => runs('0 0 29 2 *', 1), ['2028-02-29T00:00']],
   ['cron date that never occurs', () => runs('0 0 31 2 *'), []],
-  ['cron in local time', () => nextRuns('30 8 * * *', { from: SUNDAY, count: 1 })[0].getHours(), 8],
+  ['cron in a named zone', () => nextRuns('30 8 * * *', { from: SUNDAY, count: 1, timeZone: 'Asia/Tokyo' })[0].toISOString(), '2026-11-29T23:30:00.000Z'],
 ]);
 matches([['cron in words', () => explainCron('0 9 * * 1-5', cronstrue), /09:00.*Monday through Friday/]]);
 throws(['* * * *', '60 * * * *', '*/0 * * * *', '5-1 * * * *'].map((bad) => [`cron rejects ${bad}`, () => parseCron(bad), Error]));
