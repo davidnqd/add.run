@@ -6,8 +6,6 @@ import { pathToFileURL } from 'node:url';
 
 const HOST = 'add.run';
 const OWNED = 'add.run: ';
-// These pages run other people's code and are moving off this host, so they get no policy.
-const UNRESTRICTED = ['/stock-macro', '/stock-macro.html', '/stock-symbol', '/stock-symbol.html'];
 const WORKERS = {
   // The sealed frame that runs the user's own scripts. It has an opaque origin.
   'script runner': ['/runner.html', "default-src 'none'; script-src 'self' 'unsafe-eval' blob: https:; worker-src blob:; connect-src https:; frame-ancestors 'self'"],
@@ -28,7 +26,7 @@ export function desiredRules({ enforce = false } = {}) {
     action_parameters: { headers: { [header]: { operation: 'set', value } } },
     enabled: true,
   });
-  const excluded = [`not http.request.uri.path in {${UNRESTRICTED.map((p) => `"${p}"`).join(' ')}}`, ...Object.values(WORKERS).map(([suffix]) => `not ${ends(suffix)}`)];
+  const excluded = Object.values(WORKERS).map(([suffix]) => `not ${ends(suffix)}`);
   return {
     http_response_headers_transform: [
       ...Object.entries(WORKERS).map(([name, [suffix, value]]) => policy(name, ends(suffix), value)),

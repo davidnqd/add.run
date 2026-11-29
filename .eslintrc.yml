@@ -17,12 +17,6 @@ overrides:
       react/jsx-uses-vars: error
       # Components are used only from JSX, which this rule can't see.
       no-unused-vars: [error, { varsIgnorePattern: '^[A-Z]' }]
-  - files: [public/classic/*.js]
-    parserOptions:
-      sourceType: script
-    globals:
-      TradingView: readonly
-      jsyaml: readonly
   - files: [public/runner.js]
     parserOptions:
       sourceType: script

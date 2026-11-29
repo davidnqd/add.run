@@ -23,7 +23,7 @@ export default defineConfig({
   plugins: [
     yamlModules(),
     preact(),
-    staticPages(pages, 'src/styles.css'),
+    staticPages(pages),
     VitePWA({
       filename: 'sw.js',
       registerType: 'prompt',

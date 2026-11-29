@@ -69,7 +69,3 @@ sections:
       - { href: '/data?mode=script', title: Run a script, mark: '>_', text: JavaScript over your data }
       - { href: '/data?mode=convert', title: Convert data, mark: '{ }', text: 'JSON, YAML and CSV' }
       - { href: '/data?mode=validate', title: Validate, mark: ✓, text: Check a document against a schema }
-  - title: More
-    tiles:
-      - { href: /stock-macro, title: Stock macros, mark: $, text: 'News, indices, futures and rates' }
-      - { href: /stock-symbol, title: Ticker symbols, mark: ▲, text: Chart and research links }

@@ -10,8 +10,8 @@ A static, installable app of mobile-friendly tools that run in the browser, serv
 - `src/lib/tools/`: tool logic as ES modules with no DOM use except where noted. CDN libraries are passed in or read from globals.
 - `src/libraries.yml`: CDN libraries loaded when a mode needs them.
 - `src/editor.js`: CodeMirror 6 for fields with a `code` property (the Data calculator), loaded on demand and bundled from npm. The editor owns its text; the app writes into it only when `revision` changes. It must stay in a shadow root, or the Content Security Policy blocks its styles.
-- `src/styles.css`: all styles, also copied to `/classic.css` for the plain pages.
-- `public/`: files served as they are. The plain market pages and their scripts in `public/classic/`.
+- `src/styles.css`: all styles.
+- `public/`: files served as they are.
 - `public/runner.html` and `runner.js`: run the user's own scripts (Data, Script mode) in a sandboxed frame with an opaque origin. Never give that frame `allow-same-origin`, and never run a script that came from a link.
 - `public/schema.worker.js` and `schema-fetch.worker.js`: schema validation (Ajv needs `eval`) and schema download. Their names are fixed because each has its own Content Security Policy.
 - `build/`: Vite plugins that write one HTML file per address, and a check of the service worker's file list.

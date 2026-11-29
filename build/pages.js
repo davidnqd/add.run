@@ -11,7 +11,7 @@ export function pageHtml(template, { title, description, path: address }) {
     .replace(/(<meta name="description" content=")[^"]*(")/, (match, open, close) => `${open}${escape(description)}${close}`);
 }
 
-export const staticPages = (pages, styles) => {
+export const staticPages = (pages) => {
   let out;
   return {
     name: 'static-pages',
@@ -24,8 +24,6 @@ export const staticPages = (pages, styles) => {
       for (const page of pages) {
         fs.writeFileSync(path.join(out, page.path === '/' ? 'index.html' : `${page.path.slice(1)}.html`), pageHtml(template, page));
       }
-      // The plain pages share the app's styles.
-      fs.copyFileSync(styles, path.join(out, 'classic.css'));
     },
   };
 };

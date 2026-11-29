@@ -1,4 +1,4 @@
-// The page list, the plain pages and the pinned libraries agree with the code.
+// The page list and the pinned libraries agree with the code.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -13,7 +13,6 @@ const root = new URL('..', import.meta.url);
 const read = (file) => fs.readFileSync(new URL(file, root), 'utf8');
 const { pages, sections } = yaml.load(read('src/routes.yml'));
 const libraries = yaml.load(read('src/libraries.yml'));
-const plain = fs.readdirSync(new URL('public', root)).filter((file) => file.endsWith('.html'));
 
 test('every calculator page names a real mode and real preset values', () => {
   const named = pages.filter((page) => page.calculator);
@@ -33,11 +32,11 @@ test('every calculator page names a real mode and real preset values', () => {
 const tiles = sections.flatMap((section) => section.tiles);
 const address = (href) => new URL(href, 'https://add.run');
 
-test('every tile leads to an app page or a plain page', () => {
+test('every tile leads to an app page', () => {
   const links = [...tiles.map((tile) => tile.href), ...sections.map((section) => section.href).filter(Boolean)];
 
   const inside = links.filter((href) => !href.startsWith('https://'));
-  const broken = inside.filter((href) => !findPage(pages, address(href).pathname) && !plain.includes(`${address(href).pathname.slice(1)}.html`));
+  const broken = inside.filter((href) => !findPage(pages, address(href).pathname));
 
   assert.deepEqual(broken, []);
 });
@@ -79,16 +78,8 @@ test('every tile has a mark and a description', () => {
   assert.deepEqual(bare, []);
 });
 
-test('no address is both an app page and a plain page', () => {
-  const files = plain.map((file) => `/${file.slice(0, -5)}`);
-
-  const clashing = files.filter((address) => findPage(pages, address));
-
-  assert.deepEqual(clashing, []);
-});
-
-for (const [pathname, expected] of [['/', '/'], ['/index.html', '/'], ['/number', '/number'], ['/number.html', '/number'], ['/number/', '/number'], ['/stock-macro', undefined]]) {
-  test(`${pathname} shows ${expected ?? 'a plain page'}`, () => {
+for (const [pathname, expected] of [['/', '/'], ['/index.html', '/'], ['/number', '/number'], ['/number.html', '/number'], ['/number/', '/number'], ['/no-such-page', undefined]]) {
+  test(`${pathname} shows ${expected ?? 'no app page'}`, () => {
     const address = pathname;
 
     const page = findPage(pages, address);
@@ -131,9 +122,7 @@ test('every library a calculator asks for is listed', () => {
   assert.deepEqual(asked.filter((name) => !names.has(name)), []);
 });
 
-const fromPlain = plain.flatMap((file) => [...read(`public/${file}`).matchAll(/(?:src|href)="(https:\/\/cdnjs\.cloudflare\.com\/[^"]+)"( integrity="([^"]+)")?/g)]
-  .map(([, src, , integrity]) => ({ src, integrity })));
-const assets = [...fromPlain, ...libraries, ...Object.values(VALIDATORS)];
+const assets = [...libraries, ...Object.values(VALIDATORS)];
 
 test('every CDN asset carries an integrity hash', () => {
   const all = assets;
@@ -154,14 +143,6 @@ test('pinned library versions match the ones package.json tests with', () => {
   });
 
   assert.deepEqual(mismatched, []);
-});
-
-test('plain pages have no inline scripts except the vendor widget settings', () => {
-  const inline = (html) => [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>/g)];
-
-  const offending = plain.filter((file) => inline(read(`public/${file}`)).length > 0);
-
-  assert.deepEqual(offending, []);
 });
 
 const modeOf = (calculator, id) => calculators[calculator].functions.find((mode) => mode.id === id);
