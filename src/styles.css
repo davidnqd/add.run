@@ -899,20 +899,6 @@ main[data-calculator] {
   padding-block: 0.4rem;
 }
 
-/* Ko-fi's blue, with dark text so it reads in both modes. */
-a.tip {
-  display: inline-flex;
-  align-self: center;
-  align-items: center;
-  min-height: 2.5rem;
-  padding: 0 1rem;
-  color: #101828;
-  background-color: #72a4f2;
-  border-radius: 1.25rem;
-  font-weight: bold;
-  text-decoration: none;
-}
-
 /* The cup is small in the middle of its picture, so it is enlarged inside the circle. */
 .round.cup {
   width: 3rem;
