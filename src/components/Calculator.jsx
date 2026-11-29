@@ -3,7 +3,7 @@ import { brief, createHistory, memoryStorage } from '../lib/history.js';
 import { loadLibrary } from '../lib/libraries.js';
 import { asText, missingField, resolve, reuseTarget, startingValues, takesQuery } from '../form.js';
 import { Field } from './Field.jsx';
-import { CopyButton, ResultActions, ReuseButton } from './ResultActions.jsx';
+import { ResultActions } from './ResultActions.jsx';
 
 // What was typed in each calculator, kept in memory only while the app is open.
 const remembered = new Map();
@@ -139,6 +139,7 @@ export function Calculator({ calculator, page, query }) {
           <Field
             key={field.id}
             field={field}
+            values={values}
             value={values[field.id] ?? resolve(field.value) ?? ''}
             onChange={(value) => change(field.id, value)}
             onRun={(value) => {
@@ -150,9 +151,9 @@ export function Calculator({ calculator, page, query }) {
         <button type="submit" class="run" hidden={ownRun}>Run ▶</button>
       </form>
       <div class="display" ref={shown}>
-        <div class="expression">{output.expression}</div>
         <div class="answer">
           <div class={output.error ? 'results error' : 'results'} aria-live="polite">
+            {output.expression && <div class="expression">{output.expression}</div>}
             {output.error}
             {output.confirm && (
               <>
@@ -171,7 +172,7 @@ export function Calculator({ calculator, page, query }) {
               </dl>
             )}
           </div>
-          {output.rows.length > 0 && <ResultActions text={asText(output.rows)} onReuse={reuse(output.rows)} />}
+          <ResultActions text={asText(output.rows)} onReuse={reuse(output.rows)} />
         </div>
       </div>
       {entries.length > 0 && (
@@ -182,13 +183,12 @@ export function Calculator({ calculator, page, query }) {
       {!calculator.history && <p class="note">Kept until you close or reload the app. Not saved to this device.</p>}
       <ol class="history" aria-label="History">
         {entries.map((entry, i) => (
-          <li key={i}>
+          <li key={i} class="answer">
             <button type="button" class="entry" onClick={() => restore(entry)}>
-              <span>{entry.expression}</span>
+              <span class="expression">{entry.expression}</span>
               <strong>{brief(entry.rows?.[0]?.[1] ?? '', 80)}</strong>
             </button>
-            {reuse(entry.rows) && <ReuseButton onClick={reuse(entry.rows)} />}
-            <CopyButton text={asText(entry.rows ?? [])} />
+            <ResultActions text={asText(entry.rows ?? [])} onReuse={reuse(entry.rows)} />
           </li>
         ))}
         {!entries.length && <li class="empty">Your results appear here so you can reuse them.</li>}

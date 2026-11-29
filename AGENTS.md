@@ -9,6 +9,7 @@ A static, installable app of mobile-friendly tools that run in the browser, serv
 - `src/lib/calculators/`: the Date, Number, String and Data calculators, each a list of modes with fields and a `run`.
 - `src/lib/tools/`: tool logic as ES modules with no DOM use except where noted. CDN libraries are passed in or read from globals.
 - `src/libraries.yml`: CDN libraries loaded when a mode needs them.
+- `src/editor.js`: CodeMirror 6 for fields with a `code` property (the Data calculator), loaded on demand and bundled from npm. It must stay in a shadow root, or the Content Security Policy blocks its styles.
 - `src/styles.css`: all styles, also copied to `/classic.css` for the plain pages.
 - `public/`: files served as they are. The plain pages (market, DevTools) and their scripts in `public/classic/`, which alone runs `localStorage['.profile']` (`editor.js`).
 - `public/schema.worker.js` and `schema-fetch.worker.js`: schema validation (Ajv needs `eval`) and schema download. Their names are fixed because each has its own Content Security Policy.

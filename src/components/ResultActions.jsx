@@ -5,14 +5,14 @@ const Icon = ({ children }) => (
 );
 
 // Icons alone, named for screen readers and on hover.
-export const CopyButton = ({ text }) => (
+const CopyButton = ({ text }) => (
   <button type="button" class="icon" aria-label="Copy" title="Copy" disabled={!text} onClick={() => copyText(text)}>
     <Icon><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h8" /></Icon>
   </button>
 );
 
-export const ReuseButton = ({ onClick }) => (
-  <button type="button" class="icon" aria-label="Use as input" title="Use as input" onClick={onClick}>
+const ReuseButton = ({ onClick }) => (
+  <button type="button" class="icon" aria-label="Use as input" title="Use as input" disabled={!onClick} onClick={onClick}>
     <Icon><path d="M12 4v11m0 0-5-5m5 5 5-5" /><path d="M5 20h14" /></Icon>
   </button>
 );
@@ -26,11 +26,12 @@ async function share(text) {
   }
 }
 
-// Use as input, copy, and the system share sheet. Nothing leaves the device until Share or Copy.
+// The same buttons in the same places on the result and on every history entry: those that
+// don't apply are greyed out. Nothing leaves the device until Share or Copy.
 export function ResultActions({ text, onReuse }) {
   return (
     <span class="result-actions">
-      {onReuse && <ReuseButton onClick={onReuse} />}
+      <ReuseButton onClick={onReuse} />
       <CopyButton text={text} />
       {navigator.share && (
         <button type="button" class="icon" aria-label="Share" title="Share" disabled={!text} onClick={() => share(text)}>

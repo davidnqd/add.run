@@ -17,6 +17,9 @@
   --primary-text: #ffffff;
   --error: #ff9c9c;
   --focus: #8fd18f;
+  --syntax-key: #8ab4f8;
+  --syntax-string: #a5d6a7;
+  --syntax-number: #ffb86c;
 }
 
 @media (prefers-color-scheme: light) {
@@ -37,6 +40,9 @@
     --primary-text: #ffffff;
     --error: #a3111c;
     --focus: #2a662a;
+    --syntax-key: #1a4fa0;
+    --syntax-string: #1d6b2a;
+    --syntax-number: #8a4600;
   }
 }
 
@@ -216,11 +222,10 @@ pre#output, .results {
   border-radius: 0.5rem;
 }
 
-/* Nothing to show yet. Kept in the page so screen readers announce what arrives. */
-.results:empty {
-  min-height: 0;
-  padding: 0;
-  border: 0;
+/* Holds its place before there is a result, so nothing jumps when one arrives. */
+.results:empty::before {
+  content: "Your result appears here";
+  color: var(--muted);
 }
 
 pre#output {
@@ -237,23 +242,27 @@ pre#output.error, .results.error {
   justify-content: flex-end;
 }
 
-/* The result and its buttons share a row. */
-.display .answer {
+/* The result and each history entry share one row: a box, then the buttons. */
+.answer {
   display: flex;
   align-items: flex-start;
   gap: 0.35rem;
 }
 
-.display .results {
+.answer > .results, .answer > .entry {
   flex: 1;
   min-width: 0;
 }
 
-.display .expression {
-  min-height: 1.4rem;
+.answer .expression {
+  display: block;
   color: var(--muted);
-  text-align: right;
+  font-size: 0.8rem;
   overflow-wrap: anywhere;
+}
+
+.display {
+  margin-block: 0.5rem 0.35rem;
 }
 
 .results dl {
@@ -504,32 +513,21 @@ button:disabled {
 }
 
 .history li {
-  display: flex;
-  gap: 0.35rem;
   margin-bottom: 0.35rem;
 }
 
 .history .entry {
-  flex: 1;
-  min-width: 0;
-  padding: 0.35rem 0.6rem;
-  text-align: right;
+  padding: 0.6rem;
+  text-align: left;
+  background-color: var(--field);
+  border-left: 0.5rem solid var(--border);
   overflow-wrap: anywhere;
-}
-
-.history .entry span {
-  display: block;
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
-.note {
-  color: var(--muted);
-  font-size: 0.8rem;
 }
 
 .history .entry strong {
   display: block;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-weight: normal;
 }
 
 .history .empty {
@@ -564,7 +562,7 @@ main.index a {
   }
 
   /* While typing, give the room to the page. */
-  body:has(main[data-calculator] :is(textarea, input:not([type="radio"], [type="file"], [type="date"], [type="datetime-local"])):focus) header {
+  body:has(main[data-calculator] :is(.code-editor, textarea, input:not([type="radio"], [type="file"], [type="date"], [type="datetime-local"])):focus) header {
     display: none;
   }
 }

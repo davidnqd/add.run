@@ -12,7 +12,7 @@ const PAIRS = [
   ['text', 'panel'], ['text', 'field'], ['text', 'button'], ['text', 'key'], ['text', 'background'],
   ['muted', 'panel'], ['muted', 'field'], ['muted', 'button'],
   ['link', 'panel'], ['link', 'background'], ['link', 'button'], ['link', 'field'],
-  ['error', 'field'], ['selected-text', 'button'], ['selected-text', 'selected'], ['primary-text', 'primary'],
+  ['error', 'field'], ['selected-text', 'button'], ['selected-text', 'selected'], ['syntax-key', 'field'], ['syntax-string', 'field'], ['syntax-number', 'field'], ['muted', 'button'], ['primary-text', 'primary'],
 ];
 
 for (const [name, theme] of [['dark', dark], ['light', light]]) {

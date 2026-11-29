@@ -40,7 +40,8 @@ export const data = {
       expression: ({ input, from, to }) => `${from.toUpperCase()} to ${to.toUpperCase()}: ${brief(input, 40)}`,
       libraries: ({ from, to }) => [...new Set([FORMAT_LIBRARIES[from], FORMAT_LIBRARIES[to]])],
       fields: [
-        { id: 'input', label: 'Input', type: 'textarea', optional: true },
+        // CSV has no highlighting of its own, so it shows as YAML.
+        { id: 'input', label: 'Input', type: 'textarea', optional: true, code: ({ from }) => (from === 'json' ? 'json' : 'yaml') },
         { id: 'from', label: 'From', type: 'select', options: ['json', 'yaml', 'csv'] },
         { id: 'to', label: 'To', type: 'select', options: ['yaml', 'json', 'csv'] },
         { id: 'layout', label: 'JSON layout', type: 'select', options: ['indented', 'compact'] },
@@ -53,8 +54,8 @@ export const data = {
       expression: ({ document }) => `Validate ${brief(document, 50)}`,
       libraries: ['js-yaml'],
       fields: [
-        { id: 'document', label: 'Document (YAML or JSON)', type: 'textarea' },
-        { id: 'schema', label: 'Schema (empty uses the document\'s "$schema")', type: 'textarea', optional: true },
+        { id: 'document', label: 'Document (YAML or JSON)', type: 'textarea', code: () => 'yaml' },
+        { id: 'schema', label: 'Schema (empty uses the document\'s "$schema")', type: 'textarea', optional: true, code: () => 'yaml' },
       ],
       run: validateDocument,
     },

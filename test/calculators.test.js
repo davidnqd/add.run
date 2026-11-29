@@ -469,3 +469,12 @@ test('a schema document is checked against the built-in definition without a dow
   assert.deepEqual(asked.map(([worker]) => worker), ['schema.worker.js']);
   assert.deepEqual(outcome, [['Result', 'Valid']]);
 });
+
+test('every Data box is a code editor with a known syntax', () => {
+  const boxes = calculators.data.functions.flatMap((mode) => mode.fields.filter((field) => field.type === 'textarea'));
+
+  const syntaxes = boxes.map((field) => field.code?.({ from: 'json' }));
+
+  assert.equal(syntaxes.length, 3);
+  assert.deepEqual(syntaxes.filter((syntax) => !['json', 'yaml'].includes(syntax)), []);
+});

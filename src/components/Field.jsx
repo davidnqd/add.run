@@ -1,4 +1,5 @@
 import { Keypad } from './Keypad.jsx';
+import { CodeEditor } from './CodeEditor.jsx';
 import { resolve, rowsFor, SEGMENTS } from '../form.js';
 
 const caption = (field, option) => field.captions?.[option] ?? option;
@@ -12,8 +13,16 @@ function Choice({ value, chosen, onRun, children, label }) {
   );
 }
 
-export function Field({ field, value, onChange, onRun }) {
+export function Field({ field, value, values, onChange, onRun }) {
   const id = `field-${field.id}`;
+  if (field.code) {
+    return (
+      <>
+        <div class="field-label"><span>{field.label}</span></div>
+        <CodeEditor id={id} label={field.label} value={value} language={field.code(values)} onChange={onChange} />
+      </>
+    );
+  }
   if (field.type === 'operations') {
     return (
       <div class="operations">
