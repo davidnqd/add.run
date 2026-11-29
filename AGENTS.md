@@ -18,7 +18,7 @@ A static, installable app of mobile-friendly tools that run in the browser, serv
 
 - Vite and Preact, plain JavaScript (JSX), no TypeScript.
 - Run: `npm ci`, `npm run dev`. Checks: `npm run lint`, `npm test`, `npm run build`, then `npm run preview` to try the service worker.
-- Treat tool input, including the `?q=` parameter and file contents, as untrusted. Never put it in `innerHTML` or the URL. Only the Date and Number calculators store it, as history in this browser; String and Data inputs, files and secrets are never stored.
+- Treat tool input, including the `?q=` parameter and file contents, as untrusted. Never put it in `innerHTML` or the URL. Only the Date and Number calculators save it to the device, as history in this browser. String and Data keep previous results in memory only; files and secrets are never saved.
 - CDN libraries come from cdnjs at an exact version with an integrity hash. Pin the same version in `package.json`.
 - No inline scripts or event handler attributes.
 - Colors are the variables at the top of `src/styles.css`, one set for dark and one for light; `test/theme.test.js` checks their contrast.

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { createHistory } from '../lib/history.js';
+import { brief, createHistory, memoryStorage } from '../lib/history.js';
 import { loadLibrary } from '../lib/libraries.js';
 import { asText, missingField, resolve, startingValues, takesQuery } from '../form.js';
 import { Field } from './Field.jsx';
@@ -8,6 +8,8 @@ import { CopyButton, ResultActions } from './ResultActions.jsx';
 // What was typed in each calculator, kept in memory only while the app is open.
 const remembered = new Map();
 const EMPTY = { rows: [], expression: '' };
+// Results of calculators that don't save: gone on reload or close.
+const session = memoryStorage();
 
 function browserStorage() {
   try {
@@ -29,8 +31,8 @@ function initialState(calculator, page, query) {
 
 export function Calculator({ calculator, page, query }) {
   const [state, setState] = useState(() => initialState(calculator, page, query));
-  const history = useRef(calculator.history ? createHistory(calculator.id, browserStorage()) : null).current;
-  const [entries, setEntries] = useState(() => history?.list() ?? []);
+  const history = useRef(createHistory(calculator.id, calculator.history ? browserStorage() : session)).current;
+  const [entries, setEntries] = useState(() => history.list());
   const latest = useRef(0);
   const timer = useRef(null);
   const mode = calculator.functions.find((m) => m.id === state.modeId);
@@ -44,7 +46,7 @@ export function Calculator({ calculator, page, query }) {
   const setOutput = (next) => setState((current) => ({ ...current, output: next }));
 
   // The newest keypad result is what Ans stands for.
-  const answer = () => Number(history?.list().find((entry) => entry.fn === 'keypad')?.rows?.[0]?.[1] ?? 0);
+  const answer = () => Number(history.list().find((entry) => entry.fn === 'keypad')?.rows?.[0]?.[1] ?? 0);
 
   async function run(current, { save = false, confirmed, tick = false } = {}) {
     const id = ++latest.current;
@@ -62,7 +64,7 @@ export function Calculator({ calculator, page, query }) {
         return;
       }
       setOutput({ rows: outcome, expression });
-      if (save && history) {
+      if (save) {
         history.add({ fn: mode.id, values: current, expression, rows: outcome });
         setEntries(history.list());
       }
@@ -159,26 +161,23 @@ export function Calculator({ calculator, page, query }) {
         ))}
         <button type="submit" class="run" hidden={ownRun}>Run ▶</button>
       </form>
-      {history && (
-        <>
-          <div class="field-label">
-            <h2>History</h2>
-            <button type="button" onClick={() => { history.clear(); setEntries([]); }}>Clear history</button>
-          </div>
-          <ol class="history">
-            {entries.map((entry, i) => (
-              <li key={i}>
-                <button type="button" class="entry" onClick={() => restore(entry)}>
-                  <span>{entry.expression}</span>
-                  <strong>{String(entry.rows?.[0]?.[1] ?? '')}</strong>
-                </button>
-                <CopyButton text={asText(entry.rows ?? [])} />
-              </li>
-            ))}
-            {!entries.length && <li class="empty">Your calculations appear here so you can reuse them.</li>}
-          </ol>
-        </>
-      )}
+      <div class="field-label">
+        <h2>History</h2>
+        <button type="button" onClick={() => { history.clear(); setEntries([]); }}>Clear history</button>
+      </div>
+      {!calculator.history && <p class="note">Kept until you close or reload the app. Not saved to this device.</p>}
+      <ol class="history">
+        {entries.map((entry, i) => (
+          <li key={i}>
+            <button type="button" class="entry" onClick={() => restore(entry)}>
+              <span>{entry.expression}</span>
+              <strong>{brief(entry.rows?.[0]?.[1] ?? '', 80)}</strong>
+            </button>
+            <CopyButton text={asText(entry.rows ?? [])} />
+          </li>
+        ))}
+        {!entries.length && <li class="empty">Your results appear here so you can reuse them.</li>}
+      </ol>
     </>
   );
 }

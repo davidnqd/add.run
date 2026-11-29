@@ -1,7 +1,8 @@
-// No history: inputs here can be tokens or secrets.
+// Never saved to the device: inputs here can be tokens or secrets.
 import * as enc from '../tools/encoding.js';
 import { digest, SHA_ALGORITHMS } from '../tools/digest.js';
 import { uuidv4, uuidv7 } from '../tools/generate.js';
+import { brief } from '../history.js';
 import { diffText } from '../tools/diff.js';
 import { runRegexInWorker } from '../tools/regex.js';
 import { countText, toCamelCase, toKebabCase, toSnakeCase } from '../tools/text.js';
@@ -42,6 +43,11 @@ export const string = {
         { id: 'input', label: 'Text', type: 'text', optional: true },
         { id: 'operation', type: 'operations', groups: OPERATIONS, options: OPERATIONS.flatMap((group) => group.buttons.map(([value]) => value)) },
       ],
+      expression({ input: value, operation }) {
+        if (operation.startsWith('uuid-')) return `UUID ${operation.slice(5)}`;
+        const name = operation === 'all' ? 'All hashes' : operation.replace(/^(base64|url|hex)-/, (match, kind) => `${{ base64: 'Base64', url: 'URL', hex: 'Hex' }[kind]} `);
+        return `${name} of ${brief(value) || 'empty text'}`;
+      },
       // SparkMD5 is the global from its CDN script.
       async run({ input: value, operation }) {
         if (operation === 'uuid-v4') return [['UUID', uuidv4()]];
@@ -56,6 +62,7 @@ export const string = {
     {
       id: 'regex',
       label: 'Regular expression',
+      expression: ({ pattern, flags, text }) => `/${brief(pattern, 30)}/${flags} on ${brief(text, 30)}`,
       fields: [
         { id: 'pattern', label: 'Pattern' },
         { id: 'flags', label: 'Flags', value: 'g', optional: true },
@@ -72,6 +79,7 @@ export const string = {
     {
       id: 'diff',
       label: 'Compare text',
+      expression: ({ before, after }) => `${brief(before, 28) || 'empty'} → ${brief(after, 28) || 'empty'}`,
       libraries: ['jsdiff'],
       fields: [{ id: 'before', label: 'Before', type: 'textarea', optional: true }, { id: 'after', label: 'After', type: 'textarea', optional: true }],
       // Diff is the global from the jsdiff CDN script.
@@ -87,6 +95,7 @@ export const string = {
     {
       id: 'count',
       label: 'Count',
+      expression: ({ input: value }) => `Count ${brief(value)}`,
       fields: [input()],
       run({ input: value }) {
         const c = countText(value);
@@ -96,6 +105,7 @@ export const string = {
     {
       id: 'case',
       label: 'Change case',
+      expression: ({ input: value }) => `Case of ${brief(value)}`,
       fields: [input()],
       run: ({ input: value }) => [['camelCase', toCamelCase(value)], ['snake_case', toSnakeCase(value)], ['kebab-case', toKebabCase(value)]],
     },

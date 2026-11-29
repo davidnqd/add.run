@@ -10,7 +10,7 @@ import Papa from 'papaparse';
 import * as Diff from 'diff';
 import { calculators } from '../src/lib/calculators/index.js';
 import { validateDocument } from '../src/lib/calculators/data.js';
-import { createHistory, LIMIT } from '../src/lib/history.js';
+import { brief, createHistory, LIMIT, memoryStorage } from '../src/lib/history.js';
 import { evaluate, formatNumber } from '../src/lib/tools/expression.js';
 import { isoInZone, parseInZone, zonedInstant } from '../src/lib/tools/time.js';
 import { describeErrors, schemaAddress, schemaDraft } from '../src/lib/tools/schema.js';
@@ -365,10 +365,48 @@ test('no calculator takes files before the isolation moves', () => {
   assert.deepEqual(taking, []);
 });
 
-test('only the date and number calculators keep history', () => {
+test('only the date and number calculators save history to the device', () => {
   const all = Object.values(calculators);
 
   const keeping = all.filter((c) => c.history).map((c) => c.id);
 
   assert.deepEqual(keeping, ['date', 'number']);
 });
+
+test('every mode describes its entry in the history', () => {
+  const modes = Object.values(calculators).flatMap((c) => c.functions);
+
+  const silent = modes.filter((mode) => typeof mode.expression !== 'function').map((mode) => mode.id);
+
+  assert.deepEqual(silent, []);
+});
+
+test('a session history keeps results in memory', () => {
+  const history = createHistory('string', memoryStorage());
+
+  history.add(entry(1));
+
+  assert.equal(history.list().length, 1);
+});
+
+test('a long input is shortened to one line', () => {
+  const text = 'a\n'.repeat(100);
+
+  const short = brief(text, 10);
+
+  assert.equal(short, 'a a a a a…');
+});
+
+for (const [operation, input, expected] of [
+  ['base64-encode', 'abc', 'Base64 encode of abc'],
+  ['SHA-1', '', 'SHA-1 of empty text'],
+  ['uuid-v7', 'ignored', 'UUID v7'],
+]) {
+  test(`the history line for ${operation}`, () => {
+    const [mode] = calculators.string.functions;
+
+    const line = mode.expression({ input, operation });
+
+    assert.equal(line, expected);
+  });
+}

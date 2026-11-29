@@ -477,6 +477,15 @@ button:disabled {
   font-size: 0.85rem;
 }
 
+.note {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.history .entry strong {
+  display: block;
+}
+
 .history .empty {
   color: var(--muted);
 }

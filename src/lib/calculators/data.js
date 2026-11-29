@@ -1,7 +1,8 @@
-// No history: documents can hold secrets.
+// Never saved to the device: documents can hold secrets.
 import { convertData } from '../tools/data.js';
 import { describeErrors, schemaAddress, schemaDraft, VALIDATORS } from '../tools/schema.js';
 import { askWorker } from '../run-worker.js';
+import { brief } from '../history.js';
 
 const FORMAT_LIBRARIES = { json: 'json5', yaml: 'js-yaml', csv: 'PapaParse' };
 const libraries = () => ({ jsyaml: globalThis.jsyaml, JSON5: globalThis.JSON5, Papa: globalThis.Papa });
@@ -32,6 +33,7 @@ export const data = {
     {
       id: 'convert',
       label: 'Convert JSON, YAML, CSV',
+      expression: ({ input, from, to }) => `${from.toUpperCase()} to ${to.toUpperCase()}: ${brief(input, 40)}`,
       libraries: ({ from, to }) => [...new Set([FORMAT_LIBRARIES[from], FORMAT_LIBRARIES[to]])],
       fields: [
         { id: 'input', label: 'Input', type: 'textarea', optional: true },
@@ -44,6 +46,7 @@ export const data = {
     {
       id: 'validate',
       label: 'Validate against a schema',
+      expression: ({ document }) => `Validate ${brief(document, 50)}`,
       libraries: ['js-yaml'],
       fields: [
         { id: 'document', label: 'Document (YAML or JSON)', type: 'textarea' },
