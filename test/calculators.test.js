@@ -164,7 +164,7 @@ test('number bases', async () => {
 const TEXT = 'héllo <b> & 😀';
 for (const [name, algorithm] of [['MD5', 'md5'], ['SHA-1', 'sha1'], ['SHA-256', 'sha256'], ['SHA-384', 'sha384'], ['SHA-512', 'sha512']]) {
   test(`${name} matches the reference implementation`, async () => {
-    const values = { input: TEXT, file: null, algorithm: name };
+    const values = { input: TEXT, algorithm: name };
 
     const rows = await run('string', 'hash', values);
 
@@ -319,6 +319,14 @@ test('damaged or blocked storage gives an empty history', () => {
   history.add(entry(1));
 
   assert.deepEqual(history.list(), []);
+});
+
+test('no calculator takes files before the isolation moves', () => {
+  const functions = Object.values(calculators).flatMap((c) => c.functions);
+
+  const taking = functions.filter((f) => f.fields.some((field) => field.type === 'file'));
+
+  assert.deepEqual(taking, []);
 });
 
 test('only the date and number calculators keep history', () => {

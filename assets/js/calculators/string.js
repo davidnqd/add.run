@@ -1,6 +1,6 @@
 // No history: inputs here can be tokens or secrets.
 import * as enc from '../tools/encoding.js';
-import { digest, digestFile, SHA_ALGORITHMS } from '../tools/digest.js';
+import { digest, SHA_ALGORITHMS } from '../tools/digest.js';
 import { convertData } from '../tools/data.js';
 import { diffText } from '../tools/diff.js';
 import { runRegexInWorker } from '../tools/regex.js';
@@ -52,16 +52,11 @@ export const string = {
       libraries: ({ algorithm }) => (['all', 'MD5'].includes(algorithm) ? ['spark-md5'] : []),
       fields: [
         input('Text'),
-        { id: 'file', label: 'Or a file (used instead of the text)', type: 'file', optional: true },
         { id: 'algorithm', label: 'Algorithm', type: 'select', options: ['all', 'MD5', ...SHA_ALGORITHMS] },
       ],
       // SparkMD5 is the global from its CDN script.
-      async run({ input: value, file, algorithm }) {
+      async run({ input: value, algorithm }) {
         const wanted = algorithm === 'all' ? ['MD5', ...SHA_ALGORITHMS] : [algorithm];
-        if (file) {
-          const all = await digestFile(file, globalThis.SparkMD5);
-          return wanted.map((name) => [name, all[name]]);
-        }
         return Promise.all(wanted.map(async (name) => [name, name === 'MD5' ? globalThis.SparkMD5.hash(value) : await digest(name, value)]));
       },
     },
