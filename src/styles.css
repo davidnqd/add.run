@@ -639,6 +639,44 @@ main.index h2 {
   font-weight: bold;
 }
 
+.share-link {
+  position: fixed;
+  inset: auto 0.5rem 4.5rem;
+  z-index: 2;
+  max-width: 32rem;
+  margin-inline: auto;
+  padding: 0.75rem;
+  background-color: var(--panel);
+  border: 1px solid var(--focus);
+  border-radius: 0.75rem;
+}
+
+/* The whole link is clickable but only its start is shown. */
+.share-link a {
+  display: block;
+  padding-block: 0.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.share-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  margin-top: 0.5rem;
+}
+
+.shared {
+  margin-bottom: 0.75rem;
+}
+
+.shared .expression {
+  color: var(--muted);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
 .update {
   display: flex;
   align-items: center;

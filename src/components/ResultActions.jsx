@@ -1,3 +1,5 @@
+import { shareLink } from '../share.js';
+import { showLink } from './ShareDialog.jsx';
 import { copyText, toast } from './Snackbar.jsx';
 
 const Icon = ({ children }) => (
@@ -17,7 +19,13 @@ const ReuseButton = ({ onClick }) => (
   </button>
 );
 
-async function share(text) {
+async function share(text, entry) {
+  if (!navigator.share) {
+    const link = shareLink(location.origin + location.pathname, entry);
+    if (link) showLink(link);
+    else await copyText(text, 'Too long for a link, so the result was copied.');
+    return;
+  }
   try {
     await navigator.share({ text });
   } catch (error) {
@@ -28,16 +36,14 @@ async function share(text) {
 
 // The same buttons in the same places on the result and on every history entry: those that
 // don't apply are greyed out. Nothing leaves the device until Share or Copy.
-export function ResultActions({ text, onReuse }) {
+export function ResultActions({ text, entry, onReuse }) {
   return (
     <span class="result-actions">
       <ReuseButton onClick={onReuse} />
       <CopyButton text={text} />
-      {navigator.share && (
-        <button type="button" class="icon" aria-label="Share" title="Share" disabled={!text} onClick={() => share(text)}>
-          <Icon><path d="M12 15V4m0 0L8 8m4-4 4 4" /><path d="M8 11H6v9h12v-9h-2" /></Icon>
-        </button>
-      )}
+      <button type="button" class="icon" aria-label="Share" title={navigator.share ? 'Share' : 'Share a link'} disabled={!text} onClick={() => share(text, entry)}>
+        <Icon><path d="M12 15V4m0 0L8 8m4-4 4 4" /><path d="M8 11H6v9h12v-9h-2" /></Icon>
+      </button>
     </span>
   );
 }

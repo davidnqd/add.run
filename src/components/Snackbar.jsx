@@ -3,9 +3,9 @@ import { useEffect, useState } from 'preact/hooks';
 let show = () => {};
 export const toast = (message) => show(message);
 
-export async function copyText(text) {
+export async function copyText(text, message = 'Output copied to clipboard!') {
   await navigator.clipboard.writeText(text);
-  toast('Output copied to clipboard!');
+  toast(message);
 }
 
 export function Snackbar() {

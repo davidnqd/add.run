@@ -6,6 +6,9 @@ import { calculators } from '../lib/calculators/index.js';
 import { Calculator } from './Calculator.jsx';
 import { Home } from './Home.jsx';
 import { Snackbar } from './Snackbar.jsx';
+import { ShareDialog } from './ShareDialog.jsx';
+import { SharedResult } from './SharedResult.jsx';
+import { readShared } from '../share.js';
 
 const here = () => ({ pathname: location.pathname, search: location.search });
 
@@ -13,6 +16,20 @@ export function App() {
   const [address, setAddress] = useState(here);
   const [update, setUpdate] = useState(null);
   const page = findPage(routes.pages, address.pathname) ?? routes.pages[0];
+  const [shared, setShared] = useState(null);
+
+  // A shared result is shown, then taken out of the address bar and the history.
+  useEffect(() => {
+    const take = () => {
+      const found = readShared(location.hash);
+      if (!found) return;
+      setShared(found);
+      history.replaceState(null, '', location.pathname + location.search);
+    };
+    take();
+    window.addEventListener('hashchange', take);
+    return () => window.removeEventListener('hashchange', take);
+  }, []);
 
   useEffect(() => {
     // A new version waits for the user, so a reload never throws away what they typed.
@@ -22,6 +39,7 @@ export function App() {
       if (!url) return;
       event.preventDefault();
       history.pushState(null, '', url.pathname + url.search);
+      setShared(null);
       setAddress(here());
     };
     const back = () => setAddress(here());
@@ -51,6 +69,7 @@ export function App() {
           data-calculator={page.calculator}
         >
           {page.intro && <p>{page.intro}</p>}
+          {shared && <SharedResult result={shared} onClose={() => setShared(null)} />}
           {page.home && <Home sections={routes.sections} />}
           {page.calculator && <Calculator calculator={calculators[page.calculator]} page={opened(page, address.search)} query={query} />}
         </main>
@@ -65,6 +84,7 @@ export function App() {
           <button type="button" onClick={update}>Reload</button>
         </div>
       )}
+      <ShareDialog />
       <Snackbar />
     </>
   );

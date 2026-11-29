@@ -172,7 +172,7 @@ export function Calculator({ calculator, page, query }) {
               </dl>
             )}
           </div>
-          <ResultActions text={asText(output.rows)} onReuse={reuse(output.rows)} />
+          <ResultActions text={asText(output.rows)} entry={output} onReuse={reuse(output.rows)} />
         </div>
       </div>
       {entries.length > 0 && (
@@ -187,7 +187,7 @@ export function Calculator({ calculator, page, query }) {
               <span class="expression">{entry.expression}</span>
               <strong>{brief(entry.rows?.[0]?.[1] ?? '', 80)}</strong>
             </button>
-            <ResultActions text={asText(entry.rows ?? [])} onReuse={reuse(entry.rows)} />
+            <ResultActions text={asText(entry.rows ?? [])} entry={entry} onReuse={reuse(entry.rows)} />
           </li>
         ))}
       </ol>
