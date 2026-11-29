@@ -24,7 +24,8 @@ export const takesQuery = (mode) => mode.fields.find((field) => TYPED.includes(f
 // The field a result can be put back into: only when there is one result and one obvious,
 // required or main input. A single-line input would silently drop line breaks.
 export function reuseTarget(mode, rows) {
-  const typed = mode.fields.filter((field) => TYPED.includes(field.type));
+  // A mode with several boxes names the one that takes a result.
+  const typed = mode.fields.filter((field) => (mode.main ? field.id === mode.main : TYPED.includes(field.type)));
   if (typed.length !== 1 || rows.length !== 1) return null;
   const [field] = typed;
   if (!MULTILINE.includes(field.type) && /[\r\n]/.test(String(rows[0][1]))) return null;

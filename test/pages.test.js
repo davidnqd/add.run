@@ -167,6 +167,7 @@ for (const [name, calculator, id, rows, expected] of [
   ['several results', 'string', 'quick', [['MD5', 'a'], ['SHA-1', 'b']], undefined],
   ['no result yet', 'string', 'quick', [], undefined],
   ['a mode with two inputs', 'string', 'diff', [['Differences', 'x']], undefined],
+  ['a mode that names its main input', 'string', 'replace', [['1 replaced', 'x']], 'input'],
 ]) {
   test(`use as input for ${name}`, () => {
     const mode = modeOf(calculator, id);

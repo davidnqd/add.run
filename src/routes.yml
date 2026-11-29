@@ -56,6 +56,7 @@ sections:
       - { href: '/string?mode=quick&op=uuid-v4', title: UUID, mark: id, text: Generate version 4 or 7 }
       - { href: '/string?mode=quick&op=count-words', title: Count, mark: '123', text: 'Characters, words and lines' }
       - { href: '/string?mode=quick&op=SHA-256', title: Hash, mark: '#!', text: 'MD5 and SHA digests' }
+      - { href: '/string?mode=replace', title: Find and replace, mark: a→b, text: 'Plain text or a regular expression' }
       - { href: '/string?mode=regex', title: Regular expression, mark: '.*', text: Test a pattern on text }
       - { href: '/string?mode=diff', title: Compare text, mark: '±', text: Line by line differences }
       - { href: '/string?mode=case', title: Change case, mark: aB, text: 'camelCase, snake_case, kebab-case' }

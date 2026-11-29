@@ -17,7 +17,7 @@ import { readExif } from '../src/lib/tools/exif.js';
 import { clampCrop, targetSize } from '../src/lib/tools/image.js';
 import * as color from '../src/lib/tools/color.js';
 import { convertData } from '../src/lib/tools/data.js';
-import { runRegex } from '../src/lib/tools/regex.js';
+import { replaceText, runRegex } from '../src/lib/tools/regex.js';
 import { diffText } from '../src/lib/tools/diff.js';
 import * as words from '../src/lib/tools/text.js';
 import { convertBase, convertUnit } from '../src/lib/tools/units.js';
@@ -246,3 +246,16 @@ throws([
   ['oversized QR text', () => qrSvg('x'.repeat(5000), qrcode), /Too much/],
 ]);
 matches([['QR code SVG', () => qrSvg('héllo', qrcode), /^<svg[^]*<\/svg>$/]]);
+
+returns([
+  ['replaces every match as plain text', () => replaceText('a.b a.b axb', 'a.b', 'c'), { text: 'c c axb', count: 2 }],
+  ['keeps $ in a plain replacement', () => replaceText('x', 'x', '$1$&').text, '$1$&'],
+  ['ignores case when asked', () => replaceText('Cat cat', 'cat', 'dog', { ignoreCase: true }), { text: 'dog dog', count: 2 }],
+  ['uses groups in a regular expression', () => replaceText('2026-11', '(\\d+)-(\\d+)', '$2/$1', { regex: true }).text, '11/2026'],
+  ['reports no matches', () => replaceText('abc', 'z', 'y'), { text: 'abc', count: 0 }],
+  ['replaces with nothing', () => replaceText('a b c', ' ', '').text, 'abc'],
+]);
+throws([
+  ['nothing to find', () => replaceText('a', '', 'b'), /find/],
+  ['a broken pattern', () => replaceText('a', '(', 'b', { regex: true }), SyntaxError],
+]);

@@ -4,7 +4,7 @@ import { digest, SHA_ALGORITHMS } from '../tools/digest.js';
 import { uuidv4, uuidv7 } from '../tools/generate.js';
 import { brief } from '../history.js';
 import { diffText } from '../tools/diff.js';
-import { runRegexInWorker } from '../tools/regex.js';
+import { replaceInWorker, replaceText, runRegexInWorker } from '../tools/regex.js';
 import { countText, toCamelCase, toKebabCase, toSnakeCase } from '../tools/text.js';
 
 const input = (label = 'Text') => ({ id: 'input', label, type: 'textarea', optional: true });
@@ -69,6 +69,28 @@ export const string = {
           return [[label, convert(value)]];
         }
         return [await hash(operation, value)];
+      },
+    },
+    {
+      id: 'replace',
+      label: 'Find and replace',
+      // The field a result goes back into, since this mode has several.
+      main: 'input',
+      fields: [
+        { id: 'input', label: 'Text', type: 'textarea', optional: true },
+        { id: 'find', label: 'Find' },
+        { id: 'replacement', label: 'Replace with', optional: true },
+        { id: 'match', label: 'Find as', type: 'select', options: ['text', 'regex'], captions: { text: 'Plain text', regex: 'Regular expression' } },
+        { id: 'letters', label: 'Capitals', type: 'select', options: ['match', 'ignore'], captions: { match: 'Match case', ignore: 'Ignore case' } },
+      ],
+      expression: ({ find, replacement }) => `Replace ${brief(find, 25)} with ${brief(replacement, 25) || 'nothing'}`,
+      async run({ input: text, find, replacement, match, letters }) {
+        const options = { regex: match === 'regex', ignoreCase: letters === 'ignore' };
+        // A regular expression can run away, so it runs where it can be stopped.
+        const result = options.regex && typeof Worker === 'function'
+          ? await replaceInWorker(text, find, replacement, options)
+          : replaceText(text, find, replacement, options);
+        return [[`${result.count} replaced`, result.text]];
       },
     },
     {
