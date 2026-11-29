@@ -182,6 +182,14 @@ test('the home page keeps the copyright, tip jar and search on one line', async 
   expect(search.x - (cup.x + cup.width)).toBeLessThan(24);
 });
 
+test('the UUID generator address makes a version 4 UUID on Run', async ({ page }) => {
+  await page.goto('/generate-uuid');
+
+  await run(page);
+
+  await expect(entries(page).last()).toContainText(/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}/);
+});
+
 test('search opens a tool by name', async ({ page, isMobile }) => {
   await page.goto('/');
   if (isMobile) await page.getByRole('button', { name: 'Search tools' }).click();

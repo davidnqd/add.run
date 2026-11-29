@@ -20,6 +20,7 @@ pages:
   - { path: /cron, title: Cron Explainer, calculator: date, mode: cron, description: Explain a cron schedule and list its next runs. }
   - { path: /base64-encoder, title: Base64 Encoder, calculator: string, mode: quick, presets: { operation: base64-encode }, description: Encode text with Base64. }
   - { path: /base64-decoder, title: Base64 Decoder, calculator: string, mode: quick, presets: { operation: base64-decode }, description: Decode Base64 into text. }
+  - { path: /generate-uuid, title: UUID Generator, calculator: string, mode: quick, presets: { operation: uuid-v4 }, description: Generate version 4 or version 7 UUIDs. }
   - { path: /md5-digest, title: MD5 Digest, calculator: string, mode: quick, presets: { operation: MD5 }, description: Generate an MD5 digest. }
   - { path: /sha-1-digest, title: SHA-1 Digest, calculator: string, mode: quick, presets: { operation: SHA-1 }, description: Generate a SHA-1 digest. }
   - { path: /sha-256-digest, title: SHA-256 Digest, calculator: string, mode: quick, presets: { operation: SHA-256 }, description: Generate a SHA-256 digest. }
