@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { Icon } from './Icon.jsx';
+import { TipCup } from './TipJar.jsx';
 import { openSpotlight } from './Spotlight.jsx';
 
 export const SearchButton = () => (
@@ -29,6 +30,7 @@ export function Bar({ title, mode, menu, form, menuOpen, setMenuOpen }) {
   return (
     <nav class="bar" ref={area} aria-label="Controls">
       <h1>{title}</h1>
+      <TipCup />
       <a class="round" href="/" aria-label="Home" title="Home">
         <Icon><path d="M4 11 12 4l8 7" /><path d="M6 10v10h12V10" /></Icon>
       </a>

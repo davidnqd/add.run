@@ -7,7 +7,10 @@ const entries = (page) => page.locator('.tape > li.answer');
 
 test.beforeEach(async ({ page }) => {
   page.errors = [];
-  page.on('pageerror', (error) => page.errors.push(error.message));
+  page.on('pageerror', (error) => {
+    // WebKit reports a service worker download cut off by navigating away as a page error.
+    if (!/sw\.js due to access control checks/.test(error.message)) page.errors.push(error.message);
+  });
 });
 test.afterEach(async ({ page }) => {
   expect(page.errors).toEqual([]);
@@ -142,6 +145,17 @@ test('the whole keypad is on screen without scrolling', async ({ page }) => {
   const [first, last, bar] = await Promise.all([keys.first().boundingBox(), keys.last().boundingBox(), page.locator('.bar').boundingBox()]);
   expect(first.y).toBeGreaterThan(0);
   expect(last.y + last.height).toBeLessThanOrEqual(bar.y);
+});
+
+test('the tip jar is beside Home and not in the mode menu', async ({ page }) => {
+  await page.goto('/data');
+  const cup = page.locator('.bar').getByRole('link', { name: 'Tip Jar' });
+  await expect(cup).toHaveAttribute('href', 'https://ko-fi.com/davidnqd');
+
+  await page.locator('.round.mode').click();
+
+  await expect(page.locator('.menu')).toBeVisible();
+  await expect(page.locator('.menu a')).toHaveCount(0);
 });
 
 test('search opens a tool by name', async ({ page, isMobile }) => {

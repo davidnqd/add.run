@@ -912,3 +912,58 @@ a.tip {
   font-weight: bold;
   text-decoration: none;
 }
+
+/* The cup is small in the middle of its picture, so it is enlarged inside the circle. */
+.round.cup {
+  width: 3rem;
+  overflow: hidden;
+  background-color: #fff;
+}
+
+.cup img {
+  width: 100%;
+  height: 100%;
+  transform: scale(1.8);
+}
+
+/* Five controls and the calculator's name fit a phone at Apple's 44px minimum touch size. */
+@media (max-width: 480px) {
+  .bar {
+    gap: 0.25rem;
+  }
+
+  .bar h1 {
+    margin-left: 0;
+    font-size: 0.9rem;
+  }
+
+  .bar .round,
+  .bar .round.cup {
+    height: 2.75rem;
+    min-width: 2.75rem;
+  }
+
+  .bar .round.cup {
+    width: 2.75rem;
+  }
+
+  .bar .round.mode {
+    padding: 0 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .bar .round.run {
+    min-width: 3.25rem;
+  }
+}
+
+/* Too narrow for the name: it stays readable to screen readers. */
+@media (max-width: 359px) {
+  .bar h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

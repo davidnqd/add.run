@@ -46,7 +46,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png}'],
+        globPatterns: ['**/*.{js,css,html,png,gif}'],
         globIgnores: ['sw-cleanup.js'],
         importScripts: ['sw-cleanup.js'],
         navigateFallback: null,

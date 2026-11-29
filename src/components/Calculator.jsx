@@ -4,7 +4,6 @@ import { loadLibrary } from '../lib/libraries.js';
 import { missingField, resolve, reuseTarget, startingValues, takesQuery } from '../form.js';
 import { formatCode } from '../format.js';
 import { Bar } from './Bar.jsx';
-import { TipJar } from './TipJar.jsx';
 import { Entry } from './Entry.jsx';
 import { Field } from './Field.jsx';
 import { setActions } from './Spotlight.jsx';
@@ -198,7 +197,6 @@ export function Calculator({ calculator, page, query }) {
         {code.length > 0 && <button type="button" onClick={act(() => change(code.at(-1).id, '', true))}>Clear input</button>}
         <button type="button" onClick={act(clearHistory)}>Clear history</button>
       </div>
-      <TipJar />
     </>
   );
 
