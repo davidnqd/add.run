@@ -20,10 +20,15 @@ async function share(text) {
   }
 }
 
-// Copy and the system share sheet. Nothing leaves the device until one is chosen.
-export function ResultActions({ text }) {
+// Use as input, copy, and the system share sheet. Nothing leaves the device until Share or Copy.
+export function ResultActions({ text, onReuse }) {
   return (
     <span class="result-actions">
+      {onReuse && (
+        <button type="button" class="icon" aria-label="Use as input" title="Use as input" onClick={onReuse}>
+          <Icon><path d="M12 4v11m0 0-5-5m5 5 5-5" /><path d="M5 20h14" /></Icon>
+        </button>
+      )}
       <CopyButton text={text} />
       {navigator.share && (
         <button type="button" class="icon" aria-label="Share" title="Share" disabled={!text} onClick={() => share(text)}>

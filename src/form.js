@@ -14,6 +14,17 @@ export function startingValues(mode, given = {}) {
 
 export const missingField = (mode, values) => mode.fields.find((field) => !field.optional && !values[field.id]);
 
-export const takesQuery = (mode) => mode.fields.find((field) => ['textarea', 'text', 'keypad', undefined].includes(field.type));
+const TYPED = ['textarea', 'text', 'keypad', undefined];
+export const takesQuery = (mode) => mode.fields.find((field) => TYPED.includes(field.type));
+
+// The field a result can be put back into: only when there is one result and one obvious,
+// required or main input. A single-line input would silently drop line breaks.
+export function reuseTarget(mode, rows) {
+  const typed = mode.fields.filter((field) => TYPED.includes(field.type));
+  if (typed.length !== 1 || rows.length !== 1) return null;
+  const [field] = typed;
+  if (field.type !== 'textarea' && /[\r\n]/.test(String(rows[0][1]))) return null;
+  return field;
+}
 
 export const asText = (rows) => (rows.length === 1 ? String(rows[0][1]) : rows.map(([label, value]) => `${label}: ${value}`).join('\n'));

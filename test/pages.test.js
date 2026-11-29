@@ -6,7 +6,7 @@ import yaml from 'js-yaml';
 import { calculators } from '../src/lib/calculators/index.js';
 import { VALIDATORS } from '../src/lib/tools/schema.js';
 import { findPage } from '../src/router.js';
-import { startingValues, takesQuery } from '../src/form.js';
+import { reuseTarget, startingValues, takesQuery } from '../src/form.js';
 import { pageHtml } from '../build/pages.js';
 
 const root = new URL('..', import.meta.url);
@@ -131,3 +131,23 @@ test('plain pages have no inline scripts except the vendor widget settings', () 
 
   assert.deepEqual(offending, []);
 });
+
+const modeOf = (calculator, id) => calculators[calculator].functions.find((mode) => mode.id === id);
+
+for (const [name, calculator, id, rows, expected] of [
+  ['an encoded string', 'string', 'quick', [['Base64', 'YWJj']], 'input'],
+  ['a keypad result', 'number', 'keypad', [['Result', '42']], 'expression'],
+  ['converted data with line breaks', 'data', 'convert', [['Output', 'a: 1\n']], 'input'],
+  ['line breaks and a single-line input', 'string', 'quick', [['Text', 'a\nb']], undefined],
+  ['several results', 'string', 'quick', [['MD5', 'a'], ['SHA-1', 'b']], undefined],
+  ['no result yet', 'string', 'quick', [], undefined],
+  ['a mode with two inputs', 'string', 'diff', [['Differences', 'x']], undefined],
+]) {
+  test(`use as input for ${name}`, () => {
+    const mode = modeOf(calculator, id);
+
+    const field = reuseTarget(mode, rows);
+
+    assert.equal(field?.id, expected);
+  });
+}

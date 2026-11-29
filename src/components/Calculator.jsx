@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { brief, createHistory, memoryStorage } from '../lib/history.js';
 import { loadLibrary } from '../lib/libraries.js';
-import { asText, missingField, resolve, startingValues, takesQuery } from '../form.js';
+import { asText, missingField, resolve, reuseTarget, startingValues, takesQuery } from '../form.js';
 import { Field } from './Field.jsx';
 import { CopyButton, ResultActions } from './ResultActions.jsx';
 
@@ -111,6 +111,7 @@ export function Calculator({ calculator, page, query }) {
     choose(entry.fn, entry.values);
     setOutput({ rows: Array.isArray(entry.rows) ? entry.rows : [], expression: entry.expression });
   };
+  const target = reuseTarget(mode, output.rows);
   // The keypad carries its own Run key, and action buttons replace it.
   const ownRun = mode.fields.some((field) => ['keypad', 'actions', 'operations'].includes(field.type));
 
@@ -122,7 +123,7 @@ export function Calculator({ calculator, page, query }) {
       </select>
       <div class="field-label">
         <span>Result</span>
-        <ResultActions text={asText(output.rows)} />
+        <ResultActions text={asText(output.rows)} onReuse={target && (() => change(target.id, String(output.rows[0][1])))} />
       </div>
       <div class="display">
         <div class="expression">{output.expression}</div>
