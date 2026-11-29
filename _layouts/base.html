@@ -5,10 +5,11 @@
   <meta charset="utf-8">
   <title>{{ page.title }} - add.run</title>
   <meta name="description" content="{{ page.description }}">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/assets/icons/icon-192.png">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
@@ -21,14 +22,16 @@
 
 <body>
   <header>
-    {% if page.url != '/' and page.url != '/index' %}<a href="{{ page.back | default: '/' }}">&lt; Back</a>{% endif %}
+    {% if page.url != '/' and page.url != '/index' %}<a href="{{ page.back | default: '/' }}">&lsaquo; Back</a>{% endif %}
     <h1>{{ page.title }}</h1>
   </header>
-  {{ content }}
-  <footer>
-    <a href="https://www.buymeacoffee.com/davidnqd">Buy me a coffee</a>
-    <span>· © {{ site.time | date: '%Y' }} David Duong</span>
-  </footer>
+  <div class="scroll">
+    {{ content }}
+    <footer>
+      <a href="https://www.buymeacoffee.com/davidnqd">Buy me a coffee</a>
+      <span>· © {{ site.time | date: '%Y' }} David Duong</span>
+    </footer>
+  </div>
 
   <div id="snackbar" role="status"></div>
   {% for script in page.scripts %}

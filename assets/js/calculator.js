@@ -47,12 +47,47 @@ function keypad(input) {
   return pad;
 }
 
+export const SEGMENTS = 4;
+
+function actions(field) {
+  let chosen = field.options[0];
+  const buttons = field.options.map((option) => {
+    const button = element('button', { type: 'button', textContent: option });
+    button.addEventListener('click', () => {
+      set(option);
+      button.form.requestSubmit();
+    });
+    return button;
+  });
+  const set = (value) => {
+    if (!field.options.includes(value)) return;
+    chosen = value;
+    buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.textContent === value)));
+  };
+  set(resolve(field.value) ?? chosen);
+  return { nodes: [element('div', { className: 'actions' }, ...buttons)], unlabelled: true, set, read: () => chosen };
+}
+
+function segmented(field, id, options) {
+  const inputs = options.map((option) => element('input', { type: 'radio', name: id, value: option }));
+  const set = (value) => inputs.forEach((input) => { if (input.value === value) input.checked = true; });
+  set(options[0]);
+  set(resolve(field.value));
+  const group = element('div', { className: 'segmented', id }, ...inputs.map((input) => element('label', {}, input, element('span', { textContent: input.value }))));
+  group.setAttribute('role', 'radiogroup');
+  group.setAttribute('aria-labelledby', `${id}-label`);
+  return { nodes: [group], group: true, set, read: () => inputs.find((input) => input.checked).value };
+}
+
 function control(field, id) {
+  if (field.type === 'actions') return actions(field);
   if (field.type === 'select') {
+    const options = resolve(field.options);
+    if (options.length <= SEGMENTS) return segmented(field, id, options);
     const select = element('select', { id });
-    select.append(...resolve(field.options).map((option) => element('option', { value: option, textContent: option })));
-    select.value = resolve(field.value) ?? select.options[0].value;
-    return { nodes: [select], input: select, read: () => select.value };
+    select.append(...options.map((option) => element('option', { value: option, textContent: option })));
+    select.value = resolve(field.value) ?? options[0];
+    return { nodes: [select], input: select, set: (value) => { select.value = value; }, read: () => select.value };
   }
   if (field.type === 'file') {
     let file = null;
@@ -70,14 +105,14 @@ function control(field, id) {
       file = event.dataTransfer.files[0] ?? null;
       drop.querySelector('p').textContent = file ? file.name : 'Drop a file here or choose one';
     });
-    return { nodes: [drop], input, read: () => file };
+    return { nodes: [drop], input, set: () => {}, read: () => file };
   }
   const tag = field.type === 'textarea' ? 'textarea' : 'input';
   const input = element(tag, { id, placeholder: field.placeholder ?? '', autocomplete: 'off', spellcheck: false });
   if (tag === 'input') input.type = field.type === 'keypad' ? 'text' : field.type ?? 'text';
   if (field.type === 'keypad') input.inputMode = 'decimal';
   input.value = resolve(field.value) ?? '';
-  return { nodes: field.type === 'keypad' ? [input, keypad(input)] : [input], input, read: () => input.value };
+  return { nodes: field.type === 'keypad' ? [input, keypad(input)] : [input], input, set: (value) => { input.value = value; }, read: () => input.value };
 }
 
 export function mountCalculator(root, calculator, { functionId, presets, query, storage } = {}) {
@@ -163,14 +198,18 @@ export function mountCalculator(root, calculator, { functionId, presets, query, 
     reset();
     controls = current.fields.map((field) => [field, control(field, `field-${field.id}`)]);
     for (const [field, c] of controls) {
-      if (field.type !== 'file' && typeof values[field.id] === 'string') c.input.value = values[field.id];
+      if (typeof values[field.id] === 'string') c.set(values[field.id]);
     }
-    fields.replaceChildren(...controls.flatMap(([field, c]) => [
-      element('div', { className: 'field-label' }, element('label', { htmlFor: c.input.id, textContent: field.label })),
-      ...c.nodes,
-    ]));
-    // The keypad carries its own Run key.
-    run.hidden = current.fields.some((field) => field.type === 'keypad');
+    const label = (field, c) => {
+      if (c.unlabelled) return [];
+      const text = c.group
+        ? element('span', { id: `field-${field.id}-label`, textContent: field.label })
+        : element('label', { htmlFor: c.input.id, textContent: field.label });
+      return [element('div', { className: 'field-label' }, text)];
+    };
+    fields.replaceChildren(...controls.flatMap(([field, c]) => [...label(field, c), ...c.nodes]));
+    // The keypad carries its own Run key, and action buttons replace it.
+    run.hidden = current.fields.some((field) => ['keypad', 'actions'].includes(field.type));
   }
 
   function list() {
@@ -224,7 +263,7 @@ export function mountCalculator(root, calculator, { functionId, presets, query, 
   select(functionId, presets ?? {});
   const target = controls.find(([field]) => ['textarea', 'text', undefined, 'keypad'].includes(field.type));
   if (query && target) {
-    target[1].input.value = query;
+    target[1].set(query);
     calculate();
   }
 }

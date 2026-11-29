@@ -10,7 +10,7 @@ import { askWorker } from '../run-worker.js';
 
 const FORMAT_LIBRARIES = { json: 'json5', yaml: 'js-yaml', csv: 'PapaParse' };
 const input = (label = 'Text') => ({ id: 'input', label, type: 'textarea', optional: true });
-const direction = { id: 'direction', label: 'Direction', type: 'select', options: ['encode', 'decode'] };
+const direction = { id: 'direction', label: 'Direction', type: 'actions', options: ['encode', 'decode'] };
 const codec = (id, label, encode, decode) => ({
   id,
   label,

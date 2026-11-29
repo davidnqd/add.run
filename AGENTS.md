@@ -24,6 +24,7 @@ A static, installable site of mobile-friendly tools that run in the browser, ser
 - Treat tool input, including the `?q=` parameter and file contents, as untrusted. Never put it in `innerHTML` or the URL. Only the Date and Number calculators store it, as history in this browser; String inputs, files and secrets are never stored.
 - Libraries come from cdnjs at an exact version with an integrity hash. Pin the same version in `package.json`.
 - No inline scripts or event handler attributes.
+- Colors are the variables at the top of `assets/css/styles.css`, one set for dark and one for light; `test/theme.test.js` checks their contrast.
 
 ## Publishing
 
