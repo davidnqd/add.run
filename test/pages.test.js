@@ -5,9 +5,9 @@ import fs from 'node:fs';
 import yaml from 'js-yaml';
 import { calculators } from '../src/lib/calculators/index.js';
 import { VALIDATORS } from '../src/lib/tools/schema.js';
-import { findPage, opened } from '../src/router.js';
+import { canonicalUrl, findPage, modePath, opened } from '../src/router.js';
 import { reuseTarget, rowsFor, startingValues, takesQuery } from '../src/form.js';
-import { pageHtml } from '../build/pages.js';
+import { pageHtml, sitemap } from '../build/pages.js';
 
 const root = new URL('..', import.meta.url);
 const read = (file) => fs.readFileSync(new URL(file, root), 'utf8');
@@ -50,20 +50,20 @@ test('the regular expression tile leaves for regex101', () => {
 });
 
 test('every tile names a real mode and button', () => {
-  const withMode = tiles.filter((tile) => address(tile.href).search);
+  const inside = tiles.filter((tile) => !tile.href.startsWith('https://'));
 
-  const wrong = withMode.filter((tile) => {
+  const wrong = inside.filter((tile) => {
     const page = opened(findPage(pages, address(tile.href).pathname), address(tile.href).search);
-    const mode = calculators[page.calculator].functions.find((m) => m.id === page.mode);
+    const mode = calculators[page.calculator]?.functions.find((m) => m.id === page.mode);
     return !mode || (page.presets?.operation && startingValues(mode, page.presets).operation !== page.presets.operation);
   });
 
-  assert.ok(withMode.length > 0);
+  assert.ok(inside.length > 0);
   assert.deepEqual(wrong, []);
 });
 
 test('every calculator mode has a tile or a button group on one', () => {
-  const linked = new Set(tiles.map((tile) => `${address(tile.href).pathname.slice(1)}/${address(tile.href).searchParams.get('mode')}`));
+  const linked = new Set(tiles.map((tile) => findPage(pages, address(tile.href).pathname)).filter(Boolean).map((page) => `${page.calculator}/${page.mode}`));
 
   const missing = Object.values(calculators).flatMap((c) => c.functions.map((mode) => `${c.id}/${mode.id}`)).filter((id) => !linked.has(id));
 
@@ -105,12 +105,71 @@ test('a ?q= link fills the first text field', () => {
 });
 
 test('each address gets its own title and escaped description', () => {
-  const template = '<title>add.run</title><meta name="description" content="x">';
+  const template = '<title>add.run</title><meta name="description" content="x"><link rel="canonical" href="x"><body></body>';
+  const page = { path: '/a', title: 'A', description: 'say "<hi>"', calculator: 'string', about: ['1 < 2'] };
 
-  const html = pageHtml(template, { path: '/a', title: 'A', description: 'say "<hi>"' });
+  const html = pageHtml(template, page, [page]);
 
-  assert.equal(html, '<title>A - add.run</title><meta name="description" content="say &quot;&lt;hi>&quot;">');
+  assert.ok(html.startsWith('<title>A - add.run</title><meta name="description" content="say &quot;&lt;hi>&quot;"><link rel="canonical" href="https://add.run/a">'));
+  assert.ok(html.includes('<h1>A</h1><p>1 &lt; 2</p>'));
 });
+
+const shown = pages.filter((page) => !page.canonical);
+
+test('every page has its own title and description', () => {
+  const all = shown;
+
+  const titles = new Set(all.map((page) => page.title));
+  const descriptions = new Set(all.map((page) => page.description));
+
+  assert.deepEqual([titles.size, descriptions.size], [all.length, all.length]);
+});
+
+test('every tool page has text of its own', () => {
+  const tools = shown.filter((page) => !page.home);
+
+  const bare = tools.filter((page) => !page.about?.length);
+
+  assert.deepEqual(bare, []);
+});
+
+test('every other address names a page that exists', () => {
+  const others = pages.filter((page) => page.canonical);
+
+  const lost = others.filter((page) => !shown.some((target) => target.path === page.canonical));
+
+  assert.deepEqual(lost, []);
+});
+
+test('the sitemap lists each page once, and no other address', () => {
+  const all = pages;
+
+  const listed = [...sitemap(all).matchAll(/<loc>([^<]*)<\/loc>/g)].map((match) => match[1]);
+
+  assert.deepEqual(listed, shown.map(canonicalUrl));
+});
+
+for (const [calculator, mode, expected] of [['date', 'age', '/age-calculator'], ['data', 'convert', '/data-converter'], ['string', 'quick', '/string'], ['number', 'units', '/unit-converter']]) {
+  test(`the address for ${calculator} ${mode} is ${expected}`, () => {
+    const given = [calculator, mode];
+
+    const path = modePath(pages, ...given);
+
+    assert.equal(path, expected);
+  });
+}
+
+for (const page of shown.filter((p) => p.example)) {
+  test(`the example on ${page.path} is what the tool gives`, async () => {
+    const mode = calculators[page.calculator].functions.find((m) => m.id === page.mode);
+    const values = { ...startingValues(mode, page.presets), ...page.example.values };
+
+    const rows = await mode.run(values, {});
+
+    const [label, value] = page.example.gives;
+    assert.deepEqual(rows.find((row) => row[0] === label), [label, value]);
+  });
+}
 
 test('every library a calculator asks for is listed', () => {
   const names = new Set(libraries.map((library) => library.name));

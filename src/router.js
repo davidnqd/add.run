@@ -1,8 +1,20 @@
 // Which of the app's pages an address shows. Other addresses are left to the browser.
 export function findPage(pages, pathname) {
   const clean = pathname.replace(/(?:index)?\.html$/, '').replace(/(.)\/$/, '$1') || '/';
-  return pages.find((page) => page.path === clean);
+  const page = pages.find((other) => other.path === clean);
+  // Another address for a page shows that page, and names it as the canonical one.
+  return page?.canonical ? { ...pages.find((other) => other.path === page.canonical), path: page.path, canonical: page.canonical } : page;
 }
+
+// The address that stands for a mode: its page without presets, or else the calculator's own.
+export function modePath(pages, calculator, mode) {
+  const page = pages.find((other) => other.calculator === calculator && other.mode === mode && !other.presets);
+  return page?.path ?? `/${calculator}`;
+}
+
+export const SITE = 'https://add.run';
+// The one address search engines should keep for what a page shows.
+export const canonicalUrl = (page) => SITE + (page.canonical ?? page.path);
 
 // A link may pick a mode, and the button to highlight. It never carries what was typed.
 export function opened(page, search) {

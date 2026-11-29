@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { registerSW } from 'virtual:pwa-register';
 import routes from '../routes.yml';
-import { findPage, inAppLink, opened } from '../router.js';
+import { canonicalUrl, findPage, inAppLink, modePath, opened } from '../router.js';
 import { calculators } from '../lib/calculators/index.js';
 import { Calculator } from './Calculator.jsx';
 import { Home } from './Home.jsx';
@@ -22,6 +22,8 @@ export function App() {
   const [update, setUpdate] = useState(null);
   const page = findPage(routes.pages, address.pathname) ?? routes.pages[0];
   const [shared, setShared] = useState(null);
+  // Counts navigations. A calculator starts afresh for each, but not when only its mode changes.
+  const [visit, setVisit] = useState(0);
 
   // A shared result is shown, then taken out of the address bar and the history.
   useEffect(() => {
@@ -40,6 +42,13 @@ export function App() {
     history.pushState(null, '', url.pathname + url.search);
     setShared(null);
     setAddress(here());
+    setVisit((count) => count + 1);
+  };
+  // The address follows the mode, so a bookmark or a copied link opens what is on screen.
+  const follow = (mode) => {
+    const path = modePath(routes.pages, page.calculator, mode);
+    history.replaceState(null, '', path);
+    setAddress(here());
   };
   const navigate = (href) => {
     const url = new URL(href, location.origin);
@@ -51,17 +60,20 @@ export function App() {
   useEffect(() => {
     // A new version waits for the user, so a reload never throws away what they typed.
     const reload = registerSW({ onNeedRefresh: () => setUpdate(() => () => reload(true)) });
-    const follow = (event) => {
+    const clicked = (event) => {
       const url = inAppLink(event, routes.pages, location.origin);
       if (!url) return;
       event.preventDefault();
       go(url);
     };
-    const back = () => setAddress(here());
-    document.addEventListener('click', follow);
+    const back = () => {
+      setAddress(here());
+      setVisit((count) => count + 1);
+    };
+    document.addEventListener('click', clicked);
     window.addEventListener('popstate', back);
     return () => {
-      document.removeEventListener('click', follow);
+      document.removeEventListener('click', clicked);
       window.removeEventListener('popstate', back);
     };
   }, []);
@@ -69,7 +81,8 @@ export function App() {
   useEffect(() => {
     document.title = page.home ? page.title : `${page.title} - add.run`;
     document.querySelector('meta[name="description"]')?.setAttribute('content', page.description);
-  }, [page]);
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonicalUrl(page));
+  }, [page.path]);
 
   const query = new URLSearchParams(address.search).get('q');
   return (
@@ -77,13 +90,13 @@ export function App() {
       {page.calculator ? (
         <>
           {shared && <SharedResult result={shared} onClose={() => setShared(null)} />}
-          <Calculator key={address.pathname + address.search} calculator={calculators[page.calculator]} page={opened(page, address.search)} query={query} />
+          <Calculator key={visit} calculator={calculators[page.calculator]} page={opened(page, address.search)} query={query} onMode={follow} />
         </>
       ) : (
         <>
           <div class="scroll">
             <main class="index">
-              <h1>{page.title}</h1>
+              <h1>add.run</h1>
               <p>{page.intro}</p>
               {shared && <SharedResult result={shared} onClose={() => setShared(null)} />}
               <Home sections={routes.sections} />

@@ -716,8 +716,10 @@ main[data-calculator] {
   min-height: 3rem;
 }
 
-.bar h1 {
+.bar .name {
   margin: 0 auto 0 0.25rem;
+  font-weight: bold;
+  white-space: nowrap;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -876,7 +878,7 @@ main[data-calculator] {
     gap: 0.25rem;
   }
 
-  .bar h1 {
+  .bar .name {
     margin-left: 0;
     font-size: 0.9rem;
   }
@@ -903,7 +905,7 @@ main[data-calculator] {
 
 /* Too narrow for the name: it stays readable to screen readers. */
 @media (max-width: 389px) {
-  .bar h1 {
+  .bar .name {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -920,4 +922,41 @@ main[data-calculator] {
 /* Without a label above it, the box needs its own room at the top of the panel. */
 .inputs textarea.auto:first-child {
   margin-top: 0.5rem;
+}
+
+/* A page's heading and text, above its results. */
+.tape > li.intro {
+  list-style: none;
+}
+
+.about h1 {
+  font-size: 1.1rem;
+}
+
+.about h2 {
+  font-size: 0.95rem;
+}
+
+.about p {
+  margin: 0.4rem 0;
+}
+
+.about .note,
+.about .example {
+  color: var(--muted);
+}
+
+.about .links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about .links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
 }

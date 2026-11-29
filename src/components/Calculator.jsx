@@ -3,6 +3,9 @@ import { createHistory, memoryStorage } from '../lib/history.js';
 import { loadLibrary } from '../lib/libraries.js';
 import { missingField, resolve, reuseTarget, startingValues, takesQuery } from '../form.js';
 import { formatCode } from '../format.js';
+import routes from '../routes.yml';
+import { findPage } from '../router.js';
+import { About } from '../lib/about.js';
 import { Bar } from './Bar.jsx';
 import { Entry } from './Entry.jsx';
 import { Field } from './Field.jsx';
@@ -31,7 +34,7 @@ function initialState(calculator, page, query) {
   return { modeId: mode.id, values: { ...before?.values, [mode.id]: values }, revision: 0, live: null };
 }
 
-export function Calculator({ calculator, page, query }) {
+export function Calculator({ calculator, page, query, onMode }) {
   const [state, setState] = useState(() => initialState(calculator, page, query));
   const history = useRef(createHistory(calculator.id, calculator.history ? browserStorage() : session)).current;
   const [entries, setEntries] = useState(() => history.list());
@@ -43,6 +46,14 @@ export function Calculator({ calculator, page, query }) {
   const values = state.values[mode.id];
   const { live } = state;
   const formId = `${calculator.id}-form`;
+  // The text shown is for the address now, which follows the mode.
+  const about = findPage(routes.pages, location.pathname) ?? page;
+  const shownMode = useRef(mode.id);
+  useEffect(() => {
+    if (shownMode.current === mode.id) return;
+    shownMode.current = mode.id;
+    onMode(mode.id);
+  }, [mode.id]);
 
   const stop = () => {
     latest.current++;
@@ -143,9 +154,10 @@ export function Calculator({ calculator, page, query }) {
   if (saved) items[items.length - 1] = { ...items.at(-1), ...live };
   else if (live) items.push(live);
 
+  // The newest result is kept in view. With none yet, the page's heading is.
   useLayoutEffect(() => {
-    tape.current.scrollTop = tape.current.scrollHeight;
-  }, [items.length, live?.at, live?.rows?.length, live?.error, live?.confirm]);
+    tape.current.scrollTop = items.length ? tape.current.scrollHeight : 0;
+  }, [about.path, items.length, live?.at, live?.rows?.length, live?.error, live?.confirm]);
 
   const code = mode.fields.filter((field) => field.code);
   const editor = () => document.querySelector(`[data-field="field-${code.at(-1)?.id}"]`)?.controls;
@@ -203,6 +215,8 @@ export function Calculator({ calculator, page, query }) {
   return (
     <main data-calculator={calculator.id}>
       <ol class="tape" ref={tape} aria-label="Results">
+        {/* What this page is, above the oldest result. */}
+        <li class="intro"><About pages={routes.pages} page={about} /></li>
         {items.map((item, i) => {
           const isLive = Boolean(live) && i === items.length - 1;
           return (
@@ -216,7 +230,6 @@ export function Calculator({ calculator, page, query }) {
             />
           );
         })}
-        {!items.length && <li class="placeholder">Your results appear here</li>}
       </ol>
       <form id={formId} key={mode.id} class="inputs" onSubmit={submit} onKeyDown={keys}>
         {mode.fields.filter((item) => !item.menu).map(field)}

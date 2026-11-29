@@ -4,7 +4,8 @@ A static, installable app of mobile-friendly tools that run in the browser, serv
 
 ## Layout
 
-- `src/routes.yml`: every address the app serves, and the home page tiles (one per mode and function). A calculator page may name a `mode` and `presets`; a link may too, with `?mode=` and `?op=`.
+- `src/routes.yml`: every address the app serves with each page's text, and the home page tiles. A calculator page may name a `mode` and `presets`; a link may too, with `?mode=` and `?op=`. `canonical` marks another address for a page. Page text states only what the tool does, and tests run each `example`.
+- `src/lib/about.js`: the heading, text and links of a page, rendered both into the built HTML and by the app.
 - `src/components/`: the Preact app. `App.jsx` routes without reloading; `Calculator.jsx` and `Field.jsx` build a calculator from its definition: a results tape (newest at the bottom), the inputs, and `Bar.jsx` with the mode menu. `Spotlight.jsx` searches the home tiles.
 - `src/lib/calculators/`: the Date, Number, String and Data calculators, each a list of modes with fields and a `run`.
 - `src/lib/tools/`: tool logic as ES modules with no DOM use except where noted. CDN libraries are passed in or read from globals.
@@ -14,7 +15,7 @@ A static, installable app of mobile-friendly tools that run in the browser, serv
 - `public/`: files served as they are.
 - `public/runner.html` and `runner.js`: run the user's own scripts (Data, Script mode) in a sandboxed frame with an opaque origin. Never give that frame `allow-same-origin`, and never run a script that came from a link.
 - `public/schema.worker.js` and `schema-fetch.worker.js`: schema validation (Ajv needs `eval`) and schema download. Their names are fixed because each has its own Content Security Policy.
-- `build/`: Vite plugins that write one HTML file per address, and a check of the service worker's file list.
+- `build/`: Vite plugins that write one HTML file per address (with its text, canonical and preview tags) and the sitemap, and a check of the service worker's file list.
 
 ## Working here
 

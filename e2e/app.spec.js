@@ -190,6 +190,38 @@ test('the UUID generator address makes a version 4 UUID on Run', async ({ page }
   await expect(entries(page).last()).toContainText(/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}/);
 });
 
+test('the address and heading follow the mode', async ({ page }) => {
+  await page.goto('/timestamp');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Unix Timestamp Converter');
+
+  await page.locator('.round.mode').click();
+  await page.locator('.menu [data-mode="age"]').click();
+
+  await expect(page).toHaveURL(/\/age-calculator$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Age Calculator');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://add.run/age-calculator');
+});
+
+test('a related link opens that tool', async ({ page }) => {
+  await page.goto('/word-counter');
+
+  await page.locator('.about').getByRole('link', { name: 'UUID Generator' }).click();
+
+  await expect(page).toHaveURL(/\/generate-uuid$/);
+  await expect(page.locator('.operations button[value="uuid-v4"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('a page has its heading and text before any script runs', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const page = await context.newPage();
+
+  await page.goto('/base64-decoder');
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Base64 Decoder');
+  await expect(page.getByRole('link', { name: 'URL Encoder and Decoder' })).toBeVisible();
+  await context.close();
+});
+
 test('search opens a tool by name', async ({ page, isMobile }) => {
   await page.goto('/');
   if (isMobile) await page.getByRole('button', { name: 'Search tools' }).click();
@@ -198,7 +230,7 @@ test('search opens a tool by name', async ({ page, isMobile }) => {
   await page.keyboard.type('valid');
   await page.keyboard.press('Enter');
 
-  await expect(page).toHaveURL(/\/data\?mode=validate/);
+  await expect(page).toHaveURL(/\/schema-validator$/);
   await expect(page.locator('.round.mode')).toContainText('Validate');
 });
 

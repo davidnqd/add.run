@@ -1,71 +1,411 @@
-# Every address the app serves. A calculator page may open on a mode, with preset values.
+# Every address the app serves, with the text of each page. `canonical` marks another address for a page.
+# A calculator page may open on a mode, with preset values. An `example` is checked by the tests.
 pages:
   - path: /
-    title: add.run
-    description: Simple tools that run entirely in your browser.
+    title: 'add.run: browser tools for dates, numbers, text and data'
+    description: Free tools for timestamps, units, encoding, hashes, JSON and YAML that run in your browser.
     intro: Simple tools that run entirely in your browser.
     home: true
+  - path: /date
+    title: Date Calculator
+    description: Convert times, add and compare dates, count down and read cron schedules.
+    calculator: date
+    about:
+      - Work with times, dates and schedules. Pick a mode from the button at the bottom.
+  - path: /number
+    title: Number Calculator
+    description: A scientific calculator with number bases, units and colors.
+    calculator: number
+    about:
+      - Arithmetic, number bases, unit conversion and colors. Pick a mode from the button at the bottom.
+  - path: /string
+    title: String Tools
+    description: Encode, hash and compare text, and generate UUIDs, in your browser.
+    calculator: string
+    about:
+      - Encode, decode, hash, count and change the case of text. Type or paste, then press the button for what you want.
+  - path: /data
+    title: Data Tools
+    description: Convert JSON, YAML and CSV, validate against a schema and run scripts over data.
+    calculator: data
+    about:
+      - Convert and validate structured data, or run your own JavaScript over it.
+  - path: /timestamp
+    title: Unix Timestamp Converter
+    description: Convert Unix timestamps and ISO 8601 dates between time zones.
+    calculator: date
+    mode: convert
+    about:
+      - Enter a Unix timestamp or a date and time to see it as ISO 8601, Unix seconds, Unix milliseconds and readable text. Leave it empty for the current time.
+      - Pick a time zone to read the input and show the result in it. An optional locale such as en-GB or ja-JP changes how the readable form is written.
+  - path: /date-math
+    title: Add Days to a Date
+    description: Add or subtract days, weeks or business days from a date.
+    calculator: date
+    mode: add
+    about:
+      - Choose a start date, an amount and a unit. A negative amount counts backwards.
+      - Business days skip Saturdays and Sundays. Public holidays are not skipped.
+    example:
+      text: 2026-11-27 plus 1 business day is 2026-11-30.
+      values: {start: '2026-11-27', amount: '1', unit: business days, zone: UTC}
+      gives: [Date, '2026-11-30']
+  - path: /days-between
+    title: Days Between Dates
+    description: Count the days, weeks and business days between two dates.
+    calculator: date
+    mode: difference
+    about:
+      - Choose two dates to get the number of days, full weeks, business days and the span in years, months and days.
+      - Business days are weekdays. Public holidays are counted as business days.
+    example:
+      text: From 2026-01-01 to 2026-01-31 is 30 days.
+      values: {from: '2026-01-01', to: '2026-01-31'}
+      gives: [Days, 30]
+  - path: /age-calculator
+    title: Age Calculator
+    description: Work out an age in years from a birthday.
+    calculator: date
+    mode: age
+    about:
+      - Choose a birthday to get the age in whole years. The time zone decides what today’s date is.
+  - path: /countdown
+    title: Countdown Timer to a Date
+    description: See the time left until a date and time, in any time zone.
+    calculator: date
+    mode: countdown
+    about:
+      - Choose a date, a time and a time zone. The days, hours, minutes and seconds left update while the page is open.
+  - path: /cron
+    title: Cron Expression Explainer
+    description: Read a cron schedule in plain English and list its next runs.
+    calculator: date
+    mode: cron
+    about:
+      - 'Enter five fields: minute, hour, day of the month, month and day of the week. You get the schedule in words and its next runs in the time zone you choose.'
+      - For example, 0 9 * * 1-5 means 09:00 on Monday through Friday.
+  - path: /calculator
+    title: Scientific Calculator
+    description: A scientific calculator with history, in degrees or radians.
+    calculator: number
+    mode: keypad
+    about:
+      - Type a calculation or use the keys, then press Run. Earlier results stay above the keys, and Ans stands for the last one.
+      - It handles brackets, powers, percentages, factorials, roots, logarithms and trigonometry. Degrees or radians is set in the mode menu.
+    example:
+      text: 2+3*4 gives 14.
+      values: {expression: 2+3*4, angle: degrees}
+      gives: [Result, '14']
+  - path: /number-base-converter
+    title: Binary, Hex, Octal and Decimal Converter
+    description: Convert whole numbers between decimal, hexadecimal, octal and binary.
+    calculator: number
+    mode: base
+    about:
+      - Enter a whole number and say which base it is written in. It is shown in decimal, hex, octal and binary at once, however large it is.
+    example:
+      text: 255 in decimal is ff in hex.
+      values: {value: '255', from: '10'}
+      gives: [Hex, ff]
+  - path: /unit-converter
+    title: Unit Converter
+    description: Convert length, data size, CSS px and rem, and temperature.
+    calculator: number
+    mode: units
+    about:
+      - Convert between metric and imperial lengths, decimal and binary data sizes, CSS pixels and rem (16px root), and Celsius, Fahrenheit and Kelvin.
+    example:
+      text: 1 in is 2.54 cm.
+      values: {value: '1', from: in, to: cm}
+      gives: [cm, '2.54']
+  - path: /color-converter
+    title: 'Color Converter: HEX, RGB, HSL, OKLCH'
+    description: Convert a color between HEX, RGB, HSL and OKLCH.
+    calculator: number
+    mode: color
+    about:
+      - 'Enter a color as #rrggbb, rgb(), hsl() or oklch() to see it in all four forms. Transparency is not supported.'
+    example:
+      text: '#ff0000 is rgb(255, 0, 0).'
+      values: {value: '#ff0000'}
+      gives: [RGB, 'rgb(255, 0, 0)']
+  - path: /color-contrast
+    title: Color Contrast Checker (WCAG)
+    description: Check the contrast ratio of text and background colors against WCAG.
+    calculator: number
+    mode: contrast
+    about:
+      - Enter a text color and a background color to get their contrast ratio and whether it passes WCAG AA and AAA for normal and large text.
+    example:
+      text: Black on white has a ratio of 21:1.
+      values: {text: '#000000', background: '#ffffff'}
+      gives: [Ratio, '21:1']
+  - path: /base64-encoder
+    title: Base64 Encoder
+    description: Encode text with Base64 in your browser.
+    calculator: string
+    mode: quick
+    presets:
+      operation: base64-encode
+    about:
+      - Type or paste text and press Run to encode it. The text is read as UTF-8, so accents and emoji work.
+      - 'Base64 is an encoding, not encryption: anyone can decode it.'
+    example:
+      text: abc encodes to YWJj.
+      values: {input: abc}
+      gives: [Base64, YWJj]
+  - path: /base64-decoder
+    title: Base64 Decoder
+    description: Decode Base64 into text in your browser.
+    calculator: string
+    mode: quick
+    presets:
+      operation: base64-decode
+    about:
+      - Paste Base64 and press Run to get the text. The URL-safe characters - and _ are accepted, and spaces and line breaks are ignored.
+    example:
+      text: YWJj decodes to abc.
+      values: {input: YWJj}
+      gives: [Text, abc]
+  - path: /url-encoder
+    title: URL Encoder and Decoder
+    description: Percent-encode text for a URL, or decode it.
+    calculator: string
+    mode: quick
+    presets:
+      operation: url-encode
+    about:
+      - Encode text so it can go in part of a URL, or decode an address back into readable text. Encoding treats the text as one component, so / ? and & are encoded too.
+    example:
+      text: a b&c encodes to a%20b%26c.
+      values: {input: a b&c}
+      gives: [URL encoded, a%20b%26c]
+  - path: /hex-encoder
+    title: Text to Hex Converter
+    description: Convert text to hexadecimal and back.
+    calculator: string
+    mode: quick
+    presets:
+      operation: hex-encode
+    about:
+      - Turn text into the hexadecimal of its UTF-8 bytes, or decode hex back into text.
+    example:
+      text: abc is 616263.
+      values: {input: abc}
+      gives: [Hex, '616263']
+  - path: /binary-converter
+    title: Text to Binary Converter
+    description: Convert text to binary and back.
+    calculator: string
+    mode: quick
+    presets:
+      operation: binary-encode
+    about:
+      - Turn text into eight bits for each UTF-8 byte, separated by spaces, or decode binary back into text.
+    example:
+      text: A is 01000001.
+      values: {input: A}
+      gives: [Binary, '01000001']
+  - path: /generate-uuid
+    title: UUID Generator
+    description: Generate version 4 or version 7 UUIDs in your browser.
+    calculator: string
+    mode: quick
+    presets:
+      operation: uuid-v4
+    about:
+      - Press v4 for a random UUID, or v7 for one that starts with the current time, so newer ones sort after older ones. No text is needed.
+  - path: /word-counter
+    title: Word and Character Counter
+    description: Count the words, characters and lines in text.
+    calculator: string
+    mode: quick
+    presets:
+      operation: count-words
+    about:
+      - Paste text and press Words, Characters or Lines. An emoji or an accented letter counts as one character.
+    example:
+      text: one two three is 3 words.
+      values: {input: one two three}
+      gives: [Words, 3]
+  - path: /case-converter
+    title: camelCase, snake_case and kebab-case Converter
+    description: Change text to camelCase, snake_case or kebab-case.
+    calculator: string
+    mode: quick
+    presets:
+      operation: camel-case
+    about:
+      - Turn a phrase or an identifier into camelCase, snake_case or kebab-case.
+    example:
+      text: hello world becomes helloWorld.
+      values: {input: hello world}
+      gives: [camelCase, helloWorld]
+  - path: /md5-digest
+    title: MD5 Hash Generator
+    description: Generate the MD5 hash of text in your browser.
+    calculator: string
+    mode: quick
+    presets:
+      operation: MD5
+    about:
+      - Type or paste text and press Run to get its MD5 hash, written in hexadecimal. The text is read as UTF-8.
+      - MD5 is broken for security. Use it only to compare with an existing checksum.
+  - path: /sha-1-digest
+    title: SHA-1 Hash Generator
+    description: Generate the SHA-1 hash of text in your browser.
+    calculator: string
+    mode: quick
+    presets:
+      operation: SHA-1
+    about:
+      - Type or paste text and press Run to get its SHA-1 hash, written in hexadecimal. The text is read as UTF-8.
+      - SHA-1 is no longer safe for signatures. Use SHA-256 or stronger for anything new.
+  - path: /sha-256-digest
+    title: SHA-256 Hash Generator
+    description: Generate the SHA-256 hash of text in your browser.
+    calculator: string
+    mode: quick
+    presets:
+      operation: SHA-256
+    about:
+      - Type or paste text and press Run to get its SHA-256 hash, written in hexadecimal. The text is read as UTF-8.
+      - A fast hash like this is not suitable for storing passwords.
+  - path: /sha-384-digest
+    title: SHA-384 Hash Generator
+    description: Generate the SHA-384 hash of text in your browser.
+    calculator: string
+    mode: quick
+    presets:
+      operation: SHA-384
+    about:
+      - Type or paste text and press Run to get its SHA-384 hash, written in hexadecimal. The text is read as UTF-8.
+      - A fast hash like this is not suitable for storing passwords.
+  - path: /sha-512-digest
+    title: SHA-512 Hash Generator
+    description: Generate the SHA-512 hash of text in your browser.
+    calculator: string
+    mode: quick
+    presets:
+      operation: SHA-512
+    about:
+      - Type or paste text and press Run to get its SHA-512 hash, written in hexadecimal. The text is read as UTF-8.
+      - A fast hash like this is not suitable for storing passwords.
+  - path: /find-and-replace
+    title: Find and Replace Text
+    description: Find and replace in text, as plain text or a regular expression.
+    calculator: string
+    mode: replace
+    about:
+      - Paste text, enter what to find and what to put there instead. Choose a regular expression to use patterns and groups such as $1, and whether capitals have to match.
+    example:
+      text: Replacing a with o in banana gives bonono.
+      values: {input: banana, find: a, replacement: o, match: text, letters: match}
+      gives: [3 replaced, bonono]
+  - path: /text-diff
+    title: Compare Two Texts (Diff)
+    description: Compare two texts line by line.
+    calculator: string
+    mode: diff
+    about:
+      - Paste the earlier text and the later one. Removed lines are marked with a minus and added lines with a plus.
+  - path: /data-converter
+    title: JSON, YAML and CSV Converter
+    description: Convert between JSON, YAML and CSV in your browser.
+    calculator: data
+    mode: convert
+    about:
+      - Paste a document, pick the formats in the mode menu and press Run. Comments in JSON5 input are accepted.
+  - path: /json-to-yaml
+    title: JSON to YAML Converter
+    description: Convert JSON to YAML in your browser.
+    calculator: data
+    mode: convert
+    presets:
+      from: json
+      to: yaml
+    about:
+      - Paste JSON and press Run to get YAML. The other direction and CSV are in the mode menu.
+  - path: /yaml-to-json
+    title: YAML to JSON Converter
+    description: Convert YAML to JSON in your browser.
+    calculator: data
+    mode: convert
+    presets:
+      from: yaml
+      to: json
+      layout: compact
+    about:
+      - Paste YAML and press Run to get JSON, compact or indented as set in the mode menu.
+  - path: /csv-to-json
+    title: CSV to JSON Converter
+    description: Convert CSV with a header row to JSON.
+    calculator: data
+    mode: convert
+    presets:
+      from: csv
+      to: json
+    about:
+      - Paste CSV whose first line names the columns and press Run to get a JSON list with one object for each row.
+  - path: /schema-validator
+    title: JSON Schema Validator for JSON and YAML
+    description: Validate a JSON or YAML document against a JSON Schema.
+    calculator: data
+    mode: validate
+    about:
+      - Paste a document and a schema to list what does not match, with the path to each problem.
+      - Leave the schema empty to use the document’s $schema address. You are asked before anything is downloaded, and your document is not sent. Formats are not checked, and remote $ref and draft-04 are not supported.
+  - path: /javascript-runner
+    title: Run JavaScript on JSON or YAML
+    description: Run your own JavaScript over JSON or YAML in a sandbox.
+    calculator: data
+    mode: script
+    about:
+      - Write a script that returns a value. The JSON or YAML below it is available as input, and console output is listed with the result.
+      - The script runs in a sandboxed frame that cannot read what this site has stored. It can still make network requests, so only run code you trust.
+  - path: /time-zones
+    canonical: /timestamp
+  - path: /javascript-devtools
+    canonical: /javascript-runner
+  - path: /javascript-devtools-help
+    canonical: /javascript-runner
 
-  - { path: /date, title: Date Calculator, calculator: date, intro: 'Times, dates and schedules.', description: 'Convert times, add and compare dates, count down and read cron schedules.' }
-  - { path: /number, title: Number Calculator, calculator: number, intro: 'Arithmetic, bases, units and colors.', description: A scientific calculator with number bases units and colors. }
-  - { path: /string, title: String Calculator, calculator: string, intro: 'Encode, hash, generate and compare. Nothing you type is saved.', description: 'Encode, hash and compare text, and generate UUIDs, in your browser.' }
-  - { path: /data, title: Data Calculator, calculator: data, intro: 'Convert and validate JSON, YAML and CSV. Nothing you type is saved.', description: 'Convert JSON, YAML and CSV, and validate documents against a schema.' }
-
-  # Older addresses.
-  - { path: /javascript-devtools, title: Data Calculator, calculator: data, mode: script, description: Run a script on your data. }
-  - { path: /javascript-devtools-help, title: Data Calculator, calculator: data, mode: script, description: Run a script on your data. }
-  - { path: /timestamp, title: Timestamp Converter, calculator: date, mode: convert, description: Convert Unix timestamps and ISO 8601 dates. }
-  - { path: /time-zones, title: Time Zones, calculator: date, mode: convert, description: Format a time in another time zone and locale. }
-  - { path: /date-math, title: Date Math, calculator: date, mode: add, description: Add and subtract dates. }
-  - { path: /cron, title: Cron Explainer, calculator: date, mode: cron, description: Explain a cron schedule and list its next runs. }
-  - { path: /base64-encoder, title: Base64 Encoder, calculator: string, mode: quick, presets: { operation: base64-encode }, description: Encode text with Base64. }
-  - { path: /base64-decoder, title: Base64 Decoder, calculator: string, mode: quick, presets: { operation: base64-decode }, description: Decode Base64 into text. }
-  - { path: /generate-uuid, title: UUID Generator, calculator: string, mode: quick, presets: { operation: uuid-v4 }, description: Generate version 4 or version 7 UUIDs. }
-  - { path: /md5-digest, title: MD5 Digest, calculator: string, mode: quick, presets: { operation: MD5 }, description: Generate an MD5 digest. }
-  - { path: /sha-1-digest, title: SHA-1 Digest, calculator: string, mode: quick, presets: { operation: SHA-1 }, description: Generate a SHA-1 digest. }
-  - { path: /sha-256-digest, title: SHA-256 Digest, calculator: string, mode: quick, presets: { operation: SHA-256 }, description: Generate a SHA-256 digest. }
-  - { path: /sha-384-digest, title: SHA-384 Digest, calculator: string, mode: quick, presets: { operation: SHA-384 }, description: Generate a SHA-384 digest. }
-  - { path: /sha-512-digest, title: SHA-512 Digest, calculator: string, mode: quick, presets: { operation: SHA-512 }, description: Generate a SHA-512 digest. }
-  - { path: /json-to-yaml, title: JSON to YAML Converter, calculator: data, mode: convert, presets: { from: json, to: yaml }, description: Convert JSON to YAML. }
-  - { path: /yaml-to-json, title: YAML to JSON Converter, calculator: data, mode: convert, presets: { from: yaml, to: json, layout: compact }, description: Convert YAML to JSON. }
-
-# The home page: a tile for each mode and function. `mark` is drawn on the tile.
-# A tile's address may name a mode, and for the String screen the button to highlight.
+# The home page: a tile for each tool. `mark` is drawn on the tile.
 sections:
   - title: Date
     href: /date
     tiles:
-      - { href: '/date?mode=convert', title: Convert a time, mark: UTC, text: 'Unix, ISO 8601 and time zones' }
-      - { href: '/date?mode=add', title: Add to a date, mark: +1d, text: 'Days, weeks or business days' }
-      - { href: '/date?mode=difference', title: Days between, mark: ↔, text: Count the days between two dates }
-      - { href: '/date?mode=age', title: Age, mark: yrs, text: Years since a birthday }
-      - { href: '/date?mode=countdown', title: Countdown, mark: '0:59', text: Time left until a moment }
-      - { href: '/date?mode=cron', title: Cron schedule, mark: '* *', text: Plain English and next runs }
+      - {href: /timestamp, title: Convert a time, mark: UTC, text: 'Unix, ISO 8601 and time zones'}
+      - {href: /date-math, title: Add to a date, mark: +1d, text: 'Days, weeks or business days'}
+      - {href: /days-between, title: Days between, mark: ↔, text: Count the days between two dates}
+      - {href: /age-calculator, title: Age, mark: yrs, text: Years since a birthday}
+      - {href: /countdown, title: Countdown, mark: '0:59', text: Time left until a moment}
+      - {href: /cron, title: Cron schedule, mark: '* *', text: Plain English and next runs}
   - title: Number
     href: /number
     tiles:
-      - { href: '/number?mode=keypad', title: Calculator, mark: '+−×÷', text: 'Scientific keypad with Ans' }
-      - { href: '/number?mode=base', title: Number bases, mark: '0x', text: 'Decimal, hex, octal and binary' }
-      - { href: '/number?mode=units', title: Units, mark: cm, text: 'Length, bytes, rem and temperature' }
-      - { href: '/number?mode=color', title: Color, mark: '#', text: 'HEX, RGB, HSL and OKLCH' }
-      - { href: '/number?mode=contrast', title: Contrast, mark: Aa, text: Check WCAG text contrast }
+      - {href: /calculator, title: Calculator, mark: +−×÷, text: Scientific keypad with Ans}
+      - {href: /number-base-converter, title: Number bases, mark: 0x, text: 'Decimal, hex, octal and binary'}
+      - {href: /unit-converter, title: Units, mark: cm, text: 'Length, bytes, rem and temperature'}
+      - {href: /color-converter, title: Color, mark: '#', text: 'HEX, RGB, HSL and OKLCH'}
+      - {href: /color-contrast, title: Contrast, mark: Aa, text: Check WCAG text contrast}
   - title: String
     href: /string
     tiles:
-      - { href: '/string?mode=quick&op=base64-encode', title: Base64, mark: b64, text: Encode and decode }
-      - { href: '/string?mode=quick&op=url-encode', title: URL, mark: '%20', text: Encode and decode for links }
-      - { href: '/string?mode=quick&op=hex-encode', title: Hex, mark: 'ff', text: Text to hex and back }
-      - { href: '/string?mode=quick&op=binary-encode', title: Binary, mark: '0101', text: Text to bits and back }
-      - { href: '/string?mode=quick&op=uuid-v4', title: UUID, mark: id, text: Generate version 4 or 7 }
-      - { href: '/string?mode=quick&op=count-words', title: Count, mark: '123', text: 'Characters, words and lines' }
-      - { href: '/string?mode=quick&op=SHA-256', title: Hash, mark: '#!', text: 'MD5 and SHA digests' }
-      - { href: '/string?mode=replace', title: Find and replace, mark: a→b, text: 'Plain text or a regular expression' }
-      - { href: 'https://regex101.com/', title: Regular expression ↗, mark: '.*', text: Test a pattern on regex101.com }
-      - { href: '/string?mode=diff', title: Compare text, mark: '±', text: Line by line differences }
-      - { href: '/string?mode=quick&op=camel-case', title: Change case, mark: aB, text: 'camelCase, snake_case, kebab-case' }
+      - {href: /base64-encoder, title: Base64, mark: b64, text: Encode and decode}
+      - {href: /url-encoder, title: URL, mark: '%20', text: Encode and decode for links}
+      - {href: /hex-encoder, title: Hex, mark: ff, text: Text to hex and back}
+      - {href: /binary-converter, title: Binary, mark: '0101', text: Text to bits and back}
+      - {href: /generate-uuid, title: UUID, mark: id, text: Generate version 4 or 7}
+      - {href: /word-counter, title: Count, mark: '123', text: 'Characters, words and lines'}
+      - {href: /sha-256-digest, title: Hash, mark: '#!', text: MD5 and SHA digests}
+      - {href: /find-and-replace, title: Find and replace, mark: a→b, text: Plain text or a regular expression}
+      - {href: https://regex101.com/, title: Regular expression ↗, mark: .*, text: Test a pattern on regex101.com}
+      - {href: /text-diff, title: Compare text, mark: ±, text: Line by line differences}
+      - {href: /case-converter, title: Change case, mark: aB, text: 'camelCase, snake_case, kebab-case'}
   - title: Data
     href: /data
     tiles:
-      - { href: '/data?mode=script', title: Run a script, mark: '>_', text: JavaScript over your data }
-      - { href: '/data?mode=convert', title: Convert data, mark: '{ }', text: 'JSON, YAML and CSV' }
-      - { href: '/data?mode=validate', title: Validate, mark: ✓, text: Check a document against a schema }
+      - {href: /javascript-runner, title: Run a script, mark: '>_', text: JavaScript over your data}
+      - {href: /data-converter, title: Convert data, mark: '{ }', text: 'JSON, YAML and CSV'}
+      - {href: /schema-validator, title: Validate, mark: ✓, text: Check a document against a schema}
