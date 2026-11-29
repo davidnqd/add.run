@@ -64,6 +64,14 @@ test('a preset that is not an option is ignored', () => {
   assert.equal(values.operation, 'base64-encode');
 });
 
+test('the old UUID address generates one on arrival', () => {
+  const address = '/generate-uuid';
+
+  const page = findPage(pages, address);
+
+  assert.deepEqual([page.calculator, page.presets.operation, page.autorun], ['string', 'uuid-v4', true]);
+});
+
 test('a ?q= link fills the first text field', () => {
   const [mode] = calculators.string.functions;
 

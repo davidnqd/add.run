@@ -10,9 +10,9 @@ pages:
   - { path: /number, title: Number Calculator, calculator: number, intro: 'Arithmetic, bases, units and colors.', description: A scientific calculator with number bases units and colors. }
   - { path: /string, title: String Calculator, calculator: string, intro: 'Encode, hash, generate and compare. Nothing you type is saved.', description: 'Encode, hash and compare text, and generate UUIDs, in your browser.' }
   - { path: /data, title: Data Calculator, calculator: data, intro: 'Convert and validate JSON, YAML and CSV. Nothing you type is saved.', description: 'Convert JSON, YAML and CSV, and validate documents against a schema.' }
-  - { path: /generate-uuid, title: Generate UUID, generator: uuid, intro: Generate a version 4 UUID., description: Generate a version 4 UUID. }
 
-  # Older addresses.
+  # Older addresses. `autorun` shows a result as soon as the page opens.
+  - { path: /generate-uuid, title: Generate UUID, calculator: string, mode: quick, presets: { operation: uuid-v4 }, autorun: true, description: Generate a version 4 UUID. }
   - { path: /timestamp, title: Timestamp Converter, calculator: date, mode: convert, description: Convert Unix timestamps and ISO 8601 dates. }
   - { path: /time-zones, title: Time Zones, calculator: date, mode: convert, description: Format a time in another time zone and locale. }
   - { path: /date-math, title: Date Math, calculator: date, mode: add, description: Add and subtract dates. }
@@ -33,7 +33,5 @@ sections:
     links: [[/date, Date Calculator], [/number, Number Calculator], [/string, String Calculator], [/data, Data Calculator]]
   - title: JavaScript
     links: [[/javascript-devtools, DevTool JavaScript Console Helpers]]
-  - title: UUID
-    links: [[/generate-uuid, Generate UUID]]
   - title: Stocks
     links: [[/stock-macro, Stock Macros], [/stock-symbol, Ticker Symbol Resources]]

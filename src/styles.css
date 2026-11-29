@@ -234,19 +234,6 @@ pre#output.error, .results.error {
   border-left-color: var(--error);
 }
 
-main.supplier pre#output {
-  text-align: center;
-  font-size: 1.1rem;
-}
-
-.generate {
-  margin-top: 0.75rem;
-  min-height: 3.5rem;
-  font-size: 1.25rem;
-  font-weight: bold;
-  color: var(--link);
-}
-
 .display .expression {
   min-height: 1.4rem;
   color: var(--muted);

@@ -4,7 +4,6 @@ import routes from '../routes.yml';
 import { findPage, inAppLink } from '../router.js';
 import { calculators } from '../lib/calculators/index.js';
 import { Calculator } from './Calculator.jsx';
-import { Generator } from './Generator.jsx';
 import { Home } from './Home.jsx';
 import { Snackbar } from './Snackbar.jsx';
 
@@ -48,12 +47,11 @@ export function App() {
       </header>
       <div class="scroll" key={page.path}>
         <main
-          class={page.home ? 'index' : page.generator ? 'supplier' : undefined}
+          class={page.home ? 'index' : undefined}
           data-calculator={page.calculator}
         >
           {page.intro && <p>{page.intro}</p>}
           {page.home && <Home sections={routes.sections} />}
-          {page.generator && <Generator name={page.generator} />}
           {page.calculator && <Calculator calculator={calculators[page.calculator]} page={page} query={query} />}
         </main>
         <footer>
