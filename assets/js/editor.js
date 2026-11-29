@@ -1,4 +1,5 @@
 'use strict';
+/* exported include */
 
 CodeMirror.commands.save = function(insance) {
   localStorage['.buffer'] = insance.getValue();
@@ -35,7 +36,9 @@ function toCodeMirror (element) {
         // Get key count
         try {
           count = Object.keys(JSON.parse(toParse)).length;
-        } catch(e) { }
+        } catch(e) {
+          // An unparsable fold just shows no key count.
+        }
 
         return count ? `\u21A4${count}\u21A6` : '\u2194';
       }
@@ -43,11 +46,15 @@ function toCodeMirror (element) {
   });
   Object.defineProperty(codeMirror, 'value', {
     get: codeMirror.getValue,
-    set: (value) => codeMirror.setValue(String(value))
+    set: (value) => {
+      codeMirror.setValue(String(value));
+    }
   });
   Object.defineProperty(codeMirror, 'json', {
     get: () => jsyaml.load(codeMirror.getValue()),
-    set: (value) => codeMirror.setValue(JSON.stringify(value, null, ' '))
+    set: (value) => {
+      codeMirror.setValue(JSON.stringify(value, null, ' '));
+    }
   });
   return codeMirror;
 }

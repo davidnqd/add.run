@@ -3,8 +3,8 @@ layout: default
 title: YAML to JSON Converter
 description: Converts YAML to JSON in your browser.
 scripts:
-  - src: https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.1/js-yaml.min.js
-    integrity: sha512-Ccva9tZjPfyRDMMosATBaEnAKvX+eBbDfHMnr+0LhTa+NMqKRxUAoDGPotb8biwzQ6xnf4IYuDaPiXw10DYaNA==
+  - src: https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.3.2/js-yaml.min.js
+    integrity: sha512-/6u3/WjuvnEE8zkgoC14CArscalN20I0GCBmCJYEMSQFsK+cKKep516gHMz/u/LxFdsGLlgcpU0VXvIZestOAw==
 handler: yaml-to-json
 ---
 

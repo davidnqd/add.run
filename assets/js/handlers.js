@@ -1,12 +1,12 @@
 // One entry per tool page, named by the page's `handler` front matter.
-// md5, JSON5 and jsyaml are globals from the pinned CDN scripts a page lists.
+// SparkMD5, JSON5 and jsyaml are globals from the pinned CDN scripts a page lists.
 import { base64Decode, base64Encode } from './tools/encoding.js';
 import { digest } from './tools/digest.js';
 
 export const handlers = {
   'base64-encode': (value) => base64Encode(value),
   'base64-decode': (value) => base64Decode(value),
-  md5: (value) => globalThis.md5(value),
+  md5: (value) => globalThis.SparkMD5.hash(value),
   'sha-1': (value) => digest('SHA-1', value),
   'sha-256': (value) => digest('SHA-256', value),
   'sha-384': (value) => digest('SHA-384', value),

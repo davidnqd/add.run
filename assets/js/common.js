@@ -1,4 +1,5 @@
 'use strict';
+/* exported generate, addInputListener, copy, showSnackbar */
 
 // Output is always written as text: input can come from a crafted ?q= link.
 let latestRun = 0;

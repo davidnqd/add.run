@@ -1,8 +1,27 @@
+root: true
 env:
   browser: true
-  es2021: true
+  es2022: true
 extends: eslint:recommended
 parserOptions:
   ecmaVersion: latest
   sourceType: module
+overrides:
+  - files: [assets/js/common.js, assets/js/editor.js, assets/js/stock.js]
+    parserOptions:
+      sourceType: script
+    globals:
+      CodeMirror: readonly
+      TradingView: readonly
+      jsyaml: readonly
+  - files: [assets/js/editor.js]
+    globals:
+      showSnackbar: readonly
+  - files: [assets/js/tools/regex.worker.js, sw.js]
+    env:
+      worker: true
+      serviceworker: true
+  - files: [test/*.js]
+    env:
+      node: true
 rules: {}
