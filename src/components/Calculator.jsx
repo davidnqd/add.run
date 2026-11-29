@@ -180,7 +180,6 @@ export function Calculator({ calculator, page, query }) {
           <button type="button" onClick={() => { history.clear(); setEntries([]); }}>Clear history</button>
         </div>
       )}
-      {!calculator.history && <p class="note">Kept until you close or reload the app. Not saved to this device.</p>}
       <ol class="history" aria-label="History">
         {entries.map((entry, i) => (
           <li key={i} class="answer">
@@ -191,7 +190,6 @@ export function Calculator({ calculator, page, query }) {
             <ResultActions text={asText(entry.rows ?? [])} onReuse={reuse(entry.rows)} />
           </li>
         ))}
-        {!entries.length && <li class="empty">Your results appear here so you can reuse them.</li>}
       </ol>
     </>
   );

@@ -4,7 +4,7 @@ A static, installable app of mobile-friendly tools that run in the browser, serv
 
 ## Layout
 
-- `src/routes.yml`: every address the app serves, and the home page links. A calculator page may name a `mode` and `presets`.
+- `src/routes.yml`: every address the app serves, and the home page tiles (one per mode and function). A calculator page may name a `mode` and `presets`; a link may too, with `?mode=` and `?op=`.
 - `src/components/`: the Preact app. `App.jsx` routes without reloading; `Calculator.jsx` and `Field.jsx` build a calculator from its definition.
 - `src/lib/calculators/`: the Date, Number, String and Data calculators, each a list of modes with fields and a `run`.
 - `src/lib/tools/`: tool logic as ES modules with no DOM use except where noted. CDN libraries are passed in or read from globals.

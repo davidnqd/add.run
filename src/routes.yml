@@ -26,11 +26,46 @@ pages:
   - { path: /json-to-yaml, title: JSON to YAML Converter, calculator: data, mode: convert, presets: { from: json, to: yaml }, description: Convert JSON to YAML. }
   - { path: /yaml-to-json, title: YAML to JSON Converter, calculator: data, mode: convert, presets: { from: yaml, to: json, layout: compact }, description: Convert YAML to JSON. }
 
-# The home page. Pages that aren't listed above are plain files in public/.
+# The home page: a tile for each mode and function. `mark` is drawn on the tile.
+# A tile's address may name a mode, and for the String screen the button to highlight.
 sections:
-  - title: Calculators
-    links: [[/date, Date Calculator], [/number, Number Calculator], [/string, String Calculator], [/data, Data Calculator]]
-  - title: JavaScript
-    links: [[/javascript-devtools, DevTool JavaScript Console Helpers]]
-  - title: Stocks
-    links: [[/stock-macro, Stock Macros], [/stock-symbol, Ticker Symbol Resources]]
+  - title: Date
+    href: /date
+    tiles:
+      - { href: '/date?mode=convert', title: Convert a time, mark: UTC, text: 'Unix, ISO 8601 and time zones' }
+      - { href: '/date?mode=add', title: Add to a date, mark: +1d, text: 'Days, weeks or business days' }
+      - { href: '/date?mode=difference', title: Days between, mark: ↔, text: Count the days between two dates }
+      - { href: '/date?mode=age', title: Age, mark: yrs, text: Years since a birthday }
+      - { href: '/date?mode=countdown', title: Countdown, mark: '0:59', text: Time left until a moment }
+      - { href: '/date?mode=cron', title: Cron schedule, mark: '* *', text: Plain English and next runs }
+  - title: Number
+    href: /number
+    tiles:
+      - { href: '/number?mode=keypad', title: Calculator, mark: '+−×÷', text: 'Scientific keypad with Ans' }
+      - { href: '/number?mode=base', title: Number bases, mark: '0x', text: 'Decimal, hex, octal and binary' }
+      - { href: '/number?mode=units', title: Units, mark: cm, text: 'Length, bytes, rem and temperature' }
+      - { href: '/number?mode=color', title: Color, mark: '#', text: 'HEX, RGB, HSL and OKLCH' }
+      - { href: '/number?mode=contrast', title: Contrast, mark: Aa, text: Check WCAG text contrast }
+  - title: String
+    href: /string
+    tiles:
+      - { href: '/string?mode=quick&op=base64-encode', title: Base64, mark: b64, text: Encode and decode }
+      - { href: '/string?mode=quick&op=url-encode', title: URL, mark: '%20', text: Encode and decode for links }
+      - { href: '/string?mode=quick&op=hex-encode', title: Hex, mark: 'ff', text: Text to hex and back }
+      - { href: '/string?mode=quick&op=binary-encode', title: Binary, mark: '0101', text: Text to bits and back }
+      - { href: '/string?mode=quick&op=uuid-v4', title: UUID, mark: id, text: Generate version 4 or 7 }
+      - { href: '/string?mode=quick&op=count-words', title: Count, mark: '123', text: 'Characters, words and lines' }
+      - { href: '/string?mode=quick&op=SHA-256', title: Hash, mark: '#!', text: 'MD5 and SHA digests' }
+      - { href: '/string?mode=regex', title: Regular expression, mark: '.*', text: Test a pattern on text }
+      - { href: '/string?mode=diff', title: Compare text, mark: '±', text: Line by line differences }
+      - { href: '/string?mode=case', title: Change case, mark: aB, text: 'camelCase, snake_case, kebab-case' }
+  - title: Data
+    href: /data
+    tiles:
+      - { href: '/data?mode=convert', title: Convert data, mark: '{ }', text: 'JSON, YAML and CSV' }
+      - { href: '/data?mode=validate', title: Validate, mark: ✓, text: Check a document against a schema }
+  - title: More
+    tiles:
+      - { href: /javascript-devtools, title: DevTools helpers, mark: '>_', text: An editor for the browser console }
+      - { href: /stock-macro, title: Stock macros, mark: $, text: 'News, indices, futures and rates' }
+      - { href: /stock-symbol, title: Ticker symbols, mark: ▲, text: Chart and research links }

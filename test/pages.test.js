@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import yaml from 'js-yaml';
 import { calculators } from '../src/lib/calculators/index.js';
 import { VALIDATORS } from '../src/lib/tools/schema.js';
-import { findPage } from '../src/router.js';
+import { findPage, opened } from '../src/router.js';
 import { reuseTarget, rowsFor, startingValues, takesQuery } from '../src/form.js';
 import { pageHtml } from '../build/pages.js';
 
@@ -30,12 +30,44 @@ test('every calculator page names a real mode and real preset values', () => {
   assert.deepEqual(wrong, []);
 });
 
-test('every home page link leads to an app page or a plain page', () => {
-  const links = sections.flatMap((section) => section.links.map(([href]) => href));
+const tiles = sections.flatMap((section) => section.tiles);
+const address = (href) => new URL(href, 'https://add.run');
 
-  const broken = links.filter((href) => !findPage(pages, href) && !plain.includes(`${href.slice(1)}.html`));
+test('every tile leads to an app page or a plain page', () => {
+  const links = [...tiles.map((tile) => tile.href), ...sections.map((section) => section.href).filter(Boolean)];
+
+  const broken = links.filter((href) => !findPage(pages, address(href).pathname) && !plain.includes(`${address(href).pathname.slice(1)}.html`));
 
   assert.deepEqual(broken, []);
+});
+
+test('every tile names a real mode and button', () => {
+  const withMode = tiles.filter((tile) => address(tile.href).search);
+
+  const wrong = withMode.filter((tile) => {
+    const page = opened(findPage(pages, address(tile.href).pathname), address(tile.href).search);
+    const mode = calculators[page.calculator].functions.find((m) => m.id === page.mode);
+    return !mode || (page.presets?.operation && startingValues(mode, page.presets).operation !== page.presets.operation);
+  });
+
+  assert.ok(withMode.length > 0);
+  assert.deepEqual(wrong, []);
+});
+
+test('every calculator mode has a tile or a button group on one', () => {
+  const linked = new Set(tiles.map((tile) => `${address(tile.href).pathname.slice(1)}/${address(tile.href).searchParams.get('mode')}`));
+
+  const missing = Object.values(calculators).flatMap((c) => c.functions.map((mode) => `${c.id}/${mode.id}`)).filter((id) => !linked.has(id));
+
+  assert.deepEqual(missing, []);
+});
+
+test('every tile has a mark and a description', () => {
+  const all = tiles;
+
+  const bare = all.filter((tile) => !tile.mark || !tile.text);
+
+  assert.deepEqual(bare, []);
 });
 
 test('no address is both an app page and a plain page', () => {
@@ -82,7 +114,7 @@ test('each address gets its own title and escaped description', () => {
 
 test('every library a calculator asks for is listed', () => {
   const names = new Set(libraries.map((library) => library.name));
-  const values = [{ operation: 'all', from: 'json', to: 'yaml' }, { operation: 'MD5', from: 'csv', to: 'csv' }];
+  const values = [{ operation: 'SHA-1', from: 'json', to: 'yaml' }, { operation: 'MD5', from: 'csv', to: 'csv' }];
 
   const asked = Object.values(calculators).flatMap((c) => c.functions)
     .flatMap((f) => (typeof f.libraries === 'function' ? values.flatMap(f.libraries) : f.libraries ?? []));

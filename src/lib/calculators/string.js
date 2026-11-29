@@ -8,8 +8,9 @@ import { runRegexInWorker } from '../tools/regex.js';
 import { countText, toCamelCase, toKebabCase, toSnakeCase } from '../tools/text.js';
 
 const input = (label = 'Text') => ({ id: 'input', label, type: 'textarea', optional: true });
-const hashes = ['MD5', ...SHA_ALGORITHMS];
 const hash = async (name, value) => [name, name === 'MD5' ? globalThis.SparkMD5.hash(value) : await digest(name, value)];
+
+const hashes = ['MD5', ...SHA_ALGORITHMS];
 
 const CODECS = {
   'base64-encode': ['Base64', enc.base64Encode],
@@ -33,7 +34,7 @@ const OPERATIONS = [
   { name: 'Generate UUID', wide: true, buttons: [['uuid-v4', 'v4'], ['uuid-v7', 'v7']] },
   { name: 'Count', wide: true, buttons: [['count-characters', 'Characters'], ['count-words', 'Words'], ['count-lines', 'Lines']] },
   // One-way functions get a button each rather than a shared pill.
-  { name: 'Hash', separate: true, buttons: ['MD5', ...SHA_ALGORITHMS, 'all'].map((name) => [name, name === 'all' ? 'All' : name]) },
+  { name: 'Hash', separate: true, buttons: hashes.map((name) => [name, name]) },
 ];
 
 export const string = {
@@ -44,7 +45,7 @@ export const string = {
       id: 'quick',
       label: 'Encode, hash and count',
       // Looks like one line, and grows when the text has line breaks.
-      libraries: ({ operation }) => (['all', 'MD5'].includes(operation) ? ['spark-md5'] : []),
+      libraries: ({ operation }) => (operation === 'MD5' ? ['spark-md5'] : []),
       fields: [
         { id: 'input', label: 'Text', type: 'autotext', optional: true },
         { id: 'operation', type: 'operations', groups: OPERATIONS, options: OPERATIONS.flatMap((group) => group.buttons.map(([value]) => value)) },
@@ -52,7 +53,7 @@ export const string = {
       expression({ input: value, operation }) {
         if (operation.startsWith('uuid-')) return `UUID ${operation.slice(5)}`;
         if (COUNTS[operation]) return `${COUNTS[operation][0]} in ${brief(value) || 'empty text'}`;
-        const name = operation === 'all' ? 'All hashes' : operation.replace(/^(base64|url|hex|binary)-/, (match, kind) => `${{ base64: 'Base64', url: 'URL', hex: 'Hex', binary: 'Binary' }[kind]} `);
+        const name = operation.replace(/^(base64|url|hex|binary)-/, (match, kind) => `${{ base64: 'Base64', url: 'URL', hex: 'Hex', binary: 'Binary' }[kind]} `);
         return `${name} of ${brief(value) || 'empty text'}`;
       },
       // SparkMD5 is the global from its CDN script.
@@ -67,7 +68,7 @@ export const string = {
           const [label, convert] = CODECS[operation];
           return [[label, convert(value)]];
         }
-        return Promise.all((operation === 'all' ? hashes : [operation]).map((name) => hash(name, value)));
+        return [await hash(operation, value)];
       },
     },
     {

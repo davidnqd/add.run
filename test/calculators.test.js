@@ -172,14 +172,6 @@ for (const [name, algorithm] of [['MD5', 'md5'], ['SHA-1', 'sha1'], ['SHA-256', 
   });
 }
 
-test('all hashes are listed together', async () => {
-  const values = { input: 'abc', operation: 'all' };
-
-  const rows = await run('string', 'quick', values);
-
-  assert.deepEqual(Object.keys(rows), ['MD5', 'SHA-1', 'SHA-256', 'SHA-384', 'SHA-512']);
-});
-
 for (const [operation, input, label, expected] of [
   ['base64-encode', TEXT, 'Base64', Buffer.from(TEXT).toString('base64')],
   ['base64-decode', 'aGk', 'Text', 'hi'],
@@ -214,7 +206,7 @@ test('every one-way function has its own button', () => {
 
   const hashes = fields[1].groups.find((group) => group.separate).buttons.map(([value]) => value);
 
-  assert.deepEqual(hashes, ['MD5', 'SHA-1', 'SHA-256', 'SHA-384', 'SHA-512', 'all']);
+  assert.deepEqual(hashes, ['MD5', 'SHA-1', 'SHA-256', 'SHA-384', 'SHA-512']);
 });
 
 test('the String calculator opens on a single-line input', () => {

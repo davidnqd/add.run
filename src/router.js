@@ -4,6 +4,15 @@ export function findPage(pages, pathname) {
   return pages.find((page) => page.path === clean);
 }
 
+// A link may pick a mode, and the button to highlight. It never carries what was typed.
+export function opened(page, search) {
+  const params = new URLSearchParams(search);
+  const mode = params.get('mode');
+  const operation = params.get('op');
+  if (!mode && !operation) return page;
+  return { ...page, mode: mode ?? page.mode, presets: operation ? { ...page.presets, operation } : page.presets };
+}
+
 // The link a click should follow without reloading, if any.
 export function inAppLink(event, pages, origin) {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return null;

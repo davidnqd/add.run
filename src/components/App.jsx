@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { registerSW } from 'virtual:pwa-register';
 import routes from '../routes.yml';
-import { findPage, inAppLink } from '../router.js';
+import { findPage, inAppLink, opened } from '../router.js';
 import { calculators } from '../lib/calculators/index.js';
 import { Calculator } from './Calculator.jsx';
 import { Home } from './Home.jsx';
@@ -52,7 +52,7 @@ export function App() {
         >
           {page.intro && <p>{page.intro}</p>}
           {page.home && <Home sections={routes.sections} />}
-          {page.calculator && <Calculator calculator={calculators[page.calculator]} page={page} query={query} />}
+          {page.calculator && <Calculator calculator={calculators[page.calculator]} page={opened(page, address.search)} query={query} />}
         </main>
         <footer>
           <a href="https://www.buymeacoffee.com/davidnqd">Buy me a coffee</a>
