@@ -34,6 +34,14 @@ export function Calculator({ calculator, page, query }) {
   const history = useRef(createHistory(calculator.id, calculator.history ? browserStorage() : session)).current;
   const [entries, setEntries] = useState(() => history.list());
   const latest = useRef(0);
+  const shown = useRef(null);
+  // The result sits below the controls, so a run the user asked for brings it into view.
+  const reveal = useRef(false);
+  useEffect(() => {
+    if (!reveal.current || !(state.output.rows.length || state.output.error || state.output.confirm)) return;
+    reveal.current = false;
+    shown.current.scrollIntoView({ block: 'nearest' });
+  }, [state.output]);
   const timer = useRef(null);
   const mode = calculator.functions.find((m) => m.id === state.modeId);
   const values = state.values[mode.id];
@@ -50,6 +58,7 @@ export function Calculator({ calculator, page, query }) {
 
   async function run(current, { save = false, confirmed, tick = false } = {}) {
     const id = ++latest.current;
+    if (save) reveal.current = true;
     if (!tick) clearInterval(timer.current);
     try {
       const missing = missingField(mode, current);
@@ -125,11 +134,26 @@ export function Calculator({ calculator, page, query }) {
       <select id="function" value={mode.id} onChange={(event) => choose(event.currentTarget.value)}>
         {calculator.functions.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
       </select>
-      <div class="field-label">
-        <span>Result</span>
-        <ResultActions text={asText(output.rows)} onReuse={reuse(output.rows)} />
-      </div>
-      <div class="display">
+      <form key={mode.id} onSubmit={submit} onKeyDown={keys}>
+        {mode.fields.map((field) => (
+          <Field
+            key={field.id}
+            field={field}
+            value={values[field.id] ?? resolve(field.value) ?? ''}
+            onChange={(value) => change(field.id, value)}
+            onRun={(value) => {
+              change(field.id, value);
+              run(withValue(field.id, value), { save: true });
+            }}
+          />
+        ))}
+        <button type="submit" class="run" hidden={ownRun}>Run ▶</button>
+      </form>
+      <div class="display" ref={shown}>
+        <div class="field-label">
+          <span>Result</span>
+          <ResultActions text={asText(output.rows)} onReuse={reuse(output.rows)} />
+        </div>
         <div class="expression">{output.expression}</div>
         <div class={output.error ? 'results error' : 'results'} aria-live="polite">
           {output.error}
@@ -151,27 +175,13 @@ export function Calculator({ calculator, page, query }) {
           )}
         </div>
       </div>
-      <form key={mode.id} onSubmit={submit} onKeyDown={keys}>
-        {mode.fields.map((field) => (
-          <Field
-            key={field.id}
-            field={field}
-            value={values[field.id] ?? resolve(field.value) ?? ''}
-            onChange={(value) => change(field.id, value)}
-            onRun={(value) => {
-              change(field.id, value);
-              run(withValue(field.id, value), { save: true });
-            }}
-          />
-        ))}
-        <button type="submit" class="run" hidden={ownRun}>Run ▶</button>
-      </form>
-      <div class="field-label">
-        <h2>History</h2>
-        <button type="button" onClick={() => { history.clear(); setEntries([]); }}>Clear history</button>
-      </div>
+      {entries.length > 0 && (
+        <div class="field-label history-actions">
+          <button type="button" onClick={() => { history.clear(); setEntries([]); }}>Clear history</button>
+        </div>
+      )}
       {!calculator.history && <p class="note">Kept until you close or reload the app. Not saved to this device.</p>}
-      <ol class="history">
+      <ol class="history" aria-label="History">
         {entries.map((entry, i) => (
           <li key={i}>
             <button type="button" class="entry" onClick={() => restore(entry)}>

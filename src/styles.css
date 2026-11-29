@@ -193,11 +193,6 @@ main p a, main dd a, footer a {
   padding-block: 0.2rem;
 }
 
-h2 {
-  margin: 0;
-  font-size: 1rem;
-}
-
 .field-label {
   display: flex;
   justify-content: space-between;
@@ -236,6 +231,10 @@ pre#output {
 pre#output.error, .results.error {
   color: var(--error);
   border-left-color: var(--error);
+}
+
+.history-actions {
+  justify-content: flex-end;
 }
 
 .display .expression {
@@ -598,7 +597,8 @@ main.index section a {
 }
 
 main.index h2 {
-  margin-top: 0.75rem;
+  margin: 0.75rem 0 0;
+  font-size: 1rem;
   font-weight: normal;
 }
 
