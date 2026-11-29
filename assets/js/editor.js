@@ -59,10 +59,37 @@ function include(source) {
   return element;
 }
 
-document.addEventListener('DOMContentLoaded', (event) => {
+function motd() {
+  console.log(`Welcome to lucidED ( Documentation: https://add.run/javascript-devtools-help )
+
+This page includes an editor and a bunch of helper functions for use when Chrome's DevTools is opened here.
+
+For example, make an API call and store the results in the editor:
+  editor.json = await fetch( 'https://www.boredapi.com/api/activity' ).then( response => response.json() )
+
+Then use js-yaml to convert the JSON to YAML
+  console.log( jsyaml.dump( editor.json ) );
+
+Then store and retrieve the last activity in localStorage which will save data across browser sessions
+  localStorage.last = editor.value;
+  location.reload();
+  editor.value = localStorage.last;
+`);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
   window.editor = toCodeMirror(document.getElementById('editor'));
 
   if (localStorage['.buffer']) {
     window.editor.value = localStorage['.buffer'];
+  }
+
+  motd();
+
+  // The saved profile runs on this page only.
+  if (localStorage['.profile']) {
+    const element = document.createElement('script');
+    element.textContent = localStorage['.profile'];
+    document.head.appendChild(element);
   }
 });

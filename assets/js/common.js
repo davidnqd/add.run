@@ -1,68 +1,59 @@
 'use strict';
 
-async function generate(callback) {
-  //document.addEventListener('DOMContentLoaded', async () => {
-    const output = document.getElementById('output');
-    output.innerHTML = await callback();
-  //});
+// Output is always written as text: input can come from a crafted ?q= link.
+let latestRun = 0;
+
+async function show(callback) {
+  const output = document.getElementById('output');
+  const run = ++latestRun;
+  let text;
+  let failed = false;
+  try {
+    text = await callback();
+  } catch (error) {
+    text = `Error: ${error.message || error}`;
+    failed = true;
+  }
+  // A slower, older run must not overwrite a newer result.
+  if (run !== latestRun) return;
+  output.textContent = text ?? '';
+  output.classList.toggle('error', failed);
+}
+
+function generate(callback) {
+  return show(callback);
 }
 
 function addInputListener(callback) {
-  document.addEventListener('DOMContentLoaded', async () => {
+  document.addEventListener('DOMContentLoaded', () => {
     const input = document.getElementById('input');
-    const output = document.getElementById('output');
-    input.addEventListener('input', async (event) => output.innerHTML = await callback(event.target.value));
+    const run = () => show(async () => {
+      try {
+        return await callback(input.value);
+      } catch (error) {
+        // An emptied input is not a mistake worth reporting.
+        if (input.value === '') return '';
+        throw error;
+      }
+    });
+    input.addEventListener('input', run);
 
-    const params = new Proxy(new URLSearchParams(window.location.search), { get: (searchParams, prop) => searchParams.get(prop) });
-
-    if (params.q) {
-      input.value = params.q;
-      output.innerHTML = await callback(input.value);
+    const query = new URLSearchParams(window.location.search).get('q');
+    if (query) {
+      input.value = query;
+      run();
     }
   });
 }
 
 async function copy() {
-  await navigator.clipboard.writeText(document.getElementById('output').innerHTML);
-  showSnackbar("Output copied to clipboard!");
+  await navigator.clipboard.writeText(document.getElementById('output').textContent);
+  showSnackbar('Output copied to clipboard!');
 }
 
 function showSnackbar(message) {
-  // Get the snackbar DIV
   const snackbar = document.getElementById('snackbar');
-
-  // Add the "show" class to DIV
-  snackbar.innerHTML = message;
+  snackbar.textContent = message;
   snackbar.className = 'show';
-
-  // After 3 seconds, remove the show class from DIV
-  setTimeout(() => snackbar.className = snackbar.className.replace('show', ''), 3000);
+  setTimeout(() => snackbar.className = '', 3000);
 }
-
-function motd() {
-  console.log(`Welcome to lucidED ( Documentation: https://add.run/javascript-devtools-help )
-
-This page includes an editor and a bunch of helper functions for use when Chrome's DevTools is opened here.
-
-For example, make an API call and store the results in the editor:
-  editor.json = await fetch( 'https://www.boredapi.com/api/activity' ).then( response => response.json() )
-
-Then use js-yaml to convert the JSON to YAML
-  console.log( jsyaml.dump( editor.json ) );
-
-Then store and retrieve the last activity in localStorage which will save data across browser sessions
-  localStorage.last = editor.value;
-  location.reload();
-  editor.value = localStorage.last;
-`);
-}
-
-document.addEventListener('DOMContentLoaded', (event) => {
-  motd();
-
-  if (localStorage['.profile']) {
-    let element = document.head.appendChild(document.createElement('script'));
-    element.setAttribute('type', 'text/javascript');
-    element.innerHTML = localStorage['.profile'];
-  }
-});

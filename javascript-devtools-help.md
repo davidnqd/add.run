@@ -25,7 +25,7 @@ bunch of helper functions for use when Chrome's DevTools is opened on that page.
   </dd>
   <dt id="editor"><code>localStorage['.profile']</code></dt>
   <dd>
-    <p>Whatever is stored here is executed on page load</p>
+    <p>Whatever is stored here is executed when the <a href="/javascript-devtools">helpers page</a> loads, and on no other page</p>
   </dd>
   <dt id="editor"><code>include()</code></dt>
   <dd>

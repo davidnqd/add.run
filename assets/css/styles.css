@@ -178,3 +178,9 @@ a:hover {
   from {bottom: 30px; opacity: 1;}
   to {bottom: 0; opacity: 0;}
 }
+
+pre#output.error {
+  color: #ff9c9c;
+  border-left-color: #a33;
+  white-space: pre-wrap;
+}
