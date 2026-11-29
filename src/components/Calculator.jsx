@@ -89,8 +89,8 @@ export function Calculator({ calculator, page, query }) {
     remembered.set(calculator.id, state);
   }, [state]);
   useEffect(() => {
-    // A ?q= link or an autorun page runs on arrival, without saving to history.
-    if (page.autorun || (query && takesQuery(mode))) run(values);
+    // A ?q= link fills the first field and runs, without saving to history.
+    if (query && takesQuery(mode)) run(values);
     return stop;
   }, []);
 

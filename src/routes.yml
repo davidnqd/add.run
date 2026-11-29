@@ -11,8 +11,7 @@ pages:
   - { path: /string, title: String Calculator, calculator: string, intro: 'Encode, hash, generate and compare. Nothing you type is saved.', description: 'Encode, hash and compare text, and generate UUIDs, in your browser.' }
   - { path: /data, title: Data Calculator, calculator: data, intro: 'Convert and validate JSON, YAML and CSV. Nothing you type is saved.', description: 'Convert JSON, YAML and CSV, and validate documents against a schema.' }
 
-  # Older addresses. `autorun` shows a result as soon as the page opens.
-  - { path: /generate-uuid, title: Generate UUID, calculator: string, mode: quick, presets: { operation: uuid-v4 }, autorun: true, description: Generate a version 4 UUID. }
+  # Older addresses.
   - { path: /timestamp, title: Timestamp Converter, calculator: date, mode: convert, description: Convert Unix timestamps and ISO 8601 dates. }
   - { path: /time-zones, title: Time Zones, calculator: date, mode: convert, description: Format a time in another time zone and locale. }
   - { path: /date-math, title: Date Math, calculator: date, mode: add, description: Add and subtract dates. }
