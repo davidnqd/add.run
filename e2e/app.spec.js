@@ -84,8 +84,10 @@ test('results read from oldest to newest, with the newest next to the inputs', a
 
 async function script(page, code, input = '') {
   await page.goto('/data?mode=script');
+  // Emptied directly: the select-all key differs by platform, even under one device profile.
+  await expect(editor(page, 'script')).toBeVisible();
+  await page.locator('[data-field="field-script"]').evaluate((host) => host.controls.setValue(''));
   await editor(page, 'script').click();
-  await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.insertText(code);
   if (input) {
     await editor(page).click();
