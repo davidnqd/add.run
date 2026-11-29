@@ -30,7 +30,7 @@ export default defineConfig({
       manifest: {
         name: 'add.run',
         short_name: 'add.run',
-        description: 'A collection of tools which run within your browser.',
+        description: 'Simple tools that run entirely in your browser.',
         id: '/',
         start_url: '/',
         scope: '/',

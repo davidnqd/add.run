@@ -582,8 +582,13 @@ button:disabled {
   to {bottom: 2rem; opacity: 0;}
 }
 
-body:has(main.index) header {
-  justify-content: center;
+main.index h1 {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 2rem;
+}
+
+main.index {
+  margin-top: 0;
 }
 
 main.index h2 {

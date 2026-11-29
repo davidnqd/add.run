@@ -59,15 +59,19 @@ export function App() {
   const query = new URLSearchParams(address.search).get('q');
   return (
     <>
-      <header>
-        {!page.home && <a href="/">‹ Back</a>}
-        <h1>{page.title}</h1>
-      </header>
+      {/* The home page has its heading in the page instead of a title bar. */}
+      {!page.home && (
+        <header>
+          <a href="/">‹ Back</a>
+          <h1>{page.title}</h1>
+        </header>
+      )}
       <div class="scroll" key={page.path}>
         <main
           class={page.home ? 'index' : undefined}
           data-calculator={page.calculator}
         >
+          {page.home && <h1>{page.title}</h1>}
           {page.intro && <p>{page.intro}</p>}
           {shared && <SharedResult result={shared} onClose={() => setShared(null)} />}
           {page.home && <Home sections={routes.sections} />}

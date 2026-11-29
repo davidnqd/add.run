@@ -2,8 +2,8 @@
 pages:
   - path: /
     title: add.run
-    description: A collection of tools which run within your browser.
-    intro: add.run is a collection of mobile-friendly tools which execute entirely within up-to-date browsers.
+    description: Simple tools that run entirely in your browser.
+    intro: Simple tools that run entirely in your browser.
     home: true
 
   - { path: /date, title: Date Calculator, calculator: date, intro: 'Times, dates and schedules.', description: 'Convert times, add and compare dates, count down and read cron schedules.' }
