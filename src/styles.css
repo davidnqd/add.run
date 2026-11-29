@@ -530,6 +530,11 @@ button:disabled {
   font-weight: normal;
 }
 
+.note {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
 .history .empty {
   color: var(--muted);
 }
