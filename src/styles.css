@@ -278,6 +278,12 @@ form {
   overflow: hidden;
 }
 
+/* A lone pill keeps a comfortable width on wide screens. */
+.pill.segmented, .pill.actions {
+  width: 100%;
+  max-width: 24rem;
+}
+
 .pill > * {
   position: relative;
   flex: 1 1 auto;
@@ -342,11 +348,16 @@ form {
   text-transform: capitalize;
 }
 
+/* Pills wrap side by side and stop growing on wide screens. */
 .operations {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.6rem;
   margin-top: 0.75rem;
+}
+
+.operations .group {
+  flex: 1 1 9.5rem;
 }
 
 .operations .group > span {
@@ -358,7 +369,27 @@ form {
 }
 
 .operations .wide {
-  grid-column: 1 / -1;
+  flex-basis: 19rem;
+}
+
+/* The hash buttons start their own row. */
+.operations .wide:has(.buttons) {
+  flex-basis: 100%;
+}
+
+/* Phones fill the width. Larger screens don't need to. */
+@media (min-width: 601px) {
+  .operations .group {
+    max-width: 14rem;
+  }
+
+  .operations .wide {
+    max-width: 24rem;
+  }
+
+  .operations .wide:has(.buttons) {
+    max-width: 44rem;
+  }
 }
 
 .operations button {
