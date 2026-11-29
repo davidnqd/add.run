@@ -6,21 +6,28 @@ extends: eslint:recommended
 parserOptions:
   ecmaVersion: latest
   sourceType: module
+  ecmaFeatures:
+    jsx: true
 overrides:
-  - files: [assets/js/common.js, assets/js/editor.js, assets/js/stock.js]
+  - files: ['*.jsx']
+    rules:
+      # Components are used only from JSX, which this rule can't see.
+      no-unused-vars: [error, { varsIgnorePattern: '^[A-Z]' }]
+  - files: [public/classic/*.js]
     parserOptions:
       sourceType: script
     globals:
       CodeMirror: readonly
       TradingView: readonly
       jsyaml: readonly
-  - files: [assets/js/editor.js]
+  - files: [public/classic/editor.js]
     globals:
       showSnackbar: readonly
-  - files: [assets/js/tools/regex.worker.js, 'assets/js/*.worker.js']
+  - files: ['*.worker.js', public/sw-cleanup.js]
     env:
       worker: true
-  - files: [test/*.js, scripts/*.mjs]
+      serviceworker: true
+  - files: [test/*.js, scripts/*.mjs, build/*.js, vite.config.js]
     env:
       node: true
 rules: {}

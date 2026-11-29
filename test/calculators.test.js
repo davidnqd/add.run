@@ -8,12 +8,12 @@ import JSON5 from 'json5';
 import jsyaml from 'js-yaml';
 import Papa from 'papaparse';
 import * as Diff from 'diff';
-import { calculators } from '../assets/js/calculators/index.js';
-import { validateDocument } from '../assets/js/calculators/data.js';
-import { createHistory, LIMIT } from '../assets/js/history.js';
-import { evaluate, formatNumber } from '../assets/js/tools/expression.js';
-import { isoInZone, parseInZone, zonedInstant } from '../assets/js/tools/time.js';
-import { describeErrors, schemaAddress, schemaDraft } from '../assets/js/tools/schema.js';
+import { calculators } from '../src/lib/calculators/index.js';
+import { validateDocument } from '../src/lib/calculators/data.js';
+import { createHistory, LIMIT } from '../src/lib/history.js';
+import { evaluate, formatNumber } from '../src/lib/tools/expression.js';
+import { isoInZone, parseInZone, zonedInstant } from '../src/lib/tools/time.js';
+import { describeErrors, schemaAddress, schemaDraft } from '../src/lib/tools/schema.js';
 
 Object.assign(globalThis, { cronstrue, SparkMD5, JSON5, jsyaml, Papa, Diff });
 
@@ -197,6 +197,24 @@ for (const [operation, input, label, expected] of [
   });
 }
 
+for (const [operation, version] of [['uuid-v4', '4'], ['uuid-v7', '7']]) {
+  test(`${operation} needs no input`, async () => {
+    const values = { input: '', operation };
+
+    const rows = await run('string', 'quick', values);
+
+    assert.match(rows.UUID, new RegExp(`^[0-9a-f]{8}-[0-9a-f]{4}-${version}[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`));
+  });
+}
+
+test('every one-way function has its own button', () => {
+  const [{ fields }] = calculators.string.functions;
+
+  const hashes = fields[1].groups.find((group) => group.separate).buttons.map(([value]) => value);
+
+  assert.deepEqual(hashes, ['MD5', 'SHA-1', 'SHA-256', 'SHA-384', 'SHA-512', 'all']);
+});
+
 test('the String calculator opens on a single-line input', () => {
   const [first] = calculators.string.functions;
 
@@ -230,7 +248,7 @@ test('compared text marks changes', async () => {
 });
 
 const fakeWorkers = (asked) => async (url, message) => {
-  asked.push([url.pathname.split('/').pop(), message]);
+  asked.push([url.split('/').pop(), message]);
   return message.url ? { text: '{"type":"object"}' } : { valid: true, errors: [] };
 };
 

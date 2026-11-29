@@ -1,0 +1,32 @@
+import { copyText, toast } from './Snackbar.jsx';
+
+const Icon = ({ children }) => (
+  <svg viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{children}</svg>
+);
+
+async function share(text) {
+  try {
+    await navigator.share({ text });
+  } catch (error) {
+    // Closing the share sheet is not a failure.
+    if (error.name !== 'AbortError') toast('Could not share that result.');
+  }
+}
+
+// Copy and the system share sheet. Nothing leaves the device until one is chosen.
+export function ResultActions({ text }) {
+  return (
+    <span class="result-actions">
+      <button type="button" disabled={!text} onClick={() => copyText(text)}>
+        <Icon><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h8" /></Icon>
+        Copy
+      </button>
+      {navigator.share && (
+        <button type="button" disabled={!text} onClick={() => share(text)}>
+          <Icon><path d="M12 15V4m0 0L8 8m4-4 4 4" /><path d="M8 11H6v9h12v-9h-2" /></Icon>
+          Share
+        </button>
+      )}
+    </span>
+  );
+}

@@ -2,9 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { contrast } from '../assets/js/tools/color.js';
+import { contrast } from '../src/lib/tools/color.js';
 
-const css = fs.readFileSync(new URL('../assets/css/styles.css', import.meta.url), 'utf8');
+const css = fs.readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
 const [dark, light] = [...css.matchAll(/:root \{([^}]*)\}/g)]
   .map(([, block]) => Object.fromEntries([...block.matchAll(/--([\w-]+): (#[0-9a-f]{6});/g)].map(([, name, value]) => [name, value])));
 
@@ -12,7 +12,7 @@ const PAIRS = [
   ['text', 'panel'], ['text', 'field'], ['text', 'button'], ['text', 'key'], ['text', 'background'],
   ['muted', 'panel'], ['muted', 'field'], ['muted', 'button'],
   ['link', 'panel'], ['link', 'background'], ['link', 'button'], ['link', 'field'],
-  ['error', 'field'], ['selected-text', 'button'], ['primary-text', 'primary'],
+  ['error', 'field'], ['selected-text', 'button'], ['selected-text', 'selected'], ['primary-text', 'primary'],
 ];
 
 for (const [name, theme] of [['dark', dark], ['light', light]]) {

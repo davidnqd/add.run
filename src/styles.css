@@ -1,0 +1,578 @@
+/* Colours are set here once for dark and once for light. */
+:root {
+  color-scheme: dark light;
+  --background: #000000;
+  --panel: #111111;
+  --field: #1b1b1b;
+  --button: #222222;
+  --key: #333333;
+  --border: #777777;
+  --text: #e8e8e8;
+  --muted: #b4b4b4;
+  --link: #6aae6a;
+  --accent: #3d7d3d;
+  --selected: #1f3a1f;
+  --selected-text: #8fd18f;
+  --primary: #2f6b2f;
+  --primary-text: #ffffff;
+  --error: #ff9c9c;
+  --focus: #8fd18f;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --background: #f2f2f7;
+    --panel: #ffffff;
+    --field: #ffffff;
+    --button: #f2f2f7;
+    --key: #e1e1e8;
+    --border: #85858c;
+    --text: #1c1c1e;
+    --muted: #55555a;
+    --link: #2a662a;
+    --accent: #3d7d3d;
+    --selected: #d6ecd6;
+    --selected-text: #1d521d;
+    --primary: #2f6b2f;
+    --primary-text: #ffffff;
+    --error: #a3111c;
+    --focus: #2a662a;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+}
+
+/* On iPhone and iPad this follows the text size setting. Elsewhere rem already follows the browser's. */
+@supports (-webkit-touch-callout: none) {
+  html {
+    font: -apple-system-body;
+  }
+}
+
+body {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right)) max(0.5rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
+
+  font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif,"Apple Color Emoji","Segoe UI Emoji";
+  color: var(--text);
+  background-color: var(--background);
+
+  display: flex;
+  flex-flow: column;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+header a {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  font-weight: bold;
+}
+
+header a:hover {
+  text-decoration: none;
+}
+
+.scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-flow: column;
+  overflow-y: auto;
+}
+
+main {
+  flex: 1 0 auto;
+  display: flex;
+  flex-flow: column;
+  margin-top: 0.5rem;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  background-color: var(--panel);
+  border-radius: 0.3rem;
+}
+
+/* The widget and editor pages fill the screen instead of growing. */
+main.editor, main:has(.tradingview-widget-container) {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  line-height: 1.75rem;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+input, select, textarea {
+  font: inherit;
+  color: var(--text);
+  background-color: var(--field);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  min-height: 2.75rem;
+  width: 100%;
+}
+
+/* Text under 16px makes iOS zoom in on focus. */
+textarea {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 1rem;
+  height: 10rem;
+  resize: vertical;
+}
+
+button {
+  font: inherit;
+  background-color: var(--button);
+  cursor: pointer;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  min-width: 3em;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+}
+
+p {
+  margin-block-start: 0.3em;
+  margin-block-end: 0.3em;
+  margin-inline-start: 0px;
+  margin-inline-end: 0px;
+}
+
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Padding widens the tap area of links in text without moving the text. */
+main p a, main dd a, footer a {
+  display: inline-block;
+  padding-block: 0.2rem;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.field-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin-block: 0.25rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+pre#output, .results {
+  margin: 0;
+  padding: 0.6rem;
+  min-height: 2.75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background-color: var(--field);
+  border: 1px solid var(--border);
+  border-left: 0.5rem solid var(--accent);
+  border-radius: 0.5rem;
+}
+
+/* Nothing to show yet. Kept in the page so screen readers announce what arrives. */
+.results:empty {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+}
+
+pre#output {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+}
+
+pre#output.error, .results.error {
+  color: var(--error);
+  border-left-color: var(--error);
+}
+
+main.supplier pre#output {
+  text-align: center;
+  font-size: 1.1rem;
+}
+
+.generate {
+  margin-top: 0.75rem;
+  min-height: 3.5rem;
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: var(--link);
+}
+
+.display .expression {
+  min-height: 1.4rem;
+  color: var(--muted);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.results dl {
+  margin: 0;
+}
+
+.results dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.results dd {
+  margin: 0 0 0.5rem;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+
+.results dd, .results p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+form {
+  display: flex;
+  flex-flow: column;
+}
+
+/* Choices joined in one pill with thin dividers. */
+.pill {
+  display: flex;
+  background-color: var(--button);
+  border: 1px solid var(--border);
+  border-radius: 1.5rem;
+  overflow: hidden;
+}
+
+.pill > * {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  margin: 0;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* The divider stops short of the top and bottom. */
+.pill > * + *::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 25%;
+  bottom: 25%;
+  border-left: 1px solid var(--border);
+}
+
+.pill.many {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.pill.many > :nth-child(3n + 1)::before {
+  content: none;
+}
+
+/* Bold as well as colour marks the choice. */
+.pill label:has(input:checked), .pill button[aria-pressed="true"] {
+  color: var(--selected-text);
+  font-weight: bold;
+}
+
+/* The radio buttons stay usable by keyboard and screen readers. */
+.segmented input {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pill label:has(input:focus-visible), .pill button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -4px;
+}
+
+.actions {
+  margin-top: 0.75rem;
+}
+
+.actions button {
+  text-transform: capitalize;
+}
+
+.operations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.operations .group > span {
+  display: block;
+  margin-bottom: 0.2rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.operations .wide {
+  grid-column: 1 / -1;
+}
+
+.operations button {
+  font-size: 0.9rem;
+  padding: 0 0.25rem;
+}
+
+.operations .buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: 0.5rem;
+}
+
+.operations .buttons button {
+  min-width: 0;
+  min-height: 3rem;
+  border-radius: 1.5rem;
+}
+
+.operations .buttons button[aria-pressed="true"] {
+  background-color: var(--selected);
+  color: var(--selected-text);
+  font-weight: bold;
+}
+
+.result-actions {
+  display: inline-flex;
+  gap: 0.5rem;
+}
+
+.result-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.run {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-text);
+  font-weight: bold;
+}
+
+.run {
+  margin-top: 0.75rem;
+}
+
+.run[hidden] {
+  display: none;
+}
+
+.drop {
+  border: 2px dashed var(--border);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+.drop.over {
+  border-color: var(--focus);
+}
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.keypad button {
+  min-width: 0;
+  padding: 0;
+  border-radius: 1.5rem;
+}
+
+.keypad .digit {
+  background-color: var(--key);
+}
+
+.keypad .run {
+  grid-column: span 2;
+  margin-top: 0;
+}
+
+.keypad button[aria-pressed="true"] {
+  background-color: var(--selected);
+  color: var(--selected-text);
+}
+
+.history {
+  list-style: none;
+  margin: 0 0 0.5rem;
+  padding: 0;
+}
+
+.history li {
+  display: flex;
+  gap: 0.35rem;
+  margin-bottom: 0.35rem;
+}
+
+.history .entry {
+  flex: 1;
+  min-width: 0;
+  padding: 0.35rem 0.6rem;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.history .entry span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.history .empty {
+  color: var(--muted);
+}
+
+body:has(main.index) header {
+  justify-content: center;
+}
+
+main.index a {
+  display: block;
+  border: 1px solid;
+  font-weight: bold;
+  border-radius: 0.5rem;
+  min-width: 3rem;
+  line-height: 3rem;
+  margin: 1rem;
+  text-align: center;
+  background-color: var(--button);
+}
+
+/* Phones: Back and the title sit at the bottom, within reach of a thumb. */
+@media (max-width: 600px) {
+  header {
+    order: 2;
+    padding-top: 0.25rem;
+  }
+
+  main {
+    margin-top: 0;
+  }
+
+  /* While typing, give the room to the page. */
+  body:has(main[data-calculator] :is(textarea, input:not([type="radio"], [type="file"], [type="date"], [type="datetime-local"])):focus) header {
+    display: none;
+  }
+}
+
+/* The snackbar - position it at the bottom and in the middle of the screen */
+#snackbar {
+  visibility: hidden; /* Hidden by default. Visible on click */
+  min-width: 250px; /* Set a default minimum width */
+  margin-left: -125px; /* Divide value of min-width by 2 */
+  background-color: #333; /* Black background color */
+  color: #fff; /* White text color */
+  text-align: center; /* Centered text */
+  border-radius: 2px; /* Rounded borders */
+  padding: 16px; /* Padding */
+  position: fixed; /* Sit on top of the screen */
+  z-index: 1; /* Add a z-index if needed */
+  left: 50%; /* Center the snackbar */
+  bottom: 5rem; /* Above the phone's bottom bar */
+}
+
+/* Show the snackbar when clicking on a button (class added with JavaScript) */
+#snackbar.show {
+  visibility: visible; /* Show the snackbar */
+  /* Add animation: Take 0.5 seconds to fade in and out the snackbar.
+  However, delay the fade out process for 2.5 seconds */
+  animation: fadein 0.5s, fadeout 0.5s 2.5s;
+}
+
+/* Animations to fade the snackbar in and out */
+@keyframes fadein {
+  from {bottom: 2rem; opacity: 0;}
+  to {bottom: 5rem; opacity: 1;}
+}
+
+@keyframes fadeout {
+  from {bottom: 5rem; opacity: 1;}
+  to {bottom: 2rem; opacity: 0;}
+}
+
+main.index section a {
+  margin-block: 0.6rem;
+}
+
+main.index h2 {
+  margin-top: 0.75rem;
+  font-weight: normal;
+}
+
+.update {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding-block: 0.4rem;
+}

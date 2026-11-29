@@ -21,12 +21,11 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run lint
       - run: npm test
-      - uses: actions/jekyll-build-pages@v1
-      - run: node scripts/version-assets.mjs _site "$RUNNER_TEMP/publish" "${GITHUB_SHA::12}"
+      - run: npm run build
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request'
         with:
-          path: ${{ runner.temp }}/publish
+          path: dist
 
   deploy:
     # Needs the repository's Pages source set to "GitHub Actions".

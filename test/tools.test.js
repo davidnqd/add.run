@@ -7,21 +7,21 @@ import * as Diff from 'diff';
 import qrcode from 'qrcode-generator';
 import cronstrue from 'cronstrue';
 import SparkMD5 from 'spark-md5';
-import * as time from '../assets/js/tools/time.js';
-import { explainCron, nextRuns, parseCron } from '../assets/js/tools/cron.js';
-import { decodeJwt } from '../assets/js/tools/jwt.js';
-import { password, randomBelow, uuidv4, uuidv7 } from '../assets/js/tools/generate.js';
-import * as enc from '../assets/js/tools/encoding.js';
-import { digestFile } from '../assets/js/tools/digest.js';
-import { readExif } from '../assets/js/tools/exif.js';
-import { clampCrop, targetSize } from '../assets/js/tools/image.js';
-import * as color from '../assets/js/tools/color.js';
-import { convertData } from '../assets/js/tools/data.js';
-import { runRegex } from '../assets/js/tools/regex.js';
-import { diffText } from '../assets/js/tools/diff.js';
-import * as words from '../assets/js/tools/text.js';
-import { convertBase, convertUnit } from '../assets/js/tools/units.js';
-import { qrSvg } from '../assets/js/tools/codes.js';
+import * as time from '../src/lib/tools/time.js';
+import { explainCron, nextRuns, parseCron } from '../src/lib/tools/cron.js';
+import { decodeJwt } from '../src/lib/tools/jwt.js';
+import { password, randomBelow, uuidv4, uuidv7 } from '../src/lib/tools/generate.js';
+import * as enc from '../src/lib/tools/encoding.js';
+import { digestFile } from '../src/lib/tools/digest.js';
+import { readExif } from '../src/lib/tools/exif.js';
+import { clampCrop, targetSize } from '../src/lib/tools/image.js';
+import * as color from '../src/lib/tools/color.js';
+import { convertData } from '../src/lib/tools/data.js';
+import { runRegex } from '../src/lib/tools/regex.js';
+import { diffText } from '../src/lib/tools/diff.js';
+import * as words from '../src/lib/tools/text.js';
+import { convertBase, convertUnit } from '../src/lib/tools/units.js';
+import { qrSvg } from '../src/lib/tools/codes.js';
 
 // One test per row: [name, act, expected]. The row is the arrangement.
 const returns = (rows) => {

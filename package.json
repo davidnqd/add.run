@@ -5,7 +5,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "lint": "eslint assets/js test scripts",
+    "dev": "vite",
+    "build": "vite build && node build/check-precache.js",
+    "preview": "vite preview",
+    "lint": "eslint --ext .js,.jsx,.mjs src public scripts test build vite.config.js",
     "test": "node --test"
   },
   "devDependencies": {
@@ -17,7 +20,12 @@
     "json5": "2.2.3",
     "papaparse": "5.5.3",
     "qrcode-generator": "1.4.4",
-    "spark-md5": "3.0.2"
+    "spark-md5": "3.0.2",
+    "vite": "8.4.0",
+    "@preact/preset-vite": "2.10.6",
+    "vite-plugin-pwa": "2.0.0",
+    "workbox-build": "7.4.1",
+    "workbox-window": "7.4.1"
   },
   "repository": {
     "type": "git",
@@ -27,5 +35,8 @@
   "bugs": {
     "url": "https://github.com/davidnqd/add.run/issues"
   },
-  "homepage": "https://add.run"
+  "homepage": "https://add.run",
+  "dependencies": {
+    "preact": "11.2.0"
+  }
 }

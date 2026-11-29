@@ -1,0 +1,73 @@
+import { useEffect, useState } from 'preact/hooks';
+import { registerSW } from 'virtual:pwa-register';
+import routes from '../routes.yml';
+import { findPage, inAppLink } from '../router.js';
+import { calculators } from '../lib/calculators/index.js';
+import { Calculator } from './Calculator.jsx';
+import { Generator } from './Generator.jsx';
+import { Home } from './Home.jsx';
+import { Snackbar } from './Snackbar.jsx';
+
+const here = () => ({ pathname: location.pathname, search: location.search });
+
+export function App() {
+  const [address, setAddress] = useState(here);
+  const [update, setUpdate] = useState(null);
+  const page = findPage(routes.pages, address.pathname) ?? routes.pages[0];
+
+  useEffect(() => {
+    // A new version waits for the user, so a reload never throws away what they typed.
+    const reload = registerSW({ onNeedRefresh: () => setUpdate(() => () => reload(true)) });
+    const follow = (event) => {
+      const url = inAppLink(event, routes.pages, location.origin);
+      if (!url) return;
+      event.preventDefault();
+      history.pushState(null, '', url.pathname + url.search);
+      setAddress(here());
+    };
+    const back = () => setAddress(here());
+    document.addEventListener('click', follow);
+    window.addEventListener('popstate', back);
+    return () => {
+      document.removeEventListener('click', follow);
+      window.removeEventListener('popstate', back);
+    };
+  }, []);
+
+  useEffect(() => {
+    document.title = page.home ? page.title : `${page.title} - add.run`;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', page.description);
+  }, [page]);
+
+  const query = new URLSearchParams(address.search).get('q');
+  return (
+    <>
+      <header>
+        {!page.home && <a href="/">‹ Back</a>}
+        <h1>{page.title}</h1>
+      </header>
+      <div class="scroll" key={page.path}>
+        <main
+          class={page.home ? 'index' : page.generator ? 'supplier' : undefined}
+          data-calculator={page.calculator}
+        >
+          {page.intro && <p>{page.intro}</p>}
+          {page.home && <Home sections={routes.sections} />}
+          {page.generator && <Generator name={page.generator} />}
+          {page.calculator && <Calculator calculator={calculators[page.calculator]} page={page} query={query} />}
+        </main>
+        <footer>
+          <a href="https://www.buymeacoffee.com/davidnqd">Buy me a coffee</a>
+          <span>· © {new Date().getFullYear()} David Duong</span>
+        </footer>
+      </div>
+      {update && (
+        <div class="update" role="status">
+          <span>A new version is ready.</span>
+          <button type="button" onClick={update}>Reload</button>
+        </div>
+      )}
+      <Snackbar />
+    </>
+  );
+}
