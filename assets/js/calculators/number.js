@@ -12,7 +12,7 @@ export const number = {
       id: 'keypad',
       label: 'Calculator',
       fields: [
-        { id: 'angle', label: 'Angles in', type: 'select', options: ['degrees', 'radians'] },
+        { id: 'angle', label: 'Angles in', type: 'select', options: ['degrees', 'radians'], captions: { degrees: 'Deg', radians: 'Rad' } },
         { id: 'expression', label: 'Calculation', type: 'keypad' },
       ],
       run: ({ expression, angle }, { ans = 0 } = {}) => [['Result', formatNumber(evaluate(expression, { degrees: angle === 'degrees', ans }))]],

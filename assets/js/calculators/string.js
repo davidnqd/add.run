@@ -52,7 +52,7 @@ export const string = {
       libraries: ({ algorithm }) => (['all', 'MD5'].includes(algorithm) ? ['spark-md5'] : []),
       fields: [
         input('Text'),
-        { id: 'algorithm', label: 'Algorithm', type: 'select', options: ['all', 'MD5', ...SHA_ALGORITHMS] },
+        { id: 'algorithm', label: 'Algorithm', type: 'actions', options: ['all', 'MD5', ...SHA_ALGORITHMS] },
       ],
       // SparkMD5 is the global from its CDN script.
       async run({ input: value, algorithm }) {

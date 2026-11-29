@@ -329,6 +329,14 @@ test('no calculator takes files before the isolation moves', () => {
   assert.deepEqual(taking, []);
 });
 
+test('every hash algorithm has its own button', () => {
+  const field = calculators.string.functions.find((f) => f.id === 'hash').fields.find((f) => f.id === 'algorithm');
+
+  const buttons = [field.type, field.options];
+
+  assert.deepEqual(buttons, ['actions', ['all', 'MD5', 'SHA-1', 'SHA-256', 'SHA-384', 'SHA-512']]);
+});
+
 test('only the date and number calculators keep history', () => {
   const all = Object.values(calculators);
 

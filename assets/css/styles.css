@@ -278,29 +278,57 @@ form {
   flex-flow: column;
 }
 
-/* A few choices shown side by side. The radio buttons stay usable by keyboard and screen readers. */
-.segmented {
+/* Choices joined in one pill with thin dividers. */
+.pill {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem;
-  padding: 0.2rem;
   background-color: var(--button);
   border: 1px solid var(--border);
-  border-radius: 0.7rem;
+  border-radius: 1.5rem;
+  overflow: hidden;
 }
 
-.segmented label {
+.pill > * {
   position: relative;
   flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.75rem;
+  min-height: 3rem;
+  margin: 0;
   padding: 0 0.5rem;
-  border-radius: 0.5rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
   cursor: pointer;
 }
 
+/* The divider stops short of the top and bottom. */
+.pill > * + *::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 25%;
+  bottom: 25%;
+  border-left: 1px solid var(--border);
+}
+
+.pill.many {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.pill.many > :nth-child(3n + 1)::before {
+  content: none;
+}
+
+/* Bold as well as colour marks the choice. */
+.pill label:has(input:checked), .pill button[aria-pressed="true"] {
+  color: var(--selected-text);
+  font-weight: bold;
+}
+
+/* The radio buttons stay usable by keyboard and screen readers. */
 .segmented input {
   position: absolute;
   inset: 0;
@@ -310,29 +338,20 @@ form {
   cursor: pointer;
 }
 
-.segmented label:has(input:checked) {
-  background-color: var(--selected);
-  color: var(--selected-text);
-  font-weight: bold;
-}
-
-.segmented label:has(input:focus-visible) {
+.pill label:has(input:focus-visible), .pill button:focus-visible {
   outline: 2px solid var(--focus);
+  outline-offset: -4px;
 }
 
 .actions {
-  display: flex;
-  gap: 0.5rem;
   margin-top: 0.75rem;
 }
 
 .actions button {
-  flex: 1;
   text-transform: capitalize;
-  font-weight: bold;
 }
 
-.run, .actions button[aria-pressed="true"] {
+.run {
   background-color: var(--primary);
   border-color: var(--primary);
   color: var(--primary-text);

@@ -20,6 +20,7 @@ const element = (tag, properties = {}, ...children) => {
   return node;
 };
 const resolve = (value) => (typeof value === 'function' ? value() : value);
+const caption = (field, option) => field.captions?.[option] ?? option;
 
 function keypad(input) {
   let inverse = false;
@@ -52,7 +53,7 @@ export const SEGMENTS = 4;
 function actions(field) {
   let chosen = field.options[0];
   const buttons = field.options.map((option) => {
-    const button = element('button', { type: 'button', textContent: option });
+    const button = element('button', { type: 'button', textContent: caption(field, option), value: option });
     button.addEventListener('click', () => {
       set(option);
       button.form.requestSubmit();
@@ -62,10 +63,11 @@ function actions(field) {
   const set = (value) => {
     if (!field.options.includes(value)) return;
     chosen = value;
-    buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.textContent === value)));
+    buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.value === value)));
   };
   set(resolve(field.value) ?? chosen);
-  return { nodes: [element('div', { className: 'actions' }, ...buttons)], unlabelled: true, set, read: () => chosen };
+  const className = buttons.length > SEGMENTS ? 'pill actions many' : 'pill actions';
+  return { nodes: [element('div', { className }, ...buttons)], unlabelled: true, set, read: () => chosen };
 }
 
 function segmented(field, id, options) {
@@ -73,7 +75,7 @@ function segmented(field, id, options) {
   const set = (value) => inputs.forEach((input) => { if (input.value === value) input.checked = true; });
   set(options[0]);
   set(resolve(field.value));
-  const group = element('div', { className: 'segmented', id }, ...inputs.map((input) => element('label', {}, input, element('span', { textContent: input.value }))));
+  const group = element('div', { className: 'pill segmented', id }, ...inputs.map((input) => element('label', {}, input, element('span', { textContent: caption(field, input.value) }))));
   group.setAttribute('role', 'radiogroup');
   group.setAttribute('aria-labelledby', `${id}-label`);
   return { nodes: [group], group: true, set, read: () => inputs.find((input) => input.checked).value };
@@ -244,7 +246,7 @@ export function mountCalculator(root, calculator, { functionId, presets, query, 
   });
 
   root.append(
-    element('div', { className: 'field-label' }, element('label', { htmlFor: 'function', textContent: 'Function' })),
+    element('div', { className: 'field-label' }, element('label', { htmlFor: 'function', textContent: 'Mode' })),
     picker,
     element('div', { className: 'field-label' }, element('span', { textContent: 'Result' }), copy),
     element('div', { className: 'display' }, expression, results),
