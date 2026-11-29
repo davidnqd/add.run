@@ -1011,8 +1011,15 @@ select {
 h1 .subtitle {
   display: block;
   color: var(--muted);
-  font-size: 0.8em;
+  font-size: 0.55em;
   font-weight: normal;
+  line-height: 1.4;
+}
+
+p.details {
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
 }
 
 .visually-hidden {

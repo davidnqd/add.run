@@ -18,7 +18,7 @@ const links = (list) => h('ul', { class: 'links' }, list.map((other) => h('li', 
 export const homeIntro = (page) => [
   h('h1', { key: 'h1' }, 'add.run', h('span', { class: 'visually-hidden' }, ': '), h('span', { class: 'subtitle' }, page.subtitle)),
   h('p', { key: 'intro' }, page.intro),
-  h('p', { key: 'details' }, page.details),
+  h('p', { key: 'details', class: 'details' }, page.details),
 ];
 
 export function About({ pages, page }) {
