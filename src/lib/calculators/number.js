@@ -6,13 +6,15 @@ const units = [...Object.keys(UNITS.length), ...Object.keys(UNITS.bytes), 'px', 
 
 export const number = {
   id: 'number',
+  name: 'Number',
   history: true,
   functions: [
     {
       id: 'keypad',
+      short: 'Keypad',
       label: 'Calculator',
       fields: [
-        { id: 'angle', label: 'Angles in', type: 'select', options: ['degrees', 'radians'], captions: { degrees: 'Deg', radians: 'Rad' } },
+        { id: 'angle', label: 'Angles in', menu: true, type: 'select', options: ['degrees', 'radians'], captions: { degrees: 'Deg', radians: 'Rad' } },
         { id: 'expression', label: 'Calculation', type: 'keypad' },
       ],
       run: ({ expression, angle }, { ans = 0 } = {}) => [['Result', formatNumber(evaluate(expression, { degrees: angle === 'degrees', ans }))]],
@@ -20,6 +22,7 @@ export const number = {
     },
     {
       id: 'base',
+      short: 'Bases',
       label: 'Number bases',
       fields: [
         { id: 'value', label: 'Whole number' },
@@ -31,6 +34,7 @@ export const number = {
     },
     {
       id: 'units',
+      short: 'Units',
       label: 'Units',
       fields: [
         { id: 'value', label: 'Amount', value: '1' },
@@ -42,6 +46,7 @@ export const number = {
     },
     {
       id: 'color',
+      short: 'Color',
       label: 'Color',
       fields: [{ id: 'value', label: 'Color', value: '#5a965a', placeholder: '#rrggbb, rgb(), hsl() or oklch()' }],
       run({ value }) {
@@ -52,6 +57,7 @@ export const number = {
     },
     {
       id: 'contrast',
+      short: 'Contrast',
       label: 'Contrast (WCAG)',
       fields: [{ id: 'text', label: 'Text color', value: '#e8e8e8' }, { id: 'background', label: 'Background color', value: '#111111' }],
       run({ text, background }) {

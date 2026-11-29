@@ -6,9 +6,12 @@ import { EditorView, keymap } from '@codemirror/view';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { json } from '@codemirror/lang-json';
 import { yaml } from '@codemirror/lang-yaml';
+import { javascript } from '@codemirror/lang-javascript';
+import { openSearchPanel } from '@codemirror/search';
+import { isolateHistory } from '@codemirror/commands';
 import { tags } from '@lezer/highlight';
 
-const LANGUAGES = { json, yaml };
+const LANGUAGES = { json, yaml, javascript };
 // Marks text put in by the app, which must not be reported back to it as typing.
 const fromApp = Annotation.define();
 
@@ -22,6 +25,15 @@ const theme = EditorView.theme({
   '.cm-gutters': { color: 'var(--muted)', backgroundColor: 'var(--button)', border: 'none', borderRadius: '0.5rem 0 0 0.5rem' },
   '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: 'transparent' },
   '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection': { backgroundColor: 'var(--selected) !important' },
+  // The search and replace panel, restyled with touch sized controls.
+  '.cm-panels': { backgroundColor: 'var(--panel)', color: 'var(--text)', borderColor: 'var(--border)' },
+  '.cm-panel.cm-search': { padding: '0.4rem', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.3rem' },
+  '.cm-panel.cm-search br': { flexBasis: '100%', content: '""' },
+  '.cm-panel .cm-textfield': { fontSize: '1rem', minHeight: '2.5rem', margin: 0, color: 'var(--text)', backgroundColor: 'var(--field)', border: '1px solid var(--border)', borderRadius: '0.5rem' },
+  '.cm-panel .cm-button': { fontSize: '0.85rem', minHeight: '2.5rem', margin: 0, padding: '0 0.7rem', color: 'var(--text)', backgroundImage: 'none', backgroundColor: 'var(--button)', border: '1px solid var(--border)', borderRadius: '0.5rem' },
+  '.cm-panel.cm-search label': { display: 'inline-flex', alignItems: 'center', gap: '0.2rem', minHeight: '2.5rem', margin: 0 },
+  '.cm-panel.cm-search [name=close]': { minWidth: '2.5rem', minHeight: '2.5rem', fontSize: '1.2rem', color: 'var(--text)' },
+  '.cm-searchMatch': { backgroundColor: 'var(--selected)' },
   '.cm-foldPlaceholder': { backgroundColor: 'var(--button)', color: 'var(--muted)', border: 'none' },
 });
 
@@ -60,11 +72,12 @@ export function createEditor(host, { value, language, label, onChange, onSubmit 
     // Changes made elsewhere, such as restoring from history.
     setValue(next) {
       if (next === view.state.doc.toString()) return;
-      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: next }, annotations: fromApp.of(true) });
+      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: next }, annotations: [fromApp.of(true), isolateHistory.of('full')] });
     },
     setLanguage(next) {
       view.dispatch({ effects: syntax.reconfigure(LANGUAGES[next]()) });
     },
+    search: () => openSearchPanel(view),
     destroy: () => view.destroy(),
   };
 }

@@ -1,13 +1,15 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
-import { brief, createHistory, memoryStorage } from '../lib/history.js';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { createHistory, memoryStorage } from '../lib/history.js';
 import { loadLibrary } from '../lib/libraries.js';
-import { asText, missingField, resolve, reuseTarget, startingValues, takesQuery } from '../form.js';
+import { missingField, resolve, reuseTarget, startingValues, takesQuery } from '../form.js';
+import { formatCode } from '../format.js';
+import { Bar } from './Bar.jsx';
+import { Entry } from './Entry.jsx';
 import { Field } from './Field.jsx';
-import { ResultActions } from './ResultActions.jsx';
+import { setActions } from './Spotlight.jsx';
 
 // What was typed in each calculator, kept in memory only while the app is open.
 const remembered = new Map();
-const EMPTY = { rows: [], expression: '' };
 // Results of calculators that don't save: gone on reload or close.
 const session = memoryStorage();
 
@@ -25,41 +27,37 @@ function initialState(calculator, page, query) {
   const mode = calculator.functions.find((m) => m.id === modeId) ?? calculator.functions[0];
   const values = startingValues(mode, { ...before?.values[mode.id], ...page.presets });
   if (query && takesQuery(mode)) values[takesQuery(mode).id] = query;
-  const keepOutput = !query && !page.mode && before?.modeId === mode.id;
-  return { modeId: mode.id, values: { ...before?.values, [mode.id]: values }, output: keepOutput ? before.output : EMPTY };
+  // `revision` counts the times the app itself changed a value, for boxes that own their text.
+  return { modeId: mode.id, values: { ...before?.values, [mode.id]: values }, revision: 0, live: null };
 }
 
 export function Calculator({ calculator, page, query }) {
   const [state, setState] = useState(() => initialState(calculator, page, query));
   const history = useRef(createHistory(calculator.id, calculator.history ? browserStorage() : session)).current;
   const [entries, setEntries] = useState(() => history.list());
+  const [menuOpen, setMenuOpen] = useState(false);
   const latest = useRef(0);
-  const shown = useRef(null);
-  // The result sits below the controls, so a run the user asked for brings it into view.
-  const reveal = useRef(false);
-  useEffect(() => {
-    if (!reveal.current || !(state.output.rows.length || state.output.error || state.output.confirm)) return;
-    reveal.current = false;
-    shown.current.scrollIntoView({ block: 'nearest' });
-  }, [state.output]);
   const timer = useRef(null);
+  const tape = useRef(null);
   const mode = calculator.functions.find((m) => m.id === state.modeId);
   const values = state.values[mode.id];
-  const { output } = state;
+  const { live } = state;
+  const formId = `${calculator.id}-form`;
 
   const stop = () => {
     latest.current++;
     clearInterval(timer.current);
   };
-  const setOutput = (next) => setState((current) => ({ ...current, output: next }));
+  const setLive = (next) => setState((current) => ({ ...current, live: next }));
 
   // The newest keypad result is what Ans stands for.
   const answer = () => Number(history.list().find((entry) => entry.fn === 'keypad')?.rows?.[0]?.[1] ?? 0);
 
-  async function run(current, { save = false, confirmed, tick = false } = {}) {
+  async function run(current, { save = false, confirmed, tick } = {}) {
     const id = ++latest.current;
-    if (save) reveal.current = true;
     if (!tick) clearInterval(timer.current);
+    // A tick updates the entry it belongs to; every other run is a new one.
+    const at = tick ?? Date.now();
     try {
       const missing = missingField(mode, current);
       if (missing) throw new Error(`Fill in "${missing.label}"`);
@@ -69,19 +67,19 @@ export function Calculator({ calculator, page, query }) {
       if (id !== latest.current) return;
       const expression = mode.expression?.(current) ?? '';
       if (outcome.confirm) {
-        setOutput({ rows: [], expression, confirm: outcome.confirm });
+        setLive({ at, rows: [], expression, confirm: outcome.confirm });
         return;
       }
-      setOutput({ rows: outcome, expression });
+      setLive({ at, rows: outcome, expression });
       if (save) {
-        history.add({ fn: mode.id, values: current, expression, rows: outcome });
+        history.add({ at, fn: mode.id, values: current, expression, rows: outcome });
         setEntries(history.list());
       }
-      if (mode.tick && !tick) timer.current = setInterval(() => run(current, { tick: true }), 1000);
+      if (mode.tick && !tick) timer.current = setInterval(() => run(current, { tick: at }), 1000);
     } catch (error) {
       if (id !== latest.current) return;
       clearInterval(timer.current);
-      setOutput({ rows: [], expression: '', error: `Error: ${error.message || error}` });
+      setLive({ at, rows: [], expression: '', error: `Error: ${error.message || error}` });
     }
   }
 
@@ -100,12 +98,13 @@ export function Calculator({ calculator, page, query }) {
     setState((current) => ({
       modeId: next.id,
       values: { ...current.values, [next.id]: startingValues(next, given ?? current.values[next.id]) },
-      output: EMPTY,
+      revision: current.revision + 1,
+      live: null,
     }));
   };
-  const withValue = (fieldId, value) => ({ ...values, [fieldId]: value });
-  const change = (fieldId, value) => setState((current) => ({
+  const change = (fieldId, value, byApp = false) => setState((current) => ({
     ...current,
+    revision: current.revision + (byApp ? 1 : 0),
     values: { ...current.values, [mode.id]: { ...current.values[mode.id], [fieldId]: value } },
   }));
   const submit = (event) => {
@@ -117,80 +116,120 @@ export function Calculator({ calculator, page, query }) {
     if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) submit(event);
   };
   const restore = (entry) => {
-    choose(entry.fn, entry.values);
-    setOutput({ rows: Array.isArray(entry.rows) ? entry.rows : [], expression: entry.expression });
+    stop();
+    const next = calculator.functions.find((m) => m.id === entry.fn);
+    if (!next) return;
+    setState((current) => ({
+      modeId: next.id,
+      values: { ...current.values, [next.id]: startingValues(next, entry.values) },
+      revision: current.revision + 1,
+      live: null,
+    }));
   };
   // Puts a result into this mode's input, when there is one obvious place for it.
   const reuse = (rows) => {
     const field = reuseTarget(mode, rows ?? []);
-    return field && (() => change(field.id, String(rows[0][1])));
+    return field && (() => change(field.id, String(rows[0][1]), true));
   };
-  // The keypad carries its own Run key, and action buttons replace it.
-  const ownRun = mode.fields.some((field) => ['keypad', 'actions', 'operations'].includes(field.type));
+  const clearHistory = () => {
+    history.clear();
+    setEntries([]);
+    setLive(null);
+  };
+
+  // The tape reads oldest to newest, so the latest result sits next to the inputs.
+  const items = [...entries].reverse();
+  const saved = live && items.at(-1)?.at === live.at;
+  if (saved) items[items.length - 1] = { ...items.at(-1), ...live };
+  else if (live) items.push(live);
+
+  useLayoutEffect(() => {
+    tape.current.scrollTop = tape.current.scrollHeight;
+  }, [items.length, live?.at, live?.rows?.length, live?.error, live?.confirm]);
+
+  const code = mode.fields.filter((field) => field.code);
+  const editor = () => document.querySelector(`[data-field="field-${code.at(-1)?.id}"]`)?.controls;
+  const format = async () => {
+    const field = code.at(-1);
+    try {
+      change(field.id, await formatCode(values[field.id], field.code(values)), true);
+    } catch (error) {
+      setLive({ at: Date.now(), rows: [], expression: '', error: `Error: ${error.message}` });
+    }
+  };
+  const formattable = code.length > 0 && code.at(-1).code(values) !== 'javascript';
+
+  useEffect(() => {
+    setActions([{ title: 'Clear history', section: 'Action', mark: '⌫', run: clearHistory }]);
+    return () => setActions([]);
+  }, []);
+
+  const field = (item) => (
+    <Field
+      key={item.id}
+      field={item}
+      values={values}
+      revision={state.revision}
+      value={values[item.id] ?? resolve(item.value) ?? ''}
+      onChange={(value) => change(item.id, value)}
+      onRun={(value) => {
+        change(item.id, value);
+        run({ ...values, [item.id]: value }, { save: true });
+      }}
+    />
+  );
+  const act = (action) => () => {
+    setMenuOpen(false);
+    action();
+  };
+
+  const menu = (
+    <>
+      {calculator.functions.map((m) => (
+        <button key={m.id} type="button" class="item" data-mode={m.id} aria-current={m.id === mode.id ? 'true' : undefined} onClick={() => { choose(m.id); if (!m.fields.some((f) => f.menu)) setMenuOpen(false); }}>
+          {m.label}
+        </button>
+      ))}
+      {mode.fields.some((f) => f.menu) && <div class="options">{mode.fields.filter((f) => f.menu).map(field)}</div>}
+      <div class="menu-actions">
+        {code.length > 0 && <button type="button" onClick={act(() => editor()?.search())}>Find &amp; replace</button>}
+        {formattable && <button type="button" onClick={act(format)}>Format</button>}
+        {code.length > 0 && <button type="button" onClick={act(() => change(code.at(-1).id, '', true))}>Clear input</button>}
+        <button type="button" onClick={act(clearHistory)}>Clear history</button>
+      </div>
+      <a href="https://www.buymeacoffee.com/davidnqd">Buy me a coffee</a>
+    </>
+  );
 
   return (
-    <>
-      <div class="field-label"><label for="function">Mode</label></div>
-      <select id="function" value={mode.id} onChange={(event) => choose(event.currentTarget.value)}>
-        {calculator.functions.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
-      </select>
-      <form key={mode.id} onSubmit={submit} onKeyDown={keys}>
-        {mode.fields.map((field) => (
-          <Field
-            key={field.id}
-            field={field}
-            values={values}
-            value={values[field.id] ?? resolve(field.value) ?? ''}
-            onChange={(value) => change(field.id, value)}
-            onRun={(value) => {
-              change(field.id, value);
-              run(withValue(field.id, value), { save: true });
-            }}
-          />
-        ))}
-        <button type="submit" class="run" hidden={ownRun}>Run ▶</button>
-      </form>
-      <div class="display" ref={shown}>
-        <div class="answer">
-          <div class={output.error ? 'results error' : 'results'} aria-live="polite">
-            {output.expression && <div class="expression">{output.expression}</div>}
-            {output.error}
-            {output.confirm && (
-              <>
-                <p>{output.confirm.message}</p>
-                <button type="button" onClick={() => run(values, { save: true, confirmed: output.confirm.token })}>{output.confirm.label}</button>
-              </>
-            )}
-            {output.rows.length > 0 && (
-              <dl>
-                {output.rows.map(([label, value]) => (
-                  <>
-                    <dt>{label}</dt>
-                    <dd>{value}</dd>
-                  </>
-                ))}
-              </dl>
-            )}
-          </div>
-          <ResultActions text={asText(output.rows)} entry={output} onReuse={reuse(output.rows)} />
-        </div>
-      </div>
-      {entries.length > 0 && (
-        <div class="field-label history-actions">
-          <button type="button" onClick={() => { history.clear(); setEntries([]); }}>Clear history</button>
-        </div>
-      )}
-      <ol class="history" aria-label="History">
-        {entries.map((entry, i) => (
-          <li key={i} class="answer">
-            <button type="button" class="entry" onClick={() => restore(entry)}>
-              <span class="expression">{entry.expression}</span>
-              <strong>{brief(entry.rows?.[0]?.[1] ?? '', 80)}</strong>
-            </button>
-            <ResultActions text={asText(entry.rows ?? [])} entry={entry} onReuse={reuse(entry.rows)} />
-          </li>
-        ))}
+    <main data-calculator={calculator.id}>
+      <ol class="tape" ref={tape} aria-label="Results">
+        {items.map((item, i) => {
+          const isLive = Boolean(live) && i === items.length - 1;
+          return (
+            <Entry
+              key={item.at ?? i}
+              item={item}
+              live={isLive}
+              onRestore={item.values ? () => restore(item) : undefined}
+              onReuse={reuse(item.rows)}
+              onConfirm={(token) => run(values, { save: true, confirmed: token })}
+            />
+          );
+        })}
+        {!items.length && <li class="placeholder">Your results appear here</li>}
       </ol>
-    </>
+      <form id={formId} key={mode.id} class="inputs" onSubmit={submit} onKeyDown={keys}>
+        {mode.fields.filter((item) => !item.menu).map(field)}
+      </form>
+      <Bar
+        title={calculator.name}
+        mode={mode.short}
+        menu={menu}
+        form={formId}
+        menuOpen={menuOpen}
+        setMenuOpen={setMenuOpen}
+      />
+    </main>
   );
 }

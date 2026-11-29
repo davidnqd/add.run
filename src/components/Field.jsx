@@ -13,13 +13,13 @@ function Choice({ value, chosen, onRun, children, label }) {
   );
 }
 
-export function Field({ field, value, values, onChange, onRun }) {
+export function Field({ field, value, values, revision, onChange, onRun }) {
   const id = `field-${field.id}`;
   if (field.code) {
     return (
       <>
         <div class="field-label"><span>{field.label}</span></div>
-        <CodeEditor id={id} label={field.label} value={value} language={field.code(values)} onChange={onChange} />
+        <CodeEditor id={id} label={field.label} value={value} revision={revision} language={field.code(values)} onChange={onChange} />
       </>
     );
   }

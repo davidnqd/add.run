@@ -1,12 +1,8 @@
 import { shareLink } from '../share.js';
 import { showLink } from './ShareDialog.jsx';
+import { Icon } from './Icon.jsx';
 import { copyText, toast } from './Snackbar.jsx';
 
-const Icon = ({ children }) => (
-  <svg viewBox="0 0 24 24" width="1.35em" height="1.35em" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{children}</svg>
-);
-
-// Icons alone, named for screen readers and on hover.
 const CopyButton = ({ text }) => (
   <button type="button" class="icon" aria-label="Copy" title="Copy" disabled={!text} onClick={() => copyText(text)}>
     <Icon><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h8" /></Icon>

@@ -19,7 +19,7 @@ const MULTILINE = ['textarea', 'autotext'];
 
 // Rows an auto-growing box needs for its text.
 export const rowsFor = (text, most = 10) => Math.min(most, String(text).split('\n').length);
-export const takesQuery = (mode) => mode.fields.find((field) => TYPED.includes(field.type));
+export const takesQuery = (mode) => (mode.noQuery ? undefined : mode.fields.find((field) => TYPED.includes(field.type)));
 
 // The field a result can be put back into: only when there is one result and one obvious,
 // required or main input. A single-line input would silently drop line breaks.

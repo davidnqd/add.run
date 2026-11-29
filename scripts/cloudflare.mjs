@@ -7,8 +7,10 @@ import { pathToFileURL } from 'node:url';
 const HOST = 'add.run';
 const OWNED = 'add.run: ';
 // These pages run other people's code and are moving off this host, so they get no policy.
-const UNRESTRICTED = ['/javascript-devtools', '/javascript-devtools.html', '/stock-macro', '/stock-macro.html', '/stock-symbol', '/stock-symbol.html'];
+const UNRESTRICTED = ['/stock-macro', '/stock-macro.html', '/stock-symbol', '/stock-symbol.html'];
 const WORKERS = {
+  // The sealed frame that runs the user's own scripts. It has an opaque origin.
+  'script runner': ['/runner.html', "default-src 'none'; script-src 'self' 'unsafe-eval' blob: https:; worker-src blob:; connect-src https:; frame-ancestors 'self'"],
   'schema validation worker': ['/schema.worker.js', "default-src 'none'; script-src 'unsafe-eval'; connect-src https://cdnjs.cloudflare.com"],
   'schema download worker': ['/schema-fetch.worker.js', "default-src 'none'; connect-src https:"],
 };

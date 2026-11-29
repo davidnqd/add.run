@@ -48,12 +48,12 @@ test('policies only report until enforced', () => {
   assert.deepEqual([...new Set(headers)], ['Content-Security-Policy-Report-Only']);
 });
 
-test('only the validation worker may use eval', () => {
+test('only the script runner and validation worker may use eval', () => {
   const rules = desiredRules({ enforce: true }).http_response_headers_transform;
 
   const allowing = rules.filter((r) => r.action_parameters.headers['Content-Security-Policy'].value.includes("'unsafe-eval'"));
 
-  assert.deepEqual(allowing.map((r) => r.description), ['add.run: schema validation worker']);
+  assert.deepEqual(allowing.map((r) => r.description), ['add.run: script runner', 'add.run: schema validation worker']);
 });
 
 test('an API refusal stops with its reason', async () => {

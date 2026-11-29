@@ -35,7 +35,6 @@ export function Keypad({ value, onChange }) {
           </button>
         );
       })}
-      <button type="submit" class="run">Run ▶</button>
     </div>
   );
 }

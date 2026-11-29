@@ -12,6 +12,8 @@ pages:
   - { path: /data, title: Data Calculator, calculator: data, intro: 'Convert and validate JSON, YAML and CSV. Nothing you type is saved.', description: 'Convert JSON, YAML and CSV, and validate documents against a schema.' }
 
   # Older addresses.
+  - { path: /javascript-devtools, title: Data Calculator, calculator: data, mode: script, description: Run a script on your data. }
+  - { path: /javascript-devtools-help, title: Data Calculator, calculator: data, mode: script, description: Run a script on your data. }
   - { path: /timestamp, title: Timestamp Converter, calculator: date, mode: convert, description: Convert Unix timestamps and ISO 8601 dates. }
   - { path: /time-zones, title: Time Zones, calculator: date, mode: convert, description: Format a time in another time zone and locale. }
   - { path: /date-math, title: Date Math, calculator: date, mode: add, description: Add and subtract dates. }
@@ -63,10 +65,10 @@ sections:
   - title: Data
     href: /data
     tiles:
+      - { href: '/data?mode=script', title: Run a script, mark: '>_', text: JavaScript over your data }
       - { href: '/data?mode=convert', title: Convert data, mark: '{ }', text: 'JSON, YAML and CSV' }
       - { href: '/data?mode=validate', title: Validate, mark: ✓, text: Check a document against a schema }
   - title: More
     tiles:
-      - { href: /javascript-devtools, title: DevTools helpers, mark: '>_', text: An editor for the browser console }
       - { href: /stock-macro, title: Stock macros, mark: $, text: 'News, indices, futures and rates' }
       - { href: /stock-symbol, title: Ticker symbols, mark: ▲, text: Chart and research links }

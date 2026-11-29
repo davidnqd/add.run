@@ -18,10 +18,12 @@ const weekday = (day) => new Intl.DateTimeFormat(undefined, { weekday: 'long', t
 
 export const date = {
   id: 'date',
+  name: 'Date',
   history: true,
   functions: [
     {
       id: 'convert',
+      short: 'Convert',
       label: 'Convert a time',
       fields: [
         { id: 'value', label: 'Time (empty means now)', optional: true, placeholder: '1700000000 or 2026-11-29T12:00' },
@@ -42,6 +44,7 @@ export const date = {
     },
     {
       id: 'add',
+      short: 'Add',
       label: 'Add to a date',
       fields: [
         { id: 'start', label: 'Start date', type: 'date', value: today },
@@ -61,6 +64,7 @@ export const date = {
     },
     {
       id: 'difference',
+      short: 'Between',
       label: 'Days between dates',
       fields: [
         { id: 'from', label: 'From', type: 'date', value: today },
@@ -77,6 +81,7 @@ export const date = {
     },
     {
       id: 'age',
+      short: 'Age',
       label: 'Age',
       fields: [{ id: 'birthday', label: 'Birthday', type: 'date' }, zoneField("Time zone for today's date")],
       run: ({ birthday, zone }, { now = new Date() } = {}) => [['Age in years', time.age(birthday, time.dayInZone(now, zone))]],
@@ -84,6 +89,7 @@ export const date = {
     },
     {
       id: 'countdown',
+      short: 'Countdown',
       label: 'Countdown',
       tick: true,
       fields: [{ id: 'target', label: 'Until', type: 'datetime-local' }, zoneField()],
@@ -98,6 +104,7 @@ export const date = {
     },
     {
       id: 'cron',
+      short: 'Cron',
       label: 'Cron schedule',
       libraries: ['cronstrue'],
       fields: [

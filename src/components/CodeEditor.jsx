@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 
-// A plain text box until the editor has loaded, and if it can't.
-export function CodeEditor({ id, label, value, language, onChange }) {
+// The editor owns its text: it reports typing, and the app writes into it only when
+// `revision` changes (restore, use as input, format, clear). There is no two-way sync.
+export function CodeEditor({ id, label, value, revision, language, onChange }) {
   const host = useRef(null);
   const editor = useRef(null);
   const latest = useRef({});
@@ -17,8 +18,9 @@ export function CodeEditor({ id, label, value, language, onChange }) {
         language: latest.current.language,
         label,
         onChange: (text) => latest.current.onChange(text),
-        onSubmit: () => host.current.closest('form').requestSubmit(),
+        onSubmit: () => host.current.closest('main').querySelector('form').requestSubmit(),
       });
+      host.current.controls = editor.current;
       setReady(true);
     }).catch((error) => console.warn('The editor is unavailable:', error));
     return () => {
@@ -27,9 +29,7 @@ export function CodeEditor({ id, label, value, language, onChange }) {
     };
   }, []);
 
-  // Applied as soon as it is rendered. Applied later, an older value could land on top of
-  // newer typing.
-  useLayoutEffect(() => editor.current?.setValue(value), [value, ready]);
+  useLayoutEffect(() => editor.current?.setValue(latest.current.value), [revision]);
   useEffect(() => editor.current?.setLanguage(language), [language, ready]);
 
   return (

@@ -8,9 +8,13 @@ import { Home } from './Home.jsx';
 import { Snackbar } from './Snackbar.jsx';
 import { ShareDialog } from './ShareDialog.jsx';
 import { SharedResult } from './SharedResult.jsx';
+import { Spotlight } from './Spotlight.jsx';
+import { SearchButton } from './Bar.jsx';
 import { readShared } from '../share.js';
 
 const here = () => ({ pathname: location.pathname, search: location.search });
+// Every tool the spotlight can open.
+const TOOLS = routes.sections.flatMap((section) => section.tiles.map((tile) => ({ ...tile, section: section.title })));
 
 export function App() {
   const [address, setAddress] = useState(here);
@@ -31,6 +35,18 @@ export function App() {
     return () => window.removeEventListener('hashchange', take);
   }, []);
 
+  const go = (url) => {
+    history.pushState(null, '', url.pathname + url.search);
+    setShared(null);
+    setAddress(here());
+  };
+  const navigate = (href) => {
+    const url = new URL(href, location.origin);
+    if (url.origin !== location.origin) window.open(url, '_blank', 'noopener,noreferrer');
+    else if (findPage(routes.pages, url.pathname)) go(url);
+    else location.assign(url);
+  };
+
   useEffect(() => {
     // A new version waits for the user, so a reload never throws away what they typed.
     const reload = registerSW({ onNeedRefresh: () => setUpdate(() => () => reload(true)) });
@@ -38,9 +54,7 @@ export function App() {
       const url = inAppLink(event, routes.pages, location.origin);
       if (!url) return;
       event.preventDefault();
-      history.pushState(null, '', url.pathname + url.search);
-      setShared(null);
-      setAddress(here());
+      go(url);
     };
     const back = () => setAddress(here());
     document.addEventListener('click', follow);
@@ -59,35 +73,35 @@ export function App() {
   const query = new URLSearchParams(address.search).get('q');
   return (
     <>
-      {/* The home page has its heading in the page instead of a title bar. */}
-      {!page.home && (
-        <header>
-          <a href="/">‹ Back</a>
-          <h1>{page.title}</h1>
-        </header>
-      )}
-      <div class="scroll" key={page.path}>
-        <main
-          class={page.home ? 'index' : undefined}
-          data-calculator={page.calculator}
-        >
-          {page.home && <h1>{page.title}</h1>}
-          {page.intro && <p>{page.intro}</p>}
+      {page.calculator ? (
+        <>
           {shared && <SharedResult result={shared} onClose={() => setShared(null)} />}
-          {page.home && <Home sections={routes.sections} />}
-          {page.calculator && <Calculator calculator={calculators[page.calculator]} page={opened(page, address.search)} query={query} />}
-        </main>
-        <footer>
-          <a href="https://www.buymeacoffee.com/davidnqd">Buy me a coffee</a>
-          <span>· © {new Date().getFullYear()} David Duong</span>
-        </footer>
-      </div>
+          <Calculator key={address.pathname + address.search} calculator={calculators[page.calculator]} page={opened(page, address.search)} query={query} />
+        </>
+      ) : (
+        <>
+          <div class="scroll">
+            <main class="index">
+              <h1>{page.title}</h1>
+              <p>{page.intro}</p>
+              {shared && <SharedResult result={shared} onClose={() => setShared(null)} />}
+              <Home sections={routes.sections} />
+            </main>
+            <footer>
+              <a href="https://www.buymeacoffee.com/davidnqd">Buy me a coffee</a>
+              <span>· © {new Date().getFullYear()} David Duong</span>
+            </footer>
+          </div>
+          <nav class="bar" aria-label="Controls"><SearchButton /></nav>
+        </>
+      )}
       {update && (
         <div class="update" role="status">
           <span>A new version is ready.</span>
           <button type="button" onClick={update}>Reload</button>
         </div>
       )}
+      <Spotlight tools={TOOLS} navigate={navigate} />
       <ShareDialog />
       <Snackbar />
     </>

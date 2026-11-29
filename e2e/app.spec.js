@@ -1,0 +1,168 @@
+import { expect, test } from '@playwright/test';
+
+const editor = (page, id = 'input') => page.locator(`[data-field="field-${id}"] .cm-content`);
+const text = (page, id = 'input') => page.locator(`[data-field="field-${id}"]`).evaluate((host) => host.controls && host.shadowRoot.querySelector('.cm-content').innerText.replace(/\n$/, ''));
+const run = (page) => page.getByRole('button', { name: 'Run', exact: true }).click();
+const entries = (page) => page.locator('.tape > li.answer');
+
+test.beforeEach(async ({ page }) => {
+  page.errors = [];
+  page.on('pageerror', (error) => page.errors.push(error.message));
+});
+test.afterEach(async ({ page }) => {
+  expect(page.errors).toEqual([]);
+});
+
+test('fast typing in the editor keeps exactly what was typed', async ({ page }) => {
+  await page.goto('/data?mode=convert');
+  await editor(page).click();
+
+  await page.keyboard.type('name: hello world, again and again');
+
+  await expect.poll(() => text(page)).toBe('name: hello world, again and again');
+});
+
+test('a large paste is accepted and converted', async ({ page }) => {
+  await page.goto('/data?mode=convert');
+  await editor(page).click();
+  const large = `[${Array.from({ length: 3000 }, (_, i) => i).join(',')}]`;
+
+  await page.keyboard.insertText(large);
+  await run(page);
+
+  await expect(entries(page).last()).toContainText('- 0');
+});
+
+test('restoring an earlier entry replaces the text, and undo brings the newer text back', async ({ page }) => {
+  await page.goto('/data?mode=convert');
+  await editor(page).click();
+  await page.keyboard.type('11');
+  await run(page);
+  await editor(page).click();
+  await page.keyboard.press('End');
+  await page.keyboard.type('22');
+
+  await entries(page).first().locator('.results').click();
+  await expect.poll(() => text(page)).toBe('11');
+  await editor(page).click();
+  await page.keyboard.press('ControlOrMeta+z');
+
+  await expect.poll(() => text(page)).toBe('1122');
+});
+
+test('switching modes and back keeps what was typed', async ({ page }) => {
+  await page.goto('/data?mode=convert');
+  await editor(page).click();
+  await page.keyboard.type('abc');
+
+  for (const mode of ['validate', 'convert']) {
+    await page.locator('.round.mode').click();
+    await page.locator(`.menu [data-mode="${mode}"]`).click();
+    await page.keyboard.press('Escape');
+  }
+
+  await expect.poll(() => text(page)).toBe('abc');
+});
+
+test('results read from oldest to newest, with the newest next to the inputs', async ({ page }) => {
+  await page.goto('/number?mode=keypad');
+
+  for (const sum of ['1+1', '2+3']) {
+    await page.locator('#field-expression').fill(sum);
+    await run(page);
+  }
+
+  await expect(entries(page)).toHaveCount(2);
+  await expect(entries(page).first()).toContainText('1+1');
+  await expect(entries(page).last()).toContainText('2+3');
+  const [tape, form] = await Promise.all([entries(page).last().boundingBox(), page.locator('.inputs').boundingBox()]);
+  expect(tape.y + tape.height).toBeLessThanOrEqual(form.y);
+});
+
+async function script(page, code, input = '') {
+  await page.goto('/data?mode=script');
+  await editor(page, 'script').click();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.insertText(code);
+  if (input) {
+    await editor(page).click();
+    await page.keyboard.insertText(input);
+  }
+  await run(page);
+}
+
+test('a script gets the input and shows what it returns', async ({ page }) => {
+  const code = 'return input.items.length * 21';
+
+  await script(page, code, 'items: [a, b]');
+
+  await expect(entries(page).last()).toContainText('42');
+});
+
+test('a script cannot read what add.run has stored or cached', async ({ page }) => {
+  await page.goto('/data');
+  await page.evaluate(async () => {
+    localStorage.setItem('planted', 'SECRET');
+    await (await caches.open('planted')).put('/planted', new Response('SECRET'));
+  });
+  // Some browsers give the frame empty caches of its own, others refuse. Neither shows ours.
+  const code = 'let found = "nothing"; try { const hit = await caches.match("/planted"); if (hit) found = await hit.text(); } catch {} return [self.origin, typeof localStorage, found].join(" ")';
+
+  await script(page, code);
+
+  await expect(entries(page).last()).toContainText('null undefined nothing');
+});
+
+test('a script that never ends is stopped and the page keeps responding', async ({ page }) => {
+  const code = 'while (true) {}';
+
+  await script(page, code);
+
+  await expect(entries(page).last()).toContainText('did not finish', { timeout: 10000 });
+  await page.locator('.round.mode').click();
+  await expect(page.locator('.menu')).toBeVisible();
+});
+
+test('a link cannot supply a script that runs', async ({ page }) => {
+  const address = '/data?mode=script&q=return%20%22injected%22';
+
+  await page.goto(address);
+  await expect(editor(page, 'script')).toBeVisible();
+
+  await expect(entries(page)).toHaveCount(0);
+  expect(await text(page, 'script')).not.toContain('injected');
+});
+
+test('the whole keypad is on screen without scrolling', async ({ page }) => {
+  await page.goto('/number?mode=keypad');
+
+  const keys = page.locator('.keypad button');
+  await expect(keys.first()).toBeVisible();
+
+  const [first, last, bar] = await Promise.all([keys.first().boundingBox(), keys.last().boundingBox(), page.locator('.bar').boundingBox()]);
+  expect(first.y).toBeGreaterThan(0);
+  expect(last.y + last.height).toBeLessThanOrEqual(bar.y);
+});
+
+test('search opens a tool by name', async ({ page, isMobile }) => {
+  await page.goto('/');
+  if (isMobile) await page.getByRole('button', { name: 'Search tools' }).click();
+  else await page.keyboard.press('ControlOrMeta+k');
+
+  await page.keyboard.type('valid');
+  await page.keyboard.press('Enter');
+
+  await expect(page).toHaveURL(/\/data\?mode=validate/);
+  await expect(page.locator('.round.mode')).toContainText('Validate');
+});
+
+test('the controls sit at the bottom right without covering anything', async ({ page }) => {
+  await page.goto('/string');
+  const viewport = page.viewportSize();
+
+  const box = await page.getByRole('button', { name: 'Run', exact: true }).boundingBox();
+
+  expect(box.y + box.height).toBeGreaterThan(viewport.height - 24);
+  expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});

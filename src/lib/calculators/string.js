@@ -40,10 +40,12 @@ const OPERATIONS = [
 
 export const string = {
   id: 'string',
+  name: 'String',
   history: false,
   functions: [
     {
       id: 'quick',
+      short: 'Tools',
       label: 'Encode, hash and count',
       // Looks like one line, and grows when the text has line breaks.
       libraries: ({ operation }) => (operation === 'MD5' ? ['spark-md5'] : []),
@@ -76,6 +78,7 @@ export const string = {
     },
     {
       id: 'replace',
+      short: 'Replace',
       label: 'Find and replace',
       // The field a result goes back into, since this mode has several.
       main: 'input',
@@ -98,6 +101,7 @@ export const string = {
     },
     {
       id: 'diff',
+      short: 'Compare',
       label: 'Compare text',
       expression: ({ before, after }) => `${brief(before, 28) || 'empty'} → ${brief(after, 28) || 'empty'}`,
       libraries: ['jsdiff'],

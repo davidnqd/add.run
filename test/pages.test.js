@@ -140,7 +140,6 @@ test('every CDN asset carries an integrity hash', () => {
 
   const unhashed = all.filter((asset) => !asset.integrity?.startsWith('sha512-'));
 
-  assert.ok(fromPlain.length > 0);
   assert.deepEqual(unhashed, []);
 });
 

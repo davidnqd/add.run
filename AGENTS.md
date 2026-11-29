@@ -5,20 +5,21 @@ A static, installable app of mobile-friendly tools that run in the browser, serv
 ## Layout
 
 - `src/routes.yml`: every address the app serves, and the home page tiles (one per mode and function). A calculator page may name a `mode` and `presets`; a link may too, with `?mode=` and `?op=`.
-- `src/components/`: the Preact app. `App.jsx` routes without reloading; `Calculator.jsx` and `Field.jsx` build a calculator from its definition.
+- `src/components/`: the Preact app. `App.jsx` routes without reloading; `Calculator.jsx` and `Field.jsx` build a calculator from its definition: a results tape (newest at the bottom), the inputs, and `Bar.jsx` with the mode menu. `Spotlight.jsx` searches the home tiles.
 - `src/lib/calculators/`: the Date, Number, String and Data calculators, each a list of modes with fields and a `run`.
 - `src/lib/tools/`: tool logic as ES modules with no DOM use except where noted. CDN libraries are passed in or read from globals.
 - `src/libraries.yml`: CDN libraries loaded when a mode needs them.
-- `src/editor.js`: CodeMirror 6 for fields with a `code` property (the Data calculator), loaded on demand and bundled from npm. It must stay in a shadow root, or the Content Security Policy blocks its styles.
+- `src/editor.js`: CodeMirror 6 for fields with a `code` property (the Data calculator), loaded on demand and bundled from npm. The editor owns its text; the app writes into it only when `revision` changes. It must stay in a shadow root, or the Content Security Policy blocks its styles.
 - `src/styles.css`: all styles, also copied to `/classic.css` for the plain pages.
-- `public/`: files served as they are. The plain pages (market, DevTools) and their scripts in `public/classic/`, which alone runs `localStorage['.profile']` (`editor.js`).
+- `public/`: files served as they are. The plain market pages and their scripts in `public/classic/`.
+- `public/runner.html` and `runner.js`: run the user's own scripts (Data, Script mode) in a sandboxed frame with an opaque origin. Never give that frame `allow-same-origin`, and never run a script that came from a link.
 - `public/schema.worker.js` and `schema-fetch.worker.js`: schema validation (Ajv needs `eval`) and schema download. Their names are fixed because each has its own Content Security Policy.
 - `build/`: Vite plugins that write one HTML file per address, and a check of the service worker's file list.
 
 ## Working here
 
 - Vite and Preact, plain JavaScript (JSX), no TypeScript.
-- Run: `npm ci`, `npm run dev`. Checks: `npm run lint`, `npm test`, `npm run build`, then `npm run preview` to try the service worker.
+- Run: `npm ci`, `npm run dev`. Checks: `npm run lint`, `npm test`, `npm run build`, then `npm run e2e` (Playwright: real typing in Chromium, Firefox, WebKit and an iPhone profile; once: `npx playwright install`). `npm run preview` tries the service worker.
 - Treat tool input, including the `?q=` parameter and file contents, as untrusted. Never put it in `innerHTML` or the URL (the one exception: without a system share sheet, Share makes a link holding the result after the `#`, which isn't sent to the server; `src/share.js` treats such links as untrusted). Only the Date and Number calculators save it to the device, as history in this browser. String and Data keep previous results in memory only; files and secrets are never saved.
 - CDN libraries come from cdnjs at an exact version with an integrity hash. Pin the same version in `package.json`.
 - No inline scripts or event handler attributes.
