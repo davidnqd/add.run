@@ -29,4 +29,5 @@ A static, installable site of mobile-friendly tools that run in the browser, ser
 
 - GitHub Pages serves the `gh-pages` branch behind Cloudflare, so a push to it is a release.
 - `.github/workflows/pages.yml` tests and builds; its deploy job needs the Pages source set to GitHub Actions.
+- The workflow copies scripts and styles to `/assets/v/<commit>/` (`scripts/version-assets.mjs`). Reference them as `/assets/js/` and `/assets/css/` in source; imports between modules stay relative.
 - Pages and local files are fetched network first, so a publish reaches installed apps on their next online visit.

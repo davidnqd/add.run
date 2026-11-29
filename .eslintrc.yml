@@ -20,7 +20,7 @@ overrides:
   - files: [assets/js/tools/regex.worker.js, 'assets/js/*.worker.js']
     env:
       worker: true
-  - files: [test/*.js]
+  - files: [test/*.js, scripts/*.mjs]
     env:
       node: true
 rules: {}
