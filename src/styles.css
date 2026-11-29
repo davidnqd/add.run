@@ -949,16 +949,27 @@ main[data-calculator] {
 .about .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 1rem;
-  margin: 0;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0;
   padding: 0;
   list-style: none;
 }
 
+/* Each related tool is a pill button, so the list doesn't read as a run of text. */
 .about .links a {
   display: inline-flex;
   align-items: center;
   min-height: 2.5rem;
+  padding: 0 0.9rem;
+  color: var(--text);
+  background-color: var(--button);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  text-decoration: none;
+}
+
+.about .links a:hover {
+  border-color: var(--focus);
 }
 
 /* A result shown while typing is not in the history yet. */
