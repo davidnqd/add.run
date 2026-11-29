@@ -187,6 +187,8 @@ for (const [operation, input, label, expected] of [
   ['url-decode', 'a%20b', 'Text', 'a b'],
   ['hex-encode', 'hé', 'Hex', '68c3a9'],
   ['hex-decode', '68c3a9', 'Text', 'hé'],
+  ['binary-encode', 'hé', 'Binary', '01101000 11000011 10101001'],
+  ['binary-decode', '0110100011000011 10101001', 'Text', 'hé'],
 ]) {
   test(operation, async () => {
     const values = { input, operation };
@@ -408,5 +410,15 @@ for (const [operation, input, expected] of [
     const line = mode.expression({ input, operation });
 
     assert.equal(line, expected);
+  });
+}
+
+for (const bad of ['0101', '0000000x', '012345678']) {
+  test(`binary decoding rejects ${bad}`, async () => {
+    const values = { input: bad, operation: 'binary-decode' };
+
+    const result = run('string', 'quick', values);
+
+    await assert.rejects(result, /eight bits/);
   });
 }

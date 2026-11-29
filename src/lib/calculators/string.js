@@ -18,6 +18,8 @@ const CODECS = {
   'url-decode': ['Text', enc.urlDecode],
   'hex-encode': ['Hex', enc.bytesToHex],
   'hex-decode': ['Text', (value) => enc.fromBytes(enc.hexToBytes(value))],
+  'binary-encode': ['Binary', enc.bytesToBinary],
+  'binary-decode': ['Text', (value) => enc.fromBytes(enc.binaryToBytes(value))],
 };
 const pair = (name, id) => ({ name, buttons: [[`${id}-encode`, 'Encode'], [`${id}-decode`, 'Decode']] });
 // One group of buttons per heading, side by side.
@@ -25,6 +27,7 @@ const OPERATIONS = [
   pair('Base64', 'base64'),
   pair('URL', 'url'),
   pair('Hex', 'hex'),
+  pair('Binary', 'binary'),
   // This one needs no input.
   { name: 'Generate UUID', buttons: [['uuid-v4', 'v4'], ['uuid-v7', 'v7']] },
   // One-way functions get a button each rather than a shared pill.
@@ -45,7 +48,7 @@ export const string = {
       ],
       expression({ input: value, operation }) {
         if (operation.startsWith('uuid-')) return `UUID ${operation.slice(5)}`;
-        const name = operation === 'all' ? 'All hashes' : operation.replace(/^(base64|url|hex)-/, (match, kind) => `${{ base64: 'Base64', url: 'URL', hex: 'Hex' }[kind]} `);
+        const name = operation === 'all' ? 'All hashes' : operation.replace(/^(base64|url|hex|binary)-/, (match, kind) => `${{ base64: 'Base64', url: 'URL', hex: 'Hex', binary: 'Binary' }[kind]} `);
         return `${name} of ${brief(value) || 'empty text'}`;
       },
       // SparkMD5 is the global from its CDN script.

@@ -14,6 +14,17 @@ export function hexToBytes(hex) {
   return Uint8Array.from(clean.match(/../g) ?? [], (pair) => parseInt(pair, 16));
 }
 
+// Eight bits for each UTF-8 byte, separated by spaces.
+export function bytesToBinary(bytes) {
+  return Array.from(toBytes(bytes), (b) => b.toString(2).padStart(8, '0')).join(' ');
+}
+
+export function binaryToBytes(binary) {
+  const clean = binary.replace(/\s+/g, '');
+  if (clean.length % 8 || /[^01]/.test(clean)) throw new Error('Not binary in whole groups of eight bits');
+  return Uint8Array.from(clean.match(/.{8}/g) ?? [], (byte) => parseInt(byte, 2));
+}
+
 export function base64Encode(value, { urlSafe = false } = {}) {
   const bytes = toBytes(value);
   let binary = '';
