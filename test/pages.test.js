@@ -42,12 +42,12 @@ test('every tile leads to an app page or a plain page', () => {
   assert.deepEqual(broken, []);
 });
 
-test('the regular expression tile and link leave for regex101', () => {
-  const elsewhere = [...tiles.map((tile) => tile.href), ...calculators.string.links.map((link) => link.href)];
+test('the regular expression tile leaves for regex101', () => {
+  const addresses = tiles.map((tile) => tile.href);
 
-  const outside = elsewhere.filter((href) => href.startsWith('https://'));
+  const outside = addresses.filter((href) => href.startsWith('https://'));
 
-  assert.deepEqual(outside, ['https://regex101.com/', 'https://regex101.com/']);
+  assert.deepEqual(outside, ['https://regex101.com/']);
 });
 
 test('every tile names a real mode and button', () => {

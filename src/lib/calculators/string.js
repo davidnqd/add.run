@@ -41,8 +41,6 @@ const OPERATIONS = [
 export const string = {
   id: 'string',
   history: false,
-  // Shown under the Mode picker, for what is better done elsewhere.
-  links: [{ label: 'Test a regular expression on regex101', href: 'https://regex101.com/' }],
   functions: [
     {
       id: 'quick',
