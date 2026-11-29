@@ -9,6 +9,7 @@ import { Snackbar } from './Snackbar.jsx';
 import { ShareDialog } from './ShareDialog.jsx';
 import { SharedResult } from './SharedResult.jsx';
 import { Spotlight } from './Spotlight.jsx';
+import { TipJar } from './TipJar.jsx';
 import { SearchButton } from './Bar.jsx';
 import { readShared } from '../share.js';
 
@@ -88,7 +89,7 @@ export function App() {
               <Home sections={routes.sections} />
             </main>
             <footer>
-              <a href="https://www.buymeacoffee.com/davidnqd">Buy me a coffee</a>
+              <TipJar />
               <span>· © {new Date().getFullYear()} David Duong</span>
             </footer>
           </div>
