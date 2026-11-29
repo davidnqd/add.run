@@ -1,11 +1,11 @@
 ---
 layout: default
-title: Base64 Encoder
-description: Tool encodes a given string using Base64.
+title: YAML to JSON Converter
+description: Converts YAML to JSON in your browser.
 scripts:
-  - https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js
-handler: JSON.stringify(jsyaml.load(value))
+  - src: https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.1/js-yaml.min.js
+    integrity: sha512-Ccva9tZjPfyRDMMosATBaEnAKvX+eBbDfHMnr+0LhTa+NMqKRxUAoDGPotb8biwzQ6xnf4IYuDaPiXw10DYaNA==
+handler: yaml-to-json
 ---
 
-Convert [JSON ⎋](https://www.json.org/json-en.html) to [YAML ⎋](https://yaml.org/).
-  Check out the [JSON to YAML Converter](json-to-yaml).
+Converts [YAML ⎋](https://yaml.org/) to [JSON ⎋](https://www.json.org/json-en.html). Check out the [JSON to YAML Converter](/json-to-yaml).

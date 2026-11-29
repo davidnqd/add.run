@@ -184,3 +184,37 @@ pre#output.error {
   border-left-color: #a33;
   white-space: pre-wrap;
 }
+
+main.supplier pre {
+  text-align: center;
+  font-size: 2rem;
+  padding-top: 0.5rem;
+}
+
+.generate {
+  border: 1px solid;
+  font-weight: bold;
+  font-size: 2rem;
+  border-radius: 0.5rem;
+  min-width: 3rem;
+  line-height: 3rem;
+  margin: 1rem;
+  background-color: #222;
+  color: #5a965a;
+}
+
+body:has(main.index) h1 {
+  text-align: center;
+}
+
+main.index a {
+  display: block;
+  border: 1px solid;
+  font-weight: bold;
+  border-radius: 0.5rem;
+  min-width: 3rem;
+  line-height: 3rem;
+  margin: 1rem;
+  text-align: center;
+  background-color: #222;
+}

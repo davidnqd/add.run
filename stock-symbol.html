@@ -1,62 +1,30 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-  <title>Ticker Symbol Resources - add.run</title>
-  <meta name="description" content="{{ page.description }}">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <link rel="stylesheet" href="/assets/css/styles.css">
-
-  <!-- Note: when deploying, replace "development.js" with "production.min.js". -->
-  <script src="/assets/js/common.js"></script>
-  <style>
-    .tradingview-widget-container div:first-child {
-      height: 100%;
-    }
-    .tradingview-widget-container {
-      flex: 1 1 auto;
-      display: flex;
-      flex-flow: column;
-    }
-    ul {
-      columns: 2;
-    }
-  </style>
-</head>
-
-<body>
-  <header>
-    <a href="/">&lt; Back</a>
-    <h1>Ticker Symbol Specific Resources</h1>
-  </header>
-
-  <main>
-    <!-- TradingView Widget BEGIN -->
-    <div id="root" class="tradingview-widget-container">
-      <div id="tradingview_8867f"></div>
-      <div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/gopro/?share_your_love=davidnqd" rel="noopener" target="_blank"><span class="blue-text">Chart</span></a> by TradingView</div>
-      <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
-    </div>
-    <!-- TradingView Widget END -->
-    <nav id="resources"></nav>
-  </main>
-
-  <footer>
-    <span>If you want, you can fuel my coding by <a href="https://www.buymeacoffee.com/davidnqd">Buying me a Coffee</a></span>
-    © 2022 David Duong
-  </footer>
-
-  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
-  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
-
-  <script src="//cdn.jsdelivr.net/npm/luxon@2.4.0/build/global/luxon.min.js"></script>
-  <script src="//cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
-
-  <script src="//cdn.jsdelivr.net/npm/jstat@latest/dist/jstat.min.js"></script>
-
-  <script src="/assets/js/stock.js"></script>
-</body>
-
-</html>
+---
+layout: base
+title: Ticker Symbol Specific Resources
+description: A chart and research links for a stock ticker.
+scripts:
+  - src: https://s3.tradingview.com/tv.js
+  - src: /assets/js/stock.js
+---
+<style>
+  .tradingview-widget-container div:first-child {
+    height: 100%;
+  }
+  .tradingview-widget-container {
+    flex: 1 1 auto;
+    display: flex;
+    flex-flow: column;
+  }
+  ul {
+    columns: 2;
+  }
+</style>
+<main>
+  <!-- TradingView Widget BEGIN -->
+  <div id="root" class="tradingview-widget-container">
+    <div id="tradingview_8867f"></div>
+    <div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/gopro/?share_your_love=davidnqd" rel="noopener" target="_blank"><span class="blue-text">Chart</span></a> by TradingView</div>
+  </div>
+  <!-- TradingView Widget END -->
+  <nav id="resources"></nav>
+</main>
