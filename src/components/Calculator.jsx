@@ -3,8 +3,7 @@ import { createHistory } from '../lib/history.js';
 import { loadLibrary } from '../lib/libraries.js';
 import { asText, missingField, resolve, startingValues, takesQuery } from '../form.js';
 import { Field } from './Field.jsx';
-import { copyText } from './Snackbar.jsx';
-import { ResultActions } from './ResultActions.jsx';
+import { CopyButton, ResultActions } from './ResultActions.jsx';
 
 // What was typed in each calculator, kept in memory only while the app is open.
 const remembered = new Map();
@@ -173,7 +172,7 @@ export function Calculator({ calculator, page, query }) {
                   <span>{entry.expression}</span>
                   <strong>{String(entry.rows?.[0]?.[1] ?? '')}</strong>
                 </button>
-                <button type="button" onClick={() => copyText(asText(entry.rows ?? []))}>Copy</button>
+                <CopyButton text={asText(entry.rows ?? [])} />
               </li>
             ))}
             {!entries.length && <li class="empty">Your calculations appear here so you can reuse them.</li>}

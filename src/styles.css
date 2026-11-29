@@ -385,10 +385,12 @@ form {
   gap: 0.5rem;
 }
 
-.result-actions button {
+button.icon {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  justify-content: center;
+  min-width: 2.75rem;
+  padding: 0;
 }
 
 button:disabled {
