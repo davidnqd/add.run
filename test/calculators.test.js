@@ -422,3 +422,19 @@ for (const bad of ['0101', '0000000x', '012345678']) {
     await assert.rejects(result, /eight bits/);
   });
 }
+
+test('count is a button on the main screen', async () => {
+  const values = { input: 'two words', operation: 'count' };
+
+  const rows = await run('string', 'quick', values);
+
+  assert.deepEqual(rows, { Words: 2, Characters: 9, 'Without spaces': 8, 'Reading minutes': 1 });
+});
+
+test('count is no longer a separate mode', () => {
+  const modes = calculators.string.functions.map((mode) => mode.id);
+
+  const found = modes.includes('count');
+
+  assert.equal(found, false);
+});

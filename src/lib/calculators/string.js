@@ -30,6 +30,7 @@ const OPERATIONS = [
   pair('Binary', 'binary'),
   // This one needs no input.
   { name: 'Generate UUID', buttons: [['uuid-v4', 'v4'], ['uuid-v7', 'v7']] },
+  { name: 'Text', buttons: [['count', 'Count']] },
   // One-way functions get a button each rather than a shared pill.
   { name: 'Hash', separate: true, buttons: ['MD5', ...SHA_ALGORITHMS, 'all'].map((name) => [name, name === 'all' ? 'All' : name]) },
 ];
@@ -40,7 +41,7 @@ export const string = {
   functions: [
     {
       id: 'quick',
-      label: 'Encode, hash and generate',
+      label: 'Encode, hash and count',
       libraries: ({ operation }) => (['all', 'MD5'].includes(operation) ? ['spark-md5'] : []),
       fields: [
         { id: 'input', label: 'Text', type: 'text', optional: true },
@@ -48,6 +49,7 @@ export const string = {
       ],
       expression({ input: value, operation }) {
         if (operation.startsWith('uuid-')) return `UUID ${operation.slice(5)}`;
+        if (operation === 'count') return `Count of ${brief(value) || 'empty text'}`;
         const name = operation === 'all' ? 'All hashes' : operation.replace(/^(base64|url|hex|binary)-/, (match, kind) => `${{ base64: 'Base64', url: 'URL', hex: 'Hex', binary: 'Binary' }[kind]} `);
         return `${name} of ${brief(value) || 'empty text'}`;
       },
@@ -55,6 +57,11 @@ export const string = {
       async run({ input: value, operation }) {
         if (operation === 'uuid-v4') return [['UUID', uuidv4()]];
         if (operation === 'uuid-v7') return [['UUID', uuidv7()]];
+        if (operation === 'count') {
+          // The input is a single line, so lines aren't counted.
+          const c = countText(value);
+          return [['Words', c.words], ['Characters', c.characters], ['Without spaces', c.charactersNoSpaces], ['Reading minutes', c.readingMinutes]];
+        }
         if (CODECS[operation]) {
           const [label, convert] = CODECS[operation];
           return [[label, convert(value)]];
@@ -93,16 +100,6 @@ export const string = {
           ['Changed lines', lines.filter((line) => line.type !== 'same').length],
           ['Differences', lines.map((line) => mark[line.type] + line.line).join('\n')],
         ];
-      },
-    },
-    {
-      id: 'count',
-      label: 'Count',
-      expression: ({ input: value }) => `Count ${brief(value)}`,
-      fields: [input()],
-      run({ input: value }) {
-        const c = countText(value);
-        return [['Words', c.words], ['Characters', c.characters], ['Without spaces', c.charactersNoSpaces], ['Lines', c.lines], ['Reading minutes', c.readingMinutes]];
       },
     },
     {
