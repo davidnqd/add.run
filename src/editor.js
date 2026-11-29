@@ -1,7 +1,7 @@
 // CodeMirror for the Data calculator. It lives in a shadow root, where its styles are
 // constructed stylesheets rather than <style> tags, which the Content Security Policy blocks.
 import { basicSetup } from 'codemirror';
-import { EditorState, Compartment, Prec } from '@codemirror/state';
+import { Annotation, Compartment, EditorState, Prec } from '@codemirror/state';
 import { EditorView, keymap } from '@codemirror/view';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { json } from '@codemirror/lang-json';
@@ -9,6 +9,8 @@ import { yaml } from '@codemirror/lang-yaml';
 import { tags } from '@lezer/highlight';
 
 const LANGUAGES = { json, yaml };
+// Marks text put in by the app, which must not be reported back to it as typing.
+const fromApp = Annotation.define();
 
 // Colours come from the page's variables, so the editor follows light and dark.
 const theme = EditorView.theme({
@@ -47,7 +49,8 @@ export function createEditor(host, { value, language, label, onChange, onSubmit 
         theme,
         EditorView.contentAttributes.of({ 'aria-label': label, autocapitalize: 'off', spellcheck: 'false' }),
         EditorView.updateListener.of((update) => {
-          if (update.docChanged) onChange(update.state.doc.toString());
+          const typed = update.docChanged && !update.transactions.some((t) => t.annotation(fromApp));
+          if (typed) onChange(update.state.doc.toString());
         }),
       ],
     }),
@@ -56,7 +59,8 @@ export function createEditor(host, { value, language, label, onChange, onSubmit 
   return {
     // Changes made elsewhere, such as restoring from history.
     setValue(next) {
-      if (next !== view.state.doc.toString()) view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: next } });
+      if (next === view.state.doc.toString()) return;
+      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: next }, annotations: fromApp.of(true) });
     },
     setLanguage(next) {
       view.dispatch({ effects: syntax.reconfigure(LANGUAGES[next]()) });

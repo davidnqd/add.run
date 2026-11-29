@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 
 // A plain text box until the editor has loaded, and if it can't.
 export function CodeEditor({ id, label, value, language, onChange }) {
@@ -27,7 +27,9 @@ export function CodeEditor({ id, label, value, language, onChange }) {
     };
   }, []);
 
-  useEffect(() => editor.current?.setValue(value), [value, ready]);
+  // Applied as soon as it is rendered. Applied later, an older value could land on top of
+  // newer typing.
+  useLayoutEffect(() => editor.current?.setValue(value), [value, ready]);
   useEffect(() => editor.current?.setLanguage(language), [language, ready]);
 
   return (
