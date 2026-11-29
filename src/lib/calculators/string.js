@@ -50,7 +50,7 @@ export const string = {
       // Looks like one line, and grows when the text has line breaks.
       libraries: ({ operation }) => (operation === 'MD5' ? ['spark-md5'] : []),
       fields: [
-        { id: 'input', label: 'Text', type: 'autotext', optional: true },
+        { id: 'input', label: 'Text', hideLabel: true, placeholder: 'Enter your text...', type: 'autotext', optional: true },
         { id: 'operation', type: 'operations', groups: OPERATIONS, options: OPERATIONS.flatMap((group) => group.buttons.map(([value]) => value)) },
       ],
       expression({ input: value, operation }) {

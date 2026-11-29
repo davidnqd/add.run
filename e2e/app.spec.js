@@ -158,6 +158,15 @@ test('the tip jar is beside Home and not in the mode menu', async ({ page }) => 
   await expect(page.locator('.menu a')).toHaveCount(0);
 });
 
+test('the main text box is named by its placeholder, without a visible label', async ({ page }) => {
+  await page.goto('/string');
+
+  const box = page.getByRole('textbox', { name: 'Text' });
+
+  await expect(box).toHaveAttribute('placeholder', 'Enter your text...');
+  await expect(page.locator('.inputs .field-label')).toHaveCount(0);
+});
+
 test('search opens a tool by name', async ({ page, isMobile }) => {
   await page.goto('/');
   if (isMobile) await page.getByRole('button', { name: 'Search tools' }).click();

@@ -958,3 +958,8 @@ main[data-calculator] {
 .bar .round.cup {
   margin-right: 0.5rem;
 }
+
+/* Without a label above it, the box needs its own room at the top of the panel. */
+.inputs textarea.auto:first-child {
+  margin-top: 0.5rem;
+}

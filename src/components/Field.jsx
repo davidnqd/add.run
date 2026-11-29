@@ -62,10 +62,10 @@ export function Field({ field, value, values, revision, onChange, onRun }) {
       </>
     );
   }
-  const common = { id, value, autocomplete: 'off', spellcheck: false, placeholder: field.placeholder, onInput: (event) => onChange(event.currentTarget.value) };
+  const common = { id, value, autocomplete: 'off', spellcheck: false, placeholder: field.placeholder, 'aria-label': field.hideLabel ? field.label : undefined, onInput: (event) => onChange(event.currentTarget.value) };
   return (
     <>
-      <div class="field-label"><label for={id}>{field.label}</label></div>
+      {!field.hideLabel && <div class="field-label"><label for={id}>{field.label}</label></div>}
       {options && (
         <select id={id} value={value} onChange={(event) => onChange(event.currentTarget.value)}>
           {options.map((option) => <option key={option} value={option}>{option}</option>)}
