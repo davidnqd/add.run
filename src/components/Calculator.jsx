@@ -150,29 +150,28 @@ export function Calculator({ calculator, page, query }) {
         <button type="submit" class="run" hidden={ownRun}>Run ▶</button>
       </form>
       <div class="display" ref={shown}>
-        <div class="field-label">
-          <span>Result</span>
-          <ResultActions text={asText(output.rows)} onReuse={reuse(output.rows)} />
-        </div>
         <div class="expression">{output.expression}</div>
-        <div class={output.error ? 'results error' : 'results'} aria-live="polite">
-          {output.error}
-          {output.confirm && (
-            <>
-              <p>{output.confirm.message}</p>
-              <button type="button" onClick={() => run(values, { save: true, confirmed: output.confirm.token })}>{output.confirm.label}</button>
-            </>
-          )}
-          {output.rows.length > 0 && (
-            <dl>
-              {output.rows.map(([label, value]) => (
-                <>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </>
-              ))}
-            </dl>
-          )}
+        <div class="answer">
+          <div class={output.error ? 'results error' : 'results'} aria-live="polite">
+            {output.error}
+            {output.confirm && (
+              <>
+                <p>{output.confirm.message}</p>
+                <button type="button" onClick={() => run(values, { save: true, confirmed: output.confirm.token })}>{output.confirm.label}</button>
+              </>
+            )}
+            {output.rows.length > 0 && (
+              <dl>
+                {output.rows.map(([label, value]) => (
+                  <>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </>
+                ))}
+              </dl>
+            )}
+          </div>
+          {output.rows.length > 0 && <ResultActions text={asText(output.rows)} onReuse={reuse(output.rows)} />}
         </div>
       </div>
       {entries.length > 0 && (

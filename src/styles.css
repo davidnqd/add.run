@@ -237,6 +237,18 @@ pre#output.error, .results.error {
   justify-content: flex-end;
 }
 
+/* The result and its buttons share a row. */
+.display .answer {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.display .results {
+  flex: 1;
+  min-width: 0;
+}
+
 .display .expression {
   min-height: 1.4rem;
   color: var(--muted);
