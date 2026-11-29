@@ -470,3 +470,25 @@ test('every Data box is a code editor with a known syntax', () => {
   assert.equal(syntaxes.length, 3);
   assert.deepEqual(syntaxes.filter((syntax) => !['json', 'yaml'].includes(syntax)), []);
 });
+
+for (const [operation, label, expected] of [
+  ['camel-case', 'camelCase', 'parseHtmlString'],
+  ['snake-case', 'snake_case', 'parse_html_string'],
+  ['kebab-case', 'kebab-case', 'parse-html-string'],
+]) {
+  test(`${label} is a button on the main screen`, async () => {
+    const values = { input: 'parse HTML\nstring', operation };
+
+    const rows = await run('string', 'quick', values);
+
+    assert.deepEqual(rows, { [label]: expected });
+  });
+}
+
+test('change case is no longer a separate mode', () => {
+  const modes = calculators.string.functions.map((mode) => mode.id);
+
+  const found = modes.includes('case');
+
+  assert.equal(found, false);
+});

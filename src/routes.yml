@@ -59,7 +59,7 @@ sections:
       - { href: '/string?mode=replace', title: Find and replace, mark: a→b, text: 'Plain text or a regular expression' }
       - { href: '/string?mode=regex', title: Regular expression, mark: '.*', text: Test a pattern on text }
       - { href: '/string?mode=diff', title: Compare text, mark: '±', text: Line by line differences }
-      - { href: '/string?mode=case', title: Change case, mark: aB, text: 'camelCase, snake_case, kebab-case' }
+      - { href: '/string?mode=quick&op=camel-case', title: Change case, mark: aB, text: 'camelCase, snake_case, kebab-case' }
   - title: Data
     href: /data
     tiles:

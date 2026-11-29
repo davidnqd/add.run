@@ -7,7 +7,7 @@ import { diffText } from '../tools/diff.js';
 import { replaceInWorker, replaceText, runRegexInWorker } from '../tools/regex.js';
 import { countText, toCamelCase, toKebabCase, toSnakeCase } from '../tools/text.js';
 
-const input = (label = 'Text') => ({ id: 'input', label, type: 'textarea', optional: true });
+const CASES = { 'camel-case': ['camelCase', toCamelCase], 'snake-case': ['snake_case', toSnakeCase], 'kebab-case': ['kebab-case', toKebabCase] };
 const hash = async (name, value) => [name, name === 'MD5' ? globalThis.SparkMD5.hash(value) : await digest(name, value)];
 
 const hashes = ['MD5', ...SHA_ALGORITHMS];
@@ -35,6 +35,7 @@ const OPERATIONS = [
   { name: 'Count', wide: true, buttons: [['count-characters', 'Characters'], ['count-words', 'Words'], ['count-lines', 'Lines']] },
   // One-way functions get a button each rather than a shared pill.
   { name: 'Hash', separate: true, buttons: hashes.map((name) => [name, name]) },
+  { name: 'Change case', separate: true, buttons: Object.entries(CASES).map(([id, [label]]) => [id, label]) },
 ];
 
 export const string = {
@@ -53,6 +54,7 @@ export const string = {
       expression({ input: value, operation }) {
         if (operation.startsWith('uuid-')) return `UUID ${operation.slice(5)}`;
         if (COUNTS[operation]) return `${COUNTS[operation][0]} in ${brief(value) || 'empty text'}`;
+        if (CASES[operation]) return `${CASES[operation][0]} of ${brief(value) || 'empty text'}`;
         const name = operation.replace(/^(base64|url|hex|binary)-/, (match, kind) => `${{ base64: 'Base64', url: 'URL', hex: 'Hex', binary: 'Binary' }[kind]} `);
         return `${name} of ${brief(value) || 'empty text'}`;
       },
@@ -64,8 +66,9 @@ export const string = {
           const [label, key] = COUNTS[operation];
           return [[label, countText(value)[key]]];
         }
-        if (CODECS[operation]) {
-          const [label, convert] = CODECS[operation];
+        const converter = CODECS[operation] ?? CASES[operation];
+        if (converter) {
+          const [label, convert] = converter;
           return [[label, convert(value)]];
         }
         return [await hash(operation, value)];
@@ -125,13 +128,6 @@ export const string = {
           ['Differences', lines.map((line) => mark[line.type] + line.line).join('\n')],
         ];
       },
-    },
-    {
-      id: 'case',
-      label: 'Change case',
-      expression: ({ input: value }) => `Case of ${brief(value)}`,
-      fields: [input()],
-      run: ({ input: value }) => [['camelCase', toCamelCase(value)], ['snake_case', toSnakeCase(value)], ['kebab-case', toKebabCase(value)]],
     },
   ],
 };
