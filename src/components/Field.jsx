@@ -78,10 +78,9 @@ export function Field({ field, value, values, onChange, onRun }) {
           class="auto"
           rows={rowsFor(value)}
           wrap="off"
-          enterkeyhint="go"
-          // Enter runs, as in a one-line box. Shift with Enter starts a new line.
+          // Enter starts a new line. Shift with Enter runs.
           onKeyDown={(event) => {
-            if (event.key === 'Enter' && !event.shiftKey && !event.ctrlKey && !event.metaKey) {
+            if (event.key === 'Enter' && event.shiftKey && !event.ctrlKey && !event.metaKey) {
               event.preventDefault();
               event.currentTarget.form.requestSubmit();
             }
