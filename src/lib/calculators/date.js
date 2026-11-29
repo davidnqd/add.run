@@ -13,7 +13,6 @@ const forms = (date, zone) => [
   ['Unix milliseconds', date.getTime()],
 ];
 const readable = (date, zone, locale) => time.formatDate(date, { locale, timeZone: zone });
-const midnight = (day, zone) => time.zonedInstant(time.parseDay(day).getTime(), zone).date;
 const weekday = (day) => new Intl.DateTimeFormat(undefined, { weekday: 'long', timeZone: 'UTC' }).format(time.parseDay(day));
 
 export const date = {
@@ -48,22 +47,27 @@ export const date = {
       label: 'Add to a date',
       fields: [
         // Fields with the same `row` sit side by side.
-        { id: 'start', label: 'Start date', type: 'date', value: today, row: 'start' },
+        // Entries saved before there was a time have only the day.
+        { id: 'start', label: 'Start date', type: 'datetime-local', value: () => `${today()}T00:00`, upgrade: (saved) => (/^\d{4}-\d{2}-\d{2}$/.test(saved) ? `${saved}T00:00` : saved), row: 'start' },
         { ...zoneField(), row: 'start' },
         { id: 'amount', label: 'Amount (negative subtracts)', type: 'number', value: '1' },
         { id: 'unit', label: 'Unit', type: 'select', options: ['days', 'weeks', 'business days'] },
-        { id: 'show', label: 'Display format', type: 'select', options: ['All', 'Date', 'ISO 8601', 'Unix seconds', 'Unix milliseconds'] },
+        { id: 'show', label: 'Display format', type: 'select', segmented: true, options: ['All', 'Date', 'ISO 8601', 'Unix seconds', 'Unix milliseconds'], captions: { 'ISO 8601': 'ISO', 'Unix seconds': 'Unix s', 'Unix milliseconds': 'Unix ms' } },
       ],
       run({ start, amount, unit, zone, show = 'All' }) {
         const count = Number(amount);
         if (!Number.isInteger(count) || Math.abs(count) > 100000) throw new Error('Use a whole amount, at most 100000');
         const add = { days: time.addDays, weeks: time.addWeeks, 'business days': time.addBusinessDays }[unit];
-        const result = add(start, count);
+        const [day, clock = '00:00'] = start.split('T');
+        const result = add(day, count);
         const note = unit === 'business days' ? [['Note', 'Weekends are skipped, holidays are not']] : [];
-        const rows = [['Date', result], ['Weekday', weekday(result)], ...forms(midnight(result, zone), zone), ...note];
+        // The time of day stays the same on the new date, in the chosen zone.
+        const instant = time.parseInZone(`${result}T${clock}`, zone);
+        const shown = clock === '00:00' ? result : `${result} ${clock}`;
+        const rows = [['Date', shown], ['Weekday', weekday(result)], ...forms(instant, zone), ...note];
         return show === 'All' ? rows : rows.filter(([label]) => label === show);
       },
-      expression: ({ start, amount, unit }) => `${start} ${Number(amount) < 0 ? '−' : '+'} ${Math.abs(amount)} ${unit}`,
+      expression: ({ start, amount, unit }) => `${start.replace('T00:00', '').replace('T', ' ')} ${Number(amount) < 0 ? '−' : '+'} ${Math.abs(amount)} ${unit}`,
     },
     {
       id: 'difference',

@@ -27,7 +27,7 @@ export const number = {
       fields: [
         { id: 'value', label: 'Whole number' },
         { id: 'from', label: 'Written in base', type: 'select', options: ['10', '16', '8', '2'] },
-        { id: 'to', label: 'Output', type: 'select', options: ['All', 'Decimal', 'Hex', 'Octal', 'Binary'] },
+        { id: 'to', label: 'Output', type: 'select', segmented: true, options: ['All', 'Decimal', 'Hex', 'Octal', 'Binary'], captions: { Decimal: 'Dec', Octal: 'Oct', Binary: 'Bin' } },
       ],
       run: ({ value, from, to = 'All' }) => [['Decimal', 10], ['Hex', 16], ['Octal', 8], ['Binary', 2]]
         .filter(([label]) => to === 'All' || label === to)

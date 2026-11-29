@@ -6,7 +6,9 @@ export function startingValues(mode, given = {}) {
   return Object.fromEntries(mode.fields.map((field) => {
     const options = field.options ? resolve(field.options) : null;
     const start = resolve(field.value) ?? options?.[0] ?? '';
-    const wanted = given[field.id];
+    // A field may bring a value saved in an older form up to date.
+    const saved = given[field.id];
+    const wanted = typeof saved === 'string' && field.upgrade ? field.upgrade(saved) : saved;
     const usable = typeof wanted === 'string' && (!options || options.includes(wanted));
     return [field.id, usable ? wanted : start];
   }));

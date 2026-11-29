@@ -304,6 +304,22 @@ test('the time zone sits beside the start date', async ({ page }) => {
   expect(await page.locator('.inputs').evaluate((form) => form.scrollWidth - form.clientWidth)).toBe(0);
 });
 
+for (const [address, group, count] of [['/date-math', 'Display format', 5], ['/number-base-converter', 'Output', 5]]) {
+  test(`${group} is one row of buttons that fits a narrow phone`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.goto(address);
+    // Found by CSS: Playwright's Firefox crashes measuring these when they are found by role.
+    const choices = page.getByText(group, { exact: true }).locator('xpath=../following-sibling::div[1]').locator('label');
+
+    await expect(choices).toHaveCount(count);
+
+    const boxes = await choices.evaluateAll((labels) => labels.map((label) => ({ top: label.getBoundingClientRect().top, cut: [...label.querySelectorAll('span')].some((s) => s.scrollWidth > s.clientWidth + 1) })));
+    expect(new Set(boxes.map((box) => Math.round(box.top))).size).toBe(1);
+    expect(boxes.filter((box) => box.cut)).toEqual([]);
+    expect(await page.locator('.inputs').evaluate((form) => form.scrollWidth - form.clientWidth)).toBe(0);
+  });
+}
+
 test('search opens a tool by name', async ({ page, isMobile }) => {
   await page.goto('/');
   if (isMobile) await page.getByRole('button', { name: 'Search tools' }).click();

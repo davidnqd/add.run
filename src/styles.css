@@ -990,3 +990,8 @@ select {
   background-size: 0.35rem 0.35rem;
   background-repeat: no-repeat;
 }
+
+/* A date with its time needs more room than the zone beside it. */
+.side-by-side:has(input[type="datetime-local"]) {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}

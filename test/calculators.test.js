@@ -9,6 +9,7 @@ import jsyaml from 'js-yaml';
 import Papa from 'papaparse';
 import * as Diff from 'diff';
 import { calculators } from '../src/lib/calculators/index.js';
+import { startingValues } from '../src/form.js';
 import { validateDocument } from '../src/lib/calculators/data.js';
 import { brief, createHistory, LIMIT, memoryStorage } from '../src/lib/history.js';
 import { evaluate, formatNumber } from '../src/lib/tools/expression.js';
@@ -74,6 +75,28 @@ for (const [show, expected] of [
     assert.deepEqual(Object.keys(rows), expected);
   });
 }
+
+for (const [name, start, expected] of [
+  ['a time of day', '2026-11-29T09:30', ['2026-11-30 09:30', '2026-11-30T09:30:00Z']],
+  ['midnight', '2026-11-29T00:00', ['2026-11-30', '2026-11-30T00:00:00Z']],
+  ['a date saved without a time', '2026-11-29', ['2026-11-30', '2026-11-30T00:00:00Z']],
+]) {
+  test(`adding to a date keeps ${name}`, async () => {
+    const values = { start, amount: '1', unit: 'days', zone: 'UTC' };
+
+    const rows = await run('date', 'add', values);
+
+    assert.deepEqual([rows.Date, rows['ISO 8601'].replace('+00:00', 'Z')], expected);
+  });
+}
+
+test('a start date saved without a time opens at midnight', () => {
+  const mode = calculators.date.functions.find((f) => f.id === 'add');
+
+  const values = startingValues(mode, { start: '2026-11-29' });
+
+  assert.equal(values.start, '2026-11-29T00:00');
+});
 
 test('calculator: degrees', () => {
   const options = { degrees: true };

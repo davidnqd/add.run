@@ -47,7 +47,7 @@ export function Field({ field, value, values, revision, onChange, onRun }) {
     );
   }
   const options = field.type === 'select' ? resolve(field.options) : null;
-  if (options && options.length <= SEGMENTS) {
+  if (options && (field.segmented || options.length <= SEGMENTS)) {
     return (
       <>
         <div class="field-label"><span id={`${id}-label`}>{field.label}</span></div>
