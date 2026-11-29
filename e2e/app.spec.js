@@ -323,7 +323,7 @@ for (const [address, group, count] of [['/date-math', 'Display format', 5], ['/n
 test('the home page has a descriptive heading and at least 250 words', async ({ page }) => {
   await page.goto('/');
 
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('add.run: Free browser tools for developers');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('add.run: Free tools that run in your browser');
 
   const words = await page.locator('main').evaluate((main) => main.innerText.split(/\s+/).filter(Boolean).length);
   expect(words).toBeGreaterThanOrEqual(250);

@@ -5,9 +5,9 @@ pages:
     title: 'add.run: browser tools for dates, numbers, text and data'
     description: Free tools for timestamps, units, encoding, hashes, JSON and YAML that run in your browser.
     intro: Simple tools that run entirely in your browser.
-    subtitle: Free browser tools for developers
+    subtitle: Free tools that run in your browser
     details: >-
-      add.run is a free set of small tools for the jobs that come up while you write code, check data or plan a schedule. Convert Unix timestamps and time zones, count the days between two dates or read a cron expression. Use a scientific calculator, switch between decimal, hex and binary, convert units and colors, or check a color pair against the WCAG contrast levels. Encode and decode Base64, URLs and hex, generate UUIDs and hashes, compare two pieces of text, and convert or validate JSON, YAML and CSV. The work happens in your browser, so there is no account to create and nothing to upload. Date and number results can be kept as history on your device, while text and documents are not saved. Results appear as you type, every tool has its own address you can bookmark or share, and you can install add.run on a phone or computer like an app. The source code is open under the AGPL license.
+      add.run is a free set of small tools for everyday jobs with dates, numbers, text and data. Convert Unix timestamps and time zones, count the days between two dates or read a cron expression. Use a scientific calculator, switch between decimal, hex and binary, convert units and colors, or check a color pair against the WCAG contrast levels. Encode and decode Base64, URLs and hex, generate UUIDs and hashes, compare two pieces of text, and convert or validate JSON, YAML and CSV. The work happens in your browser, so there is no account to create and nothing to upload. Date and number results can be kept as history on your device, while text and documents are not saved. Results appear as you type, every tool has its own address you can bookmark or share, and you can install add.run on a phone or computer like an app. The source code is open under the AGPL license.
     home: true
   - path: /date
     title: Date Calculator
