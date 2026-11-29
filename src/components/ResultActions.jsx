@@ -11,6 +11,12 @@ export const CopyButton = ({ text }) => (
   </button>
 );
 
+export const ReuseButton = ({ onClick }) => (
+  <button type="button" class="icon" aria-label="Use as input" title="Use as input" onClick={onClick}>
+    <Icon><path d="M12 4v11m0 0-5-5m5 5 5-5" /><path d="M5 20h14" /></Icon>
+  </button>
+);
+
 async function share(text) {
   try {
     await navigator.share({ text });
@@ -24,11 +30,7 @@ async function share(text) {
 export function ResultActions({ text, onReuse }) {
   return (
     <span class="result-actions">
-      {onReuse && (
-        <button type="button" class="icon" aria-label="Use as input" title="Use as input" onClick={onReuse}>
-          <Icon><path d="M12 4v11m0 0-5-5m5 5 5-5" /><path d="M5 20h14" /></Icon>
-        </button>
-      )}
+      {onReuse && <ReuseButton onClick={onReuse} />}
       <CopyButton text={text} />
       {navigator.share && (
         <button type="button" class="icon" aria-label="Share" title="Share" disabled={!text} onClick={() => share(text)}>

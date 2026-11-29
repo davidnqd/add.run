@@ -3,7 +3,7 @@ import { brief, createHistory, memoryStorage } from '../lib/history.js';
 import { loadLibrary } from '../lib/libraries.js';
 import { asText, missingField, resolve, reuseTarget, startingValues, takesQuery } from '../form.js';
 import { Field } from './Field.jsx';
-import { CopyButton, ResultActions } from './ResultActions.jsx';
+import { CopyButton, ResultActions, ReuseButton } from './ResultActions.jsx';
 
 // What was typed in each calculator, kept in memory only while the app is open.
 const remembered = new Map();
@@ -111,7 +111,11 @@ export function Calculator({ calculator, page, query }) {
     choose(entry.fn, entry.values);
     setOutput({ rows: Array.isArray(entry.rows) ? entry.rows : [], expression: entry.expression });
   };
-  const target = reuseTarget(mode, output.rows);
+  // Puts a result into this mode's input, when there is one obvious place for it.
+  const reuse = (rows) => {
+    const field = reuseTarget(mode, rows ?? []);
+    return field && (() => change(field.id, String(rows[0][1])));
+  };
   // The keypad carries its own Run key, and action buttons replace it.
   const ownRun = mode.fields.some((field) => ['keypad', 'actions', 'operations'].includes(field.type));
 
@@ -123,7 +127,7 @@ export function Calculator({ calculator, page, query }) {
       </select>
       <div class="field-label">
         <span>Result</span>
-        <ResultActions text={asText(output.rows)} onReuse={target && (() => change(target.id, String(output.rows[0][1])))} />
+        <ResultActions text={asText(output.rows)} onReuse={reuse(output.rows)} />
       </div>
       <div class="display">
         <div class="expression">{output.expression}</div>
@@ -174,6 +178,7 @@ export function Calculator({ calculator, page, query }) {
               <span>{entry.expression}</span>
               <strong>{brief(entry.rows?.[0]?.[1] ?? '', 80)}</strong>
             </button>
+            {reuse(entry.rows) && <ReuseButton onClick={reuse(entry.rows)} />}
             <CopyButton text={asText(entry.rows ?? [])} />
           </li>
         ))}
