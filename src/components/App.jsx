@@ -10,6 +10,7 @@ import { ShareDialog } from './ShareDialog.jsx';
 import { SharedResult } from './SharedResult.jsx';
 import { Spotlight } from './Spotlight.jsx';
 import { TipCup } from './TipJar.jsx';
+import { homeIntro } from '../lib/about.js';
 import { SiteShare } from './SiteShare.jsx';
 import { SearchButton } from './Bar.jsx';
 import { readShared } from '../share.js';
@@ -97,8 +98,7 @@ export function App() {
         <>
           <div class="scroll">
             <main class="index">
-              <h1>add.run</h1>
-              <p>{page.intro}</p>
+              {homeIntro(page)}
               {shared && <SharedResult result={shared} onClose={() => setShared(null)} />}
               <Home sections={routes.sections} />
             </main>

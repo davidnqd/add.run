@@ -14,11 +14,17 @@ export const related = (pages, page) => pages.filter((other) => other.calculator
 
 const links = (list) => h('ul', { class: 'links' }, list.map((other) => h('li', { key: other.path }, h('a', { href: other.path }, other.title))));
 
+// The home page's heading and opening text, also used by the app's tiles page.
+export const homeIntro = (page) => [
+  h('h1', { key: 'h1' }, 'add.run', h('span', { class: 'visually-hidden' }, ': '), h('span', { class: 'subtitle' }, page.subtitle)),
+  h('p', { key: 'intro' }, page.intro),
+  h('p', { key: 'details' }, page.details),
+];
+
 export function About({ pages, page }) {
   const home = page.home;
   return h('div', { class: 'about' },
-    h('h1', null, home ? 'add.run' : page.title),
-    home ? h('p', null, page.intro) : page.about.map((text) => h('p', { key: text }, text)),
+    home ? homeIntro(page) : [h('h1', { key: 'h1' }, page.title), ...page.about.map((text) => h('p', { key: text }, text))],
     page.example && h('p', { class: 'example' }, `Example: ${page.example.text}`),
     !home && h('p', { class: 'note' }, NOTES[page.calculator]),
     !home && h('nav', { 'aria-label': 'Related tools' }, h('h2', null, 'Related tools'), links([...related(pages, page), { path: '/', title: 'All tools' }])),
