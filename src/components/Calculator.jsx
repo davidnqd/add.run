@@ -209,15 +209,17 @@ export function Calculator({ calculator, page, query, onMode }) {
 
   const code = mode.fields.filter((field) => field.code);
   const editor = () => document.querySelector(`[data-field="field-${code.at(-1)?.id}"]`)?.controls;
+  // How Format tidies the editor: a field may name its format apart from its highlighting.
+  const tidyAs = code.length ? (code.at(-1).format ?? code.at(-1).code)(values) : null;
   const format = async () => {
     const field = code.at(-1);
     try {
-      change(field.id, await formatCode(values[field.id], field.code(values)), true);
+      change(field.id, await formatCode(values[field.id], tidyAs), true);
     } catch (error) {
       setLive({ at: Date.now(), rows: [], expression: '', error: `Error: ${error.message}` });
     }
   };
-  const formattable = code.length > 0 && code.at(-1).code(values) !== 'javascript';
+  const formattable = tidyAs === 'json' || tidyAs === 'yaml';
 
   // Search lists this calculator's modes, the current one marked, before anything is typed.
   useEffect(() => {

@@ -421,6 +421,24 @@ test('Clear history asks in a menu, clears on a second tap, and a tap outside ca
   expect(b.x - (a.x + a.width)).toBeLessThan(16);
 });
 
+test('the converter highlights YAML from JSON input, and Format still tidies JSON as JSON', async ({ page }) => {
+  await page.goto('/data-converter');
+  await editor(page).click();
+
+  await page.keyboard.insertText('name: pen');
+  const key = page.locator('[data-field="field-input"] .cm-content span', { hasText: 'name' });
+  await expect(key).toHaveCSS('color', /rgb/);
+  const colours = await page.locator('[data-field="field-input"] .cm-content span').evaluateAll((spans) => new Set(spans.map((s) => getComputedStyle(s).color)).size);
+  expect(colours).toBeGreaterThan(1);
+  // A fresh page, so the JSON is typed into an empty editor.
+  await page.goto('/data-converter');
+  await editor(page).click();
+  await page.keyboard.insertText('{"a":1}');
+  await page.locator('.inputs').getByRole('button', { name: 'Format' }).click();
+
+  await expect.poll(() => text(page)).toBe('{\n  "a": 1\n}');
+});
+
 test('the mode button opens search with the modes and options', async ({ page }) => {
   await page.goto('/calculator');
   await expect(page.getByRole('button', { name: 'Search tools', exact: true })).toHaveCount(0);
