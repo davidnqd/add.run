@@ -15,7 +15,20 @@ const ReuseButton = ({ onClick }) => (
   </button>
 );
 
-async function share(text, entry) {
+async function share(text, entry, link) {
+  // A link that reopens the tool running, such as a countdown, rather than a copy of this moment.
+  if (link) {
+    if (!navigator.share) {
+      showLink(link, 'Anyone with this link sees it running.');
+      return;
+    }
+    try {
+      await navigator.share({ title: entry.expression || 'add.run', url: link });
+    } catch (error) {
+      if (error.name !== 'AbortError') toast('Could not share that link.');
+    }
+    return;
+  }
   if (!navigator.share) {
     const link = shareLink(location.origin + location.pathname, entry);
     if (link) showLink(link);
@@ -32,12 +45,12 @@ async function share(text, entry) {
 
 // The same buttons in the same places on the result and on every history entry: those that
 // don't apply are greyed out. Nothing leaves the device until Share or Copy.
-export function ResultActions({ text, entry, onReuse }) {
+export function ResultActions({ text, entry, onReuse, link }) {
   return (
     <span class="result-actions">
       <ReuseButton onClick={onReuse} />
       <CopyButton text={text} />
-      <button type="button" class="icon" aria-label="Share" title={navigator.share ? 'Share' : 'Share a link'} disabled={!text} onClick={() => share(text, entry)}>
+      <button type="button" class="icon" aria-label="Share" title={navigator.share ? 'Share' : 'Share a link'} disabled={!text} onClick={() => share(text, entry, link)}>
         <Icon><path d="M12 15V4m0 0L8 8m4-4 4 4" /><path d="M8 11H6v9h12v-9h-2" /></Icon>
       </button>
     </span>

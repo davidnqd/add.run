@@ -5,7 +5,8 @@ import { missingField, resolve, reuseTarget, startingValues, takesQuery } from '
 import { formatCode } from '../format.js';
 import { previews } from '../preview.js';
 import routes from '../routes.yml';
-import { findPage } from '../router.js';
+import { findPage, modePath } from '../router.js';
+import { openLink, readOpen } from '../share.js';
 import { About } from '../lib/about.js';
 import { Bar } from './Bar.jsx';
 import { Entry } from './Entry.jsx';
@@ -31,12 +32,14 @@ function browserStorage() {
 
 function initialState(calculator, page, query) {
   const before = remembered.get(calculator.id);
-  const modeId = page.mode ?? before?.modeId ?? calculator.functions[0].id;
+  // A link that opens a mode with its inputs, such as a shared countdown.
+  const opened = readOpen(location.hash, calculator);
+  const modeId = opened?.mode ?? page.mode ?? before?.modeId ?? calculator.functions[0].id;
   const mode = calculator.functions.find((m) => m.id === modeId) ?? calculator.functions[0];
-  const values = startingValues(mode, { ...before?.values[mode.id], ...page.presets });
+  const values = startingValues(mode, { ...before?.values[mode.id], ...page.presets, ...opened?.values });
   if (query && takesQuery(mode)) values[takesQuery(mode).id] = query;
   // `revision` counts the times the app itself changed a value, for boxes that own their text.
-  return { modeId: mode.id, values: { ...before?.values, [mode.id]: values }, revision: 0, live: null };
+  return { modeId: mode.id, values: { ...before?.values, [mode.id]: values }, revision: 0, live: null, opened: Boolean(opened) };
 }
 
 export function Calculator({ calculator, page, query, onMode }) {
@@ -118,8 +121,10 @@ export function Calculator({ calculator, page, query, onMode }) {
     remembered.set(calculator.id, state);
   }, [state]);
   useEffect(() => {
-    // A ?q= link fills the first field and runs, without saving to history.
-    if (query && takesQuery(mode)) run(values);
+    // A ?q= link fills the first field and runs, without saving to history. So does a shared mode.
+    if ((query && takesQuery(mode)) || state.opened) run(values);
+    // \`history\` here is the results history, so the browser's is named in full.
+    if (state.opened) window.history.replaceState(null, '', location.pathname + location.search);
     return stop;
   }, []);
   // `typed` counts changes made by the user, so this never fires for the app's own.
@@ -180,6 +185,11 @@ export function Calculator({ calculator, page, query, onMode }) {
   const reuse = (rows) => {
     const field = reuseTarget(mode, rows ?? []);
     return field && (() => change(field.id, String(rows[0][1]), true));
+  };
+  // The link that reopens an entry running, for modes that share their inputs.
+  const linkFor = (item) => {
+    const itemMode = calculator.functions.find((m) => m.id === (item.fn ?? mode.id));
+    return openLink(location.origin + modePath(routes.pages, calculator.id, itemMode.id), itemMode, item.values ?? values);
   };
   const clearHistory = () => {
     history.clear();
@@ -272,6 +282,7 @@ export function Calculator({ calculator, page, query, onMode }) {
               live={isLive}
               onRestore={item.values ? () => restore(item) : undefined}
               onReuse={reuse(item.rows)}
+              link={item.error || item.confirm ? null : linkFor(item)}
               onConfirm={(token) => run(values, { save: true, confirmed: token })}
             />
           );

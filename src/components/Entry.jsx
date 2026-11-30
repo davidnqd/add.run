@@ -3,7 +3,7 @@ import { asText } from '../form.js';
 import { ResultActions } from './ResultActions.jsx';
 
 // One line of the tape: what was run and what came out, then the buttons.
-export function Entry({ item, live, onRestore, onReuse, onConfirm }) {
+export function Entry({ item, live, onRestore, onReuse, onConfirm, link }) {
   const rows = item.rows ?? [];
   const body = (
     <>
@@ -41,7 +41,7 @@ export function Entry({ item, live, onRestore, onReuse, onConfirm }) {
           {body}
         </div>
       )}
-      <ResultActions text={asText(rows)} entry={item} onReuse={onReuse} />
+      <ResultActions text={asText(rows)} entry={item} onReuse={onReuse} link={link} />
     </li>
   );
 }

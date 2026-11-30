@@ -99,7 +99,9 @@ export const date = {
       short: 'Countdown',
       label: 'Countdown',
       tick: true,
-      fields: [{ id: 'target', label: 'Until', type: 'datetime-local' }, zoneField()],
+      // A shared countdown opens still running.
+      shared: ['target', 'zone'],
+      fields: [{ id: 'target', label: 'Until', type: 'datetime-local', row: 'until' }, { ...zoneField(), row: 'until' }],
       run({ target, zone }, { now = new Date() } = {}) {
         const instant = time.parseInZone(target, zone);
         const left = time.countdown(instant.toISOString(), now);

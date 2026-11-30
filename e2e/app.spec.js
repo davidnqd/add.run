@@ -329,6 +329,37 @@ test('the home page has a descriptive heading and at least 250 words', async ({ 
   expect(words).toBeGreaterThanOrEqual(250);
 });
 
+test('a shared countdown opens running', async ({ page, browser, baseURL }) => {
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'share', { value: undefined }); });
+  await page.goto('/countdown');
+  await page.locator('#field-target').fill('2099-01-01T00:00');
+  await page.locator('#field-zone').selectOption('UTC');
+  await run(page);
+  await entries(page).last().getByRole('button', { name: 'Share' }).click();
+  const link = await page.getByRole('dialog', { name: 'Share link' }).getByRole('link').getAttribute('href');
+  const other = await browser.newPage({ baseURL });
+
+  await other.goto(link.replace('https://add.run', baseURL));
+
+  const remaining = other.locator('.tape > li.answer').last().locator('dd').first();
+  const first = await remaining.innerText();
+  await expect(remaining).not.toHaveText(first, { timeout: 4000 });
+  await expect(other.locator('#field-target')).toHaveValue('2099-01-01T00:00');
+  expect(new URL(other.url()).hash).toBe('');
+  await other.close();
+});
+
+test('the countdown time zone sits beside Until', async ({ page }) => {
+  await page.goto('/countdown');
+
+  const until = await page.locator('#field-target').boundingBox();
+  const zone = await page.locator('#field-zone').boundingBox();
+
+  expect(Math.abs(until.y - zone.y)).toBeLessThan(4);
+  expect(zone.x).toBeGreaterThanOrEqual(until.x + until.width);
+  expect(await page.locator('.inputs').evaluate((form) => form.scrollWidth - form.clientWidth)).toBe(0);
+});
+
 test('search opens a tool by name', async ({ page, isMobile }) => {
   await page.goto('/');
   if (isMobile) await page.getByRole('button', { name: 'Search tools' }).click();
