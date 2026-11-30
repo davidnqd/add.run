@@ -6,6 +6,8 @@ const zones = () => ['UTC', ...Intl.supportedValuesOf('timeZone').filter((zone) 
 const zoneField = (label = 'Time zone') => ({ id: 'zone', label, type: 'select', options: zones, value: localZone });
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 const today = () => time.dayInZone(new Date(), localZone());
+// The browser's language, such as en-US, which formatting would use anyway; shown so it can be seen and changed.
+export const browserLocale = () => globalThis.navigator?.language ?? '';
 
 const forms = (date, zone) => [
   ['ISO 8601', time.isoInZone(date, zone)],
@@ -28,7 +30,7 @@ export const date = {
         // Starts at the current Unix time. Empty still means now.
         { id: 'value', label: 'Time', optional: true, value: () => String(Math.floor(Date.now() / 1000)), row: 'time' },
         { ...zoneField(), row: 'time' },
-        { id: 'locale', label: 'Locale (optional)', optional: true, placeholder: 'en-GB, fr-FR, ja-JP' },
+        { id: 'locale', label: 'Locale (optional)', optional: true, placeholder: 'en-GB, fr-FR, ja-JP', value: browserLocale },
       ],
       run({ value, zone, locale }, { now = new Date() } = {}) {
         const instant = value.trim() ? time.parseInZone(value, zone) : now;

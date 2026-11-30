@@ -643,6 +643,19 @@ test('other Date pages do not run as they open', async ({ page }) => {
   await expect(entries(page)).toHaveCount(0);
 });
 
+test('the locale starts as the browser language, and the readable time follows it', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, locale: 'de-DE', timezoneId: 'UTC' });
+  const page = await context.newPage();
+
+  await page.goto('/timestamp');
+
+  await expect(page.locator('#field-locale')).toHaveValue('de-DE');
+  await expect(entries(page).last()).toContainText(/(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag)/);
+  await page.locator('#field-locale').fill('en-GB');
+  await expect(entries(page).last()).toContainText(/(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)/);
+  await context.close();
+});
+
 test('the timestamp converter starts at the current Unix time', async ({ page }) => {
   const before = Math.floor(Date.now() / 1000);
   await page.goto('/timestamp');
