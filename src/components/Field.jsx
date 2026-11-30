@@ -25,13 +25,26 @@ function Choice({ value, chosen, onRun, children, label }) {
   );
 }
 
+// Whether a field takes a file: its bytes (`file`), or its text loaded into the box (`loadsFile`, every code editor).
+export const takesFile = (field) => Boolean(field.file || field.loadsFile || field.code);
+
+// A box with the clip in its corner. `data-drop` tells a drop which field it landed on.
+const WithClip = ({ field, onFile, children }) => (
+  <div class="with-clip" data-drop={field.id}>
+    {children}
+    <FilePicker label={`Choose a file for ${field.label}`} onFile={onFile}><Clip /></FilePicker>
+  </div>
+);
+
 export function Field({ field, value, values, revision, onChange, onRun, latest, file, onFile }) {
   const id = `field-${field.id}`;
   if (field.code) {
     return (
       <>
         <div class="field-label"><span>{field.label}</span></div>
-        <CodeEditor id={id} label={field.label} value={value} revision={revision} language={field.code(values)} onChange={onChange} />
+        <WithClip field={field} onFile={onFile}>
+          <CodeEditor id={id} label={field.label} value={value} revision={revision} language={field.code(values)} onChange={onChange} />
+        </WithClip>
       </>
     );
   }
@@ -125,11 +138,9 @@ export function Field({ field, value, values, revision, onChange, onRun, latest,
           {options.map((option) => <option key={option} value={option}>{option}</option>)}
         </select>
       )}
-      {field.type === 'textarea' && <textarea {...common} />}
-      {field.type === 'autotext' && field.file && (
-        <FilePicker label="Choose a file" onFile={onFile}><Clip /></FilePicker>
-      )}
-      {field.type === 'autotext' && (
+      {field.type === 'textarea' && (takesFile(field) ? <WithClip field={field} onFile={onFile}><textarea {...common} /></WithClip> : <textarea {...common} />)}
+      {field.type === 'autotext' && (() => {
+        const box = (
         <textarea
           {...common}
           class="auto"
@@ -143,7 +154,9 @@ export function Field({ field, value, values, revision, onChange, onRun, latest,
             }
           }}
         />
-      )}
+        );
+        return takesFile(field) ? <WithClip field={field} onFile={onFile}>{box}</WithClip> : box;
+      })()}
       {field.type === 'keypad' && (
         <>
           <input {...common} type="text" inputMode="decimal" />

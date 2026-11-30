@@ -1236,22 +1236,6 @@ p.details {
   }
 }
 
-/* A clip button inside the text box opens a file instead. */
-.inputs .file-button:has(+ textarea.auto) {
-  position: absolute;
-  right: 1rem;
-  z-index: 2;
-  margin-top: 0.35rem;
-}
-
-.inputs form, .inputs {
-  position: relative;
-}
-
-.inputs textarea.auto:has(~ *), .inputs .file-button + textarea.auto {
-  padding-right: 3rem;
-}
-
 .file-button {
   display: inline-flex;
   align-items: center;
@@ -1268,12 +1252,6 @@ p.details {
 
 .file-button:focus-within {
   outline: 2px solid var(--focus);
-}
-
-.editor-actions .file-button {
-  flex: 1 1 auto;
-  border-radius: 0.5rem;
-  font-size: 0.85rem;
 }
 
 /* A chosen file, in place of the text box. */
@@ -1357,4 +1335,27 @@ main[data-calculator] {
   .chalk-hint path {
     stroke: currentColor;
   }
+}
+
+/* The clip sits in the top right corner of any box that takes a file. */
+.with-clip {
+  position: relative;
+}
+
+.with-clip > .file-button {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  z-index: 2;
+}
+
+.with-clip > textarea {
+  padding-right: 3rem;
+}
+
+/* The one-line box stays in view while its buttons scroll, clip and all. */
+.inputs .with-clip:has(> textarea.auto) {
+  position: sticky;
+  top: 0;
+  z-index: 1;
 }

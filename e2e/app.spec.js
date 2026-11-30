@@ -442,6 +442,31 @@ test('narrower screens and tools without files have no chalk hint', async ({ pag
   await expect(page.locator('.chalk-hint')).toHaveCount(0);
 });
 
+test('every box that takes a file has the same clip', async ({ page }) => {
+  for (const [address, boxes] of [
+    ['/sha-256-digest', ['Text']],
+    ['/hmac-generator', ['Message']],
+    ['/find-and-replace', ['Text']],
+    ['/text-diff', ['Before', 'After']],
+    ['/data-converter', ['Input']],
+    ['/schema-validator', ['Document (YAML or JSON)', 'Schema (empty uses the document\'s "$schema")']],
+  ]) {
+    await page.goto(address);
+    for (const name of boxes) await expect(page.getByLabel(`Choose a file for ${name}`, { exact: true })).toHaveCount(1);
+  }
+});
+
+test('a text file goes into the box it is chosen or dropped for', async ({ page }) => {
+  await page.goto('/text-diff');
+
+  await page.getByLabel('Choose a file for Before', { exact: true }).setInputFiles({ name: 'v1.txt', mimeType: 'text/plain', buffer: Buffer.from('one\ntwo') });
+  await dropOnto(page, '[data-drop="after"]', 'one\nthree', 'v2.txt');
+
+  await expect(page.locator('#field-before')).toHaveValue('one\ntwo');
+  await expect(page.locator('#field-after')).toHaveValue('one\nthree');
+  await expect(entries(page).last()).toContainText('+ three');
+});
+
 test('a file dropped right on the text box is used', async ({ page }) => {
   await page.goto('/sha-256-digest');
   await expect(page.locator('#field-input')).toBeVisible();
@@ -463,10 +488,10 @@ test('a file dropped on the Data editor replaces its text once', async ({ page }
   await expect(page.locator('#field-from input[value="yaml"]')).toBeChecked();
 });
 
-test('Open file puts a document in the Data editor and picks its format', async ({ page }) => {
+test('the clip puts a document in the Data editor and picks its format', async ({ page }) => {
   await page.goto('/data-converter');
 
-  await page.getByLabel('Open file').setInputFiles({ name: 'config.yaml', mimeType: 'text/yaml', buffer: Buffer.from('name: pen\nprice: 2') });
+  await page.getByLabel('Choose a file for Input').setInputFiles({ name: 'config.yaml', mimeType: 'text/yaml', buffer: Buffer.from('name: pen\nprice: 2') });
 
   await expect.poll(() => text(page)).toBe('name: pen\nprice: 2');
   await expect(page.locator('#field-from input[value="yaml"]')).toBeChecked();

@@ -9,7 +9,7 @@ import { openLink, readOpen } from '../share.js';
 import { About } from '../lib/about.js';
 import { Bar } from './Bar.jsx';
 import { Entry } from './Entry.jsx';
-import { Field, FilePicker } from './Field.jsx';
+import { Field, takesFile } from './Field.jsx';
 import { ChalkHint } from './ChalkHint.jsx';
 import { formatOf, readFile } from '../lib/tools/files.js';
 import { setActions, setOptions } from './Spotlight.jsx';
@@ -194,20 +194,20 @@ export function Calculator({ calculator, page, query, onMode }) {
     }));
   };
   // A file for the text box: it runs at once.
-  const fileField = mode.fields.find((item) => item.file);
   const useFile = (chosen) => {
     setFile(chosen);
     if (chosen) run(values, { save: true, file: chosen });
     else setLive(null);
   };
   // A file for the code editor: its text goes in, and Data's From follows its type.
-  const openInEditor = async (chosen) => {
-    const target = code.at(-1);
+  // A file's text into a box, such as a Data editor or the texts to compare.
+  const loadInto = async (target, chosen) => {
     try {
       const contents = await readFile(chosen, 'text', 10e6);
       const format = formatOf(chosen.name);
       const next = { ...values, [target.id]: contents };
-      if (format && mode.fields.some((item) => item.id === 'from')) {
+      // Data's From follows the type of a file opened into its converter.
+      if (format && target.id === 'input' && mode.fields.some((item) => item.id === 'from')) {
         next.from = format;
         // Converting to the same format would change nothing, so To moves to the other one.
         if (next.to === format) next.to = format === 'json' ? 'yaml' : 'json';
@@ -218,9 +218,16 @@ export function Calculator({ calculator, page, query, onMode }) {
       setLive({ at: Date.now(), rows: [], expression: chosen.name, error: `Error: ${error.message}` });
     }
   };
-  // Checked when a file arrives: the editor fields are found further down.
-  const takesFiles = () => Boolean(fileField || code.length);
-  const dropped = (chosen) => (fileField ? useFile(chosen) : openInEditor(chosen));
+  // Every box that takes a file, and where a file dropped elsewhere on the calculator goes.
+  const fileTargets = mode.fields.filter(takesFile);
+  const takesFiles = () => fileTargets.length > 0;
+  const fileFor = (target) => (chosen) => (target.file ? useFile(chosen) : loadInto(target, chosen));
+  // A file dropped on a box goes into it; one dropped anywhere else goes into the first box.
+  const dropped = (event, chosen) => {
+    const onto = event.composedPath?.().find((node) => node.dataset?.drop)?.dataset.drop;
+    const target = fileTargets.find((item) => item.id === onto) ?? fileTargets[0];
+    fileFor(target)(chosen);
+  };
   // The whole calculator is a drop target while a file is dragged over it.
   const drag = {
     onDragOver: (event) => {
@@ -235,7 +242,7 @@ export function Calculator({ calculator, page, query, onMode }) {
       event.preventDefault();
       setDragging(false);
       const [chosen] = event.dataTransfer?.files ?? [];
-      if (chosen) dropped(chosen);
+      if (chosen) dropped(event, chosen);
     },
   };
 
@@ -296,7 +303,7 @@ export function Calculator({ calculator, page, query, onMode }) {
       value={values[item.id] ?? resolve(item.value) ?? ''}
       latest={newest}
       file={file}
-      onFile={useFile}
+      onFile={fileFor(item)}
       onChange={(value) => change(item.id, value)}
       onRun={(value) => {
         change(item.id, value, false, true);
@@ -324,8 +331,8 @@ export function Calculator({ calculator, page, query, onMode }) {
   return (
     <main data-calculator={calculator.id} {...drag}>
       {/* Points at what a dropped file goes into, until there is a file or one is being dragged. */}
-      {!file && !dragging && (fileField || code.length > 0) && (
-        <ChalkHint key={mode.id} target={fileField ? '#field-input' : `[data-field="field-${code.at(-1).id}"]`} />
+      {!file && !dragging && fileTargets.length > 0 && (
+        <ChalkHint key={mode.id} target={`[data-drop="${fileTargets[0].id}"]`} />
       )}
       {dragging && <div class="drop-target" aria-hidden="true"><strong>Drop to open</strong><span>Read on this device, never uploaded</span></div>}
       <ol class="tape" ref={tape} aria-label="Results">
@@ -356,7 +363,6 @@ export function Calculator({ calculator, page, query, onMode }) {
           // The editor's own actions sit under it.
           row.includes(code.at(-1)) && (
             <div key="editor-actions" class="editor-actions">
-              <FilePicker label="Open file" accept=".json,.yaml,.yml,.csv,.txt" onFile={openInEditor}>Open file</FilePicker>
               <button type="button" onClick={() => editor()?.search()}>Find &amp; replace</button>
               <button type="button" onClick={() => change(code.at(-1).id, '', true)}>Clear input</button>
             </div>

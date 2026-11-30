@@ -120,7 +120,7 @@ export const string = {
       // A result goes back into the message, never the key.
       main: 'input',
       fields: [
-        { id: 'input', label: 'Message', type: 'textarea', optional: true },
+        { id: 'input', label: 'Message', type: 'textarea', optional: true, loadsFile: true },
         { id: 'key', label: 'Key' },
         { id: 'algorithm', label: 'Hash', type: 'select', options: ['SHA-256', 'SHA-1', 'SHA-384', 'SHA-512'] },
         { id: 'output', label: 'Output', type: 'select', options: ['hex', 'base64'], captions: { hex: 'Hex', base64: 'Base64' } },
@@ -155,7 +155,7 @@ export const string = {
       // The field a result goes back into, since this mode has several.
       main: 'input',
       fields: [
-        { id: 'input', label: 'Text', type: 'textarea', optional: true },
+        { id: 'input', label: 'Text', type: 'textarea', optional: true, loadsFile: true },
         { id: 'find', label: 'Find' },
         { id: 'replacement', label: 'Replace with', optional: true },
         { id: 'match', label: 'Find as', type: 'select', options: ['text', 'regex'], captions: { text: 'Plain text', regex: 'Regular expression' } },
@@ -177,7 +177,7 @@ export const string = {
       label: 'Compare text',
       expression: ({ before, after }) => `${brief(before, 28) || 'empty'} → ${brief(after, 28) || 'empty'}`,
       libraries: ['jsdiff'],
-      fields: [{ id: 'before', label: 'Before', type: 'textarea', optional: true }, { id: 'after', label: 'After', type: 'textarea', optional: true }],
+      fields: [{ id: 'before', label: 'Before', type: 'textarea', optional: true, loadsFile: true }, { id: 'after', label: 'After', type: 'textarea', optional: true, loadsFile: true }],
       // Diff is the global from the jsdiff CDN script.
       run({ before, after }) {
         const lines = diffText(before, after, globalThis.Diff);
