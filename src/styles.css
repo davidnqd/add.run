@@ -1069,7 +1069,7 @@ p.details {
   border-color: var(--error);
 }
 
-/* Every tool down the left, on wide screens only. Phones keep each page's related tools. */
+/* Every tool down the left, on wide screens only. Phones reach other tools through search. */
 .sidebar {
   display: none;
 }
@@ -1089,11 +1089,6 @@ p.details {
 
   body:has(> .sidebar) {
     padding-left: calc(15rem + 1rem);
-  }
-
-  /* The sidebar already links every tool. */
-  body:has(> .sidebar) .about nav[aria-label="Related tools"] {
-    display: none;
   }
 
   .sidebar-home {

@@ -9,8 +9,6 @@ const NOTES = {
   data: 'Runs in your browser. What you type is not saved.',
 };
 
-// The other pages of the same calculator.
-export const related = (pages, page) => pages.filter((other) => other.calculator === page.calculator && !other.canonical && other.path !== page.path);
 
 const links = (list) => h('ul', { class: 'links' }, list.map((other) => h('li', { key: other.path }, h('a', { href: other.path }, other.title))));
 
@@ -26,6 +24,5 @@ export function About({ pages, page }) {
     home ? homeIntro(page) : [h('h1', { key: 'h1' }, page.title), ...page.about.map((text) => h('p', { key: text }, text))],
     page.example && h('p', { class: 'example' }, `Example: ${page.example.text}`),
     !home && h('p', { class: 'note' }, NOTES[page.calculator]),
-    !home && h('nav', { 'aria-label': 'Related tools' }, h('h2', null, 'Related tools'), links([...related(pages, page), { path: '/', title: 'All tools' }])),
     home && links(pages.filter((other) => other.calculator && !other.canonical)));
 }

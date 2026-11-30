@@ -285,26 +285,33 @@ test('the address and heading follow the mode', async ({ page }) => {
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://add.run/age-calculator');
 });
 
-test('a related link opens that tool', async ({ page }) => {
-  // Related tools show where the sidebar doesn't.
-  await page.setViewportSize({ width: 800, height: 800 });
+test('a sidebar link opens that tool', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/word-counter');
 
-  await page.locator('.about').getByRole('link', { name: 'UUID Generator' }).click();
+  await page.getByRole('navigation', { name: 'All tools' }).getByRole('link', { name: 'UUID' }).click();
 
   await expect(page).toHaveURL(/\/generate-uuid$/);
   await expect(page.locator('.round.mode')).toContainText('UUID');
 });
 
+test('phones show no related tools list', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+
+  await page.goto('/word-counter');
+
+  await expect(page.locator('.about')).toBeVisible();
+  await expect(page.locator('.about').getByRole('link')).toHaveCount(0);
+});
+
 test('a page has its heading and text before any script runs', async ({ browser, baseURL }) => {
-  // Phone width, where the page's own related tools show.
-  const context = await browser.newContext({ javaScriptEnabled: false, baseURL, viewport: { width: 800, height: 800 } });
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL, viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
 
   await page.goto('/base64-decoder');
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Base64 Decoder');
-  await expect(page.getByRole('link', { name: 'URL Encoder and Decoder' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'All tools' }).getByRole('link', { name: 'URL' })).toBeVisible();
   await context.close();
 });
 
@@ -569,7 +576,6 @@ test('wide screens list every tool in a sidebar, with this one marked', async ({
 
   await expect(sidebar).toBeVisible();
   await expect(sidebar.locator('[aria-current="page"]')).toHaveText('Days between');
-  await expect(page.locator('.about nav[aria-label="Related tools"]')).toBeHidden();
   await sidebar.getByRole('link', { name: 'Units' }).click();
 
   await expect(page).toHaveURL(/\/unit-converter$/);
