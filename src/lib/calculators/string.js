@@ -30,8 +30,6 @@ const OPERATIONS = [
   pair('URL', 'url'),
   pair('Hex', 'hex'),
   pair('Binary', 'binary'),
-  // This one needs no input.
-  { name: 'Generate UUID', wide: true, buttons: [['uuid-v4', 'v4'], ['uuid-v7', 'v7']] },
   { name: 'Count', wide: true, buttons: [['count-characters', 'Characters'], ['count-words', 'Words'], ['count-lines', 'Lines']] },
   // One-way functions get a button each rather than a shared pill.
   { name: 'Hash', separate: true, buttons: hashes.map((name) => [name, name]) },
@@ -49,14 +47,11 @@ export const string = {
       label: 'Encode, hash and count',
       // Looks like one line, and grows when the text has line breaks.
       libraries: ({ operation }) => (operation === 'MD5' ? ['spark-md5'] : []),
-      // A new UUID is random, so it waits to be asked for.
-      manual: ({ operation }) => operation.startsWith('uuid-'),
       fields: [
         { id: 'input', label: 'Text', hideLabel: true, placeholder: 'Enter your text...', type: 'autotext', optional: true },
         { id: 'operation', type: 'operations', groups: OPERATIONS, options: OPERATIONS.flatMap((group) => group.buttons.map(([value]) => value)) },
       ],
       expression({ input: value, operation }) {
-        if (operation.startsWith('uuid-')) return `UUID ${operation.slice(5)}`;
         if (COUNTS[operation]) return `${COUNTS[operation][0]} in ${brief(value) || 'empty text'}`;
         if (CASES[operation]) return `${CASES[operation][0]} of ${brief(value) || 'empty text'}`;
         const name = operation.replace(/^(base64|url|hex|binary)-/, (match, kind) => `${{ base64: 'Base64', url: 'URL', hex: 'Hex', binary: 'Binary' }[kind]} `);
@@ -64,8 +59,6 @@ export const string = {
       },
       // SparkMD5 is the global from its CDN script.
       async run({ input: value, operation }) {
-        if (operation === 'uuid-v4') return [['UUID', uuidv4()]];
-        if (operation === 'uuid-v7') return [['UUID', uuidv7()]];
         if (COUNTS[operation]) {
           const [label, key] = COUNTS[operation];
           return [[label, countText(value)[key]]];
@@ -77,6 +70,18 @@ export const string = {
         }
         return [await hash(operation, value)];
       },
+    },
+    {
+      id: 'uuid',
+      short: 'UUID',
+      label: 'Generate a UUID',
+      // Random, so nothing previews: each tap makes a new one.
+      manual: true,
+      fields: [
+        { id: 'version', label: 'Version', type: 'actions', options: ['v4', 'v7'], captions: { v4: 'v4 (random)', v7: 'v7 (time ordered)' } },
+      ],
+      expression: ({ version }) => `UUID ${version}`,
+      run: ({ version }) => [['UUID', version === 'v7' ? uuidv7() : uuidv4()]],
     },
     {
       id: 'hmac',

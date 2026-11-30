@@ -242,11 +242,11 @@ for (const [operation, input, label, expected] of [
   });
 }
 
-for (const [operation, version] of [['uuid-v4', '4'], ['uuid-v7', '7']]) {
-  test(`${operation} needs no input`, async () => {
-    const values = { input: '', operation };
+for (const [given, version] of [['v4', '4'], ['v7', '7']]) {
+  test(`UUID ${given} needs no input`, async () => {
+    const values = { version: given };
 
-    const rows = await run('string', 'quick', values);
+    const rows = await run('string', 'uuid', values);
 
     assert.match(rows.UUID, new RegExp(`^[0-9a-f]{8}-[0-9a-f]{4}-${version}[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$`));
   });
@@ -445,7 +445,6 @@ test('a long input is shortened to one line', () => {
 for (const [operation, input, expected] of [
   ['base64-encode', 'abc', 'Base64 encode of abc'],
   ['SHA-1', '', 'SHA-1 of empty text'],
-  ['uuid-v7', 'ignored', 'UUID v7'],
 ]) {
   test(`the history line for ${operation}`, () => {
     const [mode] = calculators.string.functions;

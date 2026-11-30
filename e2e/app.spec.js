@@ -202,6 +202,17 @@ test('Run on the UUID generator makes a different one', async ({ page }) => {
   expect((await entries(page).last().innerText()).match(UUID_V4)[0]).not.toBe(first);
 });
 
+test('the UUID mode has no text box, and v7 makes a time-ordered one', async ({ page }) => {
+  await page.goto('/generate-uuid');
+
+  await expect(page.locator('.inputs textarea, .inputs input[type="text"]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'v7 (time ordered)' }).click();
+
+  await expect(entries(page).last()).toContainText(/[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-/);
+  await page.goto('/string');
+  await expect(page.getByRole('button', { name: 'v4 (random)' })).toHaveCount(0);
+});
+
 test('other String pages do not run as they open', async ({ page }) => {
   const address = '/sha-256-digest';
 
@@ -231,7 +242,7 @@ test('a related link opens that tool', async ({ page }) => {
   await page.locator('.about').getByRole('link', { name: 'UUID Generator' }).click();
 
   await expect(page).toHaveURL(/\/generate-uuid$/);
-  await expect(page.locator('.operations button[value="uuid-v4"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.round.mode')).toContainText('UUID');
 });
 
 test('a page has its heading and text before any script runs', async ({ browser, baseURL }) => {

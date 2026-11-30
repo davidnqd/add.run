@@ -322,9 +322,6 @@ form {
   margin-top: 0.75rem;
 }
 
-.actions button {
-  text-transform: capitalize;
-}
 
 /* Pills wrap side by side and stop growing on wide screens. */
 .operations {
