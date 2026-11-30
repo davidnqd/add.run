@@ -60,8 +60,7 @@ export const data = {
       libraries: ({ from, to }) => [...new Set([FORMAT_LIBRARIES[from], FORMAT_LIBRARIES[to]])],
       fields: [
         // YAML highlighting covers JSON too, and CSV has none of its own.
-        // Format tidies as the chosen input format; there is no CSV tidier.
-        { id: 'input', label: 'Input', type: 'textarea', optional: true, code: () => 'yaml', format: ({ from }) => (from === 'csv' ? null : from) },
+        { id: 'input', label: 'Input', type: 'textarea', optional: true, code: () => 'yaml' },
         { id: 'from', label: 'From', row: 'formats', type: 'select', options: ['json', 'yaml', 'csv'] },
         { id: 'to', label: 'To', row: 'formats', type: 'select', options: ['yaml', 'json', 'csv'] },
         { id: 'layout', label: 'JSON layout', type: 'select', options: ['indented', 'compact'] },

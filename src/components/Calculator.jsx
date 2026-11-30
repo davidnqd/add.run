@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { createHistory, memoryStorage } from '../lib/history.js';
 import { loadLibrary } from '../lib/libraries.js';
 import { missingField, resolve, reuseTarget, startingValues, takesQuery } from '../form.js';
-import { formatCode } from '../format.js';
 import { previews } from '../preview.js';
 import routes from '../routes.yml';
 import { findPage, modePath } from '../router.js';
@@ -209,17 +208,6 @@ export function Calculator({ calculator, page, query, onMode }) {
 
   const code = mode.fields.filter((field) => field.code);
   const editor = () => document.querySelector(`[data-field="field-${code.at(-1)?.id}"]`)?.controls;
-  // How Format tidies the editor: a field may name its format apart from its highlighting.
-  const tidyAs = code.length ? (code.at(-1).format ?? code.at(-1).code)(values) : null;
-  const format = async () => {
-    const field = code.at(-1);
-    try {
-      change(field.id, await formatCode(values[field.id], tidyAs), true);
-    } catch (error) {
-      setLive({ at: Date.now(), rows: [], expression: '', error: `Error: ${error.message}` });
-    }
-  };
-  const formattable = tidyAs === 'json' || tidyAs === 'yaml';
 
   // Search lists this calculator's modes, the current one marked, before anything is typed.
   useEffect(() => {
@@ -296,7 +284,6 @@ export function Calculator({ calculator, page, query, onMode }) {
           row.includes(code.at(-1)) && (
             <div key="editor-actions" class="editor-actions">
               <button type="button" onClick={() => editor()?.search()}>Find &amp; replace</button>
-              {formattable && <button type="button" onClick={format}>Format</button>}
               <button type="button" onClick={() => change(code.at(-1).id, '', true)}>Clear input</button>
             </div>
           ),

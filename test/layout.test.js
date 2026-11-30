@@ -5,8 +5,6 @@ import { calculators } from '../src/lib/calculators/index.js';
 import { runUserScript } from '../src/lib/calculators/data.js';
 import { rank } from '../src/search.js';
 import { takesQuery } from '../src/form.js';
-import { tidy } from '../src/lib/tools/tidy.js';
-import JSON5 from 'json5';
 import jsyaml from 'js-yaml';
 
 globalThis.jsyaml = jsyaml;
@@ -92,19 +90,5 @@ for (const [name, query, recent, expected] of [
     const found = rank(items, query, recent);
 
     assert.deepEqual(titles(found), expected);
-  });
-}
-
-for (const [language, text, expected] of [
-  ['json', '{a:1,}', '{\n  "a": 1\n}'],
-  ['yaml', '{a: 1, b: [2]}', 'a: 1\nb:\n  - 2\n'],
-  ['yaml', '  ', '  '],
-]) {
-  test(`format ${language}: ${JSON.stringify(text)}`, () => {
-    const libraries = { JSON5, jsyaml };
-
-    const result = tidy(text, language, libraries);
-
-    assert.equal(result, expected);
   });
 }
