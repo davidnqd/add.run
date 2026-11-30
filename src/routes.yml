@@ -13,7 +13,7 @@ pages:
     description: Convert times, add and compare dates, count down and read cron schedules.
     calculator: date
     about:
-      - "For the date and time questions that come up while planning or debugging: what moment a timestamp is, how many days until something, or what a cron line means."
+      - "Used when planning, scheduling and debugging: reading timestamps in logs, counting the days to a deadline, working out ages and countdowns, and checking when a cron job will run."
       - "The Date calculator gathers six tools: a timestamp and time zone converter, adding days or business days to a date, counting the days between two dates, working out an age, a live countdown and a cron expression explainer. Each works in the time zone you choose, your own by default, and shows moments as ISO 8601, Unix time and readable text."
 
   - path: /number
@@ -21,7 +21,7 @@ pages:
     description: A scientific calculator with number bases, units and colors.
     calculator: number
     about:
-      - "For quick sums and the conversions that come up in code and design: number bases, units, colors and contrast."
+      - "Used in everyday arithmetic, in code that works with hexadecimal and binary, and in design work with units, colors and accessible contrast."
       - "The Number calculator has a scientific keypad with history and Ans, a converter between decimal, hexadecimal, octal and binary for whole numbers of any size, a unit converter for lengths, data sizes, CSS pixels and temperatures, a color converter between HEX, RGB, HSL and OKLCH, and a WCAG contrast checker. Results are kept as history in this browser."
 
   - path: /string
@@ -29,7 +29,7 @@ pages:
     description: Encode, hash and compare text, and generate UUIDs, in your browser.
     calculator: string
     about:
-      - "For the small text jobs of programming: reading an encoded string, hashing, signing a webhook or tidying an identifier."
+      - "Used in programming and web work: reading encoded strings, checking file hashes, signing webhooks, generating IDs, counting words and renaming identifiers."
       - "The String calculator covers Base64, URL, hex and binary encoding, MD5 and SHA hashes, HMAC signatures, UUIDs, word and character counts, case conversion, find and replace with regular expressions, and comparing two texts line by line. What you type stays in memory only and is never saved to the device."
 
   - path: /data
@@ -37,7 +37,7 @@ pages:
     description: Convert JSON, YAML and CSV, validate against a schema and run scripts over data.
     calculator: data
     about:
-      - "For reshaping and checking structured data without installing anything: JSON into YAML for a config file, a CSV export into JSON, or a document checked against its schema."
+      - "Used with configuration files, API responses and spreadsheet exports: turning one format into another, checking documents against a schema, and quick scripted changes."
       - "The Data calculator converts between JSON, YAML and CSV, validates JSON or YAML against a JSON Schema, and runs your own JavaScript over a document in a sandboxed frame. Documents are edited in a code editor with highlighting and are never saved to the device."
 
   - path: /timestamp
@@ -46,7 +46,7 @@ pages:
     calculator: date
     mode: convert
     about:
-      - "Logs, APIs and databases often store time as a Unix timestamp. This turns one into a readable date in any time zone, or a date back into a timestamp."
+      - "Used to read the Unix timestamps that logs, APIs and databases store, and to turn a date into a timestamp in any time zone."
       - "A Unix timestamp counts the seconds since 1 January 1970 UTC, and many systems count milliseconds instead. ISO 8601 writes the same moment as text such as 2026-11-29T12:00:00Z, with its offset from UTC. The converter reads either, takes plain dates and times in the chosen time zone, and shows the moment as ISO 8601, Unix seconds and milliseconds, readable text in that zone and in UTC, and how far away it is. A locale such as en-GB or ja-JP changes how the readable form is written. It starts at the current time."
 
   - path: /date-math
@@ -55,7 +55,7 @@ pages:
     calculator: date
     mode: add
     about:
-      - "For deadlines and schedules: the date 30 days, 6 weeks or 10 business days after, or before, a given day."
+      - "Used for deadlines, notice periods, delivery dates and schedules: the date a number of days, weeks or business days after or before another."
       - "Adding days follows the calendar as it is, through month ends and leap years. Business days skip Saturdays and Sundays but not public holidays, which differ by country. The time of day stays the same on the new date, in the chosen time zone, and the result can be shown as a date, ISO 8601, Unix seconds or milliseconds, or all of them."
     example:
       text: 2026-11-27 plus 1 business day is 2026-11-30.
@@ -67,7 +67,7 @@ pages:
     calculator: date
     mode: difference
     about:
-      - "For notice periods, project lengths, invoices and anything else counted in days."
+      - "Used for notice periods, project lengths, rental and invoice periods, and anything else counted in days."
       - "The result is the number of days from the first date to the second, with full weeks, business days and the span in years, months and days. Business days are weekdays: public holidays are counted as business days, since they differ by country."
     example:
       text: From 2026-01-01 to 2026-01-31 is 30 days.
@@ -79,7 +79,7 @@ pages:
     calculator: date
     mode: age
     about:
-      - "For forms, eligibility rules and birthdays: how old someone is today, in whole years."
+      - "Used on forms, for age limits and eligibility rules, and for birthdays: how old someone is today, in whole years."
       - "Age is counted in completed years, so it goes up on the birthday itself. Which day is today depends on the time zone, which matters near midnight, so the calculation uses the zone chosen."
 
   - path: /countdown
@@ -88,7 +88,7 @@ pages:
     calculator: date
     mode: countdown
     about:
-      - "For launches, deadlines and events: exactly how long is left."
+      - "Used for launches, deadlines, events and holidays, to see exactly how long is left."
       - "The countdown shows the days, hours, minutes and seconds until a moment in a chosen time zone, updating every second while the page is open, with the moment itself as ISO 8601 and Unix time. A shared countdown opens still running."
 
   - path: /cron
@@ -97,7 +97,7 @@ pages:
     calculator: date
     mode: cron
     about:
-      - "Cron expressions schedule jobs on servers and in build pipelines, but their five fields are easy to misread. This says what one means and when it next runs."
+      - "Used with servers, build pipelines and schedulers that run jobs on cron expressions, to check what a schedule means and when it next runs."
       - "A cron expression has five fields: minute, hour, day of the month, month and day of the week, each a number, a range, a list or * for any. For example, 0 9 * * 1-5 means 09:00 on Monday through Friday. The explainer writes the schedule in plain English and lists its next five runs in the time zone the job runs in, as readable dates, ISO 8601 or Unix time."
 
   - path: /calculator
@@ -106,7 +106,7 @@ pages:
     calculator: number
     mode: keypad
     about:
-      - "For everyday arithmetic and the occasional sine or logarithm, with earlier results kept for reuse."
+      - "Used for everyday arithmetic, homework and the occasional sine or logarithm, with earlier results kept for reuse."
       - "The scientific calculator handles brackets, powers, percentages, factorials, square roots, logarithms and trigonometry in degrees or radians, following the usual order of operations. It reads calculations itself rather than running them as code. Earlier results stay in this browser as history, and Ans stands for the last one."
     example:
       text: 2+3*4 gives 14.
@@ -118,7 +118,7 @@ pages:
     calculator: number
     mode: base
     about:
-      - "For reading memory addresses, bit flags, file permissions and color codes, which are written in hexadecimal, octal or binary."
+      - "Used in programming and electronics: memory addresses, bit flags, file permissions and color codes are written in hexadecimal, octal or binary."
       - "The same number can be written in any base: 255 in decimal is ff in hexadecimal, 377 in octal and 11111111 in binary. The converter takes a whole number of any size in base 10, 16, 8 or 2 and shows it in all four, or only the one needed. A prefix such as 0x and underscores between digits are accepted."
     example:
       text: 255 in decimal is ff in hex.
@@ -130,7 +130,7 @@ pages:
     calculator: number
     mode: units
     about:
-      - "For the conversions that come up in recipes, travel, storage sizes and web design."
+      - "Used in recipes, travel, buying storage and web design, wherever lengths, data sizes, CSS units or temperatures have to change systems."
       - "It converts metric and imperial lengths, data sizes in decimal units (kB, MB, GB) and binary units (KiB, MiB, GiB), CSS pixels and rem at a 16 pixel root size, and temperatures in Celsius, Fahrenheit and Kelvin. Decimal and binary sizes differ by about 7% at gigabytes, which is why a drive seems smaller than advertised."
     example:
       text: 1 in is 2.54 cm.
@@ -142,7 +142,7 @@ pages:
     calculator: number
     mode: color
     about:
-      - "For moving a color between design tools, CSS and code, which each prefer a different format."
+      - "Used when moving a color between design tools, CSS and code, which each prefer a different format."
       - "HEX and RGB give the amounts of red, green and blue. HSL describes hue, saturation and lightness. OKLCH describes lightness, chroma and hue in a way that follows how bright colors look to people, which makes it good for building palettes. The converter reads any of the four and writes all four. Transparency is not supported."
     example:
       text: '#ff0000 is rgb(255, 0, 0).'
@@ -154,7 +154,7 @@ pages:
     calculator: number
     mode: contrast
     about:
-      - "For checking that text will be readable, and that a design meets accessibility guidelines, before it ships."
+      - "Used in design and web development to check that text is readable and meets accessibility guidelines before it ships."
       - "The Web Content Accessibility Guidelines (WCAG) measure contrast as a ratio from 1:1 to 21:1, based on how light each color is. Level AA asks for at least 4.5:1 for normal text and 3:1 for large text; level AAA asks for 7:1 and 4.5:1. The checker gives the ratio for a text and a background color and which levels it passes."
     example:
       text: Black on white has a ratio of 21:1.
@@ -166,7 +166,7 @@ pages:
     calculator: string
     mode: encode
     about:
-      - "For reading or producing the encoded strings found in URLs, data URIs, API payloads, logs and email."
+      - "Used in web development and debugging: in URLs, data URIs, API payloads, logs and email, wherever data has to travel as plain text."
       - "Base64 writes bytes with 64 letters, digits and symbols, so binary data can travel as text. URL encoding replaces characters that have a meaning in an address with % codes. Hex writes each byte as two hexadecimal digits, and binary as eight bits. All four work on the UTF-8 bytes of text, so accents and emoji survive, and a file can be encoded from its own bytes. They are encodings, not encryption: anyone can decode them."
     example:
       text: abc encodes to YWJj in Base64.
@@ -178,7 +178,7 @@ pages:
     calculator: string
     mode: hash
     about:
-      - "For checking that a download or file is intact, comparing data without sharing it, or producing the checksum a system expects."
+      - "Used to verify downloads against published checksums, compare data without sharing it, and produce the hashes that version control, package managers and APIs expect."
       - "A hash function turns any input into a short fingerprint of fixed length. The same input always gives the same hash, and the slightest change gives a completely different one. SHA-256, SHA-384 and SHA-512 are current standards; MD5 and SHA-1 are broken for security and fit only for comparing with existing checksums. None of them is suitable for storing passwords. Text is hashed as UTF-8. Files are hashed from their bytes on your device, never uploaded, up to 200 MB, and can be compared with a published checksum. Larger files need a command-line tool such as sha256sum."
 
   - path: /base64-encoder
@@ -189,7 +189,7 @@ pages:
     presets:
       operation: base64-encode
     about:
-      - "For embedding images and files in HTML, CSS or JSON as data URIs, building API credentials, or sending binary data where only text is allowed."
+      - "Used for data URIs that embed images and files in HTML, CSS and JSON, for HTTP Basic credentials, and wherever binary data has to travel as text."
       - "Base64 turns every three bytes into four characters from A to Z, a to z, 0 to 9, + and /, padding the end with =, so the result is about a third larger than the original. Text is encoded from its UTF-8 bytes, so accents and emoji work, and files from their own bytes. Base64 is an encoding, not encryption: anyone can decode it."
     example:
       text: abc encodes to YWJj.
@@ -203,7 +203,7 @@ pages:
     presets:
       operation: base64-decode
     about:
-      - "For reading what a Base64 string in a token, configuration file, email or log actually says."
+      - "Used to read what a Base64 string in a token, configuration file, email or log actually says."
       - "Base64 writes bytes as letters, digits, + and /, with = padding at the end. A URL-safe variant uses - and _ instead of + and /. The decoder accepts both, ignores spaces and line breaks, and reads the bytes back as UTF-8 text. Base64 is an encoding, not encryption, so anything in it can be read this way."
     example:
       text: YWJj decodes to abc.
@@ -217,7 +217,7 @@ pages:
     presets:
       operation: url-encode
     about:
-      - "For putting text safely into a link or query string, or reading an address full of % codes."
+      - "Used in links, query strings and form submissions, and to read addresses full of % codes."
       - "URLs reserve characters such as /, ?, & and # for their structure and allow only a limited set of others. URL encoding, also called percent-encoding, writes every other byte as % and two hexadecimal digits, so a space becomes %20. This tool encodes text as a single part of a URL, so / ? and & are encoded too, and decodes any percent-encoded text."
     example:
       text: a b&c encodes to a%20b%26c.
@@ -231,7 +231,7 @@ pages:
     presets:
       operation: hex-encode
     about:
-      - "For seeing the exact bytes behind text: hidden characters, encodings and line endings."
+      - "Used to see the exact bytes behind text when debugging encodings, hidden characters and line endings."
       - "Hexadecimal writes each byte as two digits from 0 to 9 and a to f, so abc becomes 616263. Text is first turned into its UTF-8 bytes, where accented letters and emoji take two to four bytes each. Decoding reads hex back into text, ignoring spaces and a 0x prefix."
     example:
       text: abc is 616263.
@@ -245,7 +245,7 @@ pages:
     presets:
       operation: binary-encode
     about:
-      - "For learning how computers store text, or checking a byte bit by bit."
+      - "Used in teaching and learning how computers store text, and to check a byte bit by bit."
       - "Each byte is written as eight bits, separated by spaces, so A becomes 01000001. Text is first turned into its UTF-8 bytes, so letters outside plain English take more than one byte. Decoding reads groups of eight bits back into text."
     example:
       text: A is 01000001.
@@ -268,7 +268,7 @@ pages:
     calculator: string
     mode: count
     about:
-      - "For essays, posts, meta descriptions and forms with a word or character limit."
+      - "Used for essays, posts, meta descriptions and forms with a word or character limit."
       - "Words are runs of letters and numbers, with apostrophes and hyphens inside a word kept as part of it. Characters are counted as people see them, so an emoji or an accented letter counts as one even when it is made of several code points. Lines are counted by line breaks. Text files can be counted as well as typed text."
     example:
       text: one two three is 3 words.
@@ -280,7 +280,7 @@ pages:
     calculator: string
     mode: case
     about:
-      - "For renaming variables, keys and files to match a project's naming convention."
+      - "Used to rename variables, keys and files to match a project's naming convention."
       - "camelCase joins words with a capital for each word after the first, as in JavaScript variables. snake_case joins lowercase words with underscores, as in Python and many databases. kebab-case joins them with hyphens, as in URLs and CSS classes. The converter splits text into words, including words already joined in camelCase, and joins them again in the chosen style."
     example:
       text: hello world becomes helloWorld.
@@ -294,7 +294,7 @@ pages:
     presets:
       operation: MD5
     about:
-      - "For verifying a download against its published MD5 checksum, or producing the MD5 value a system expects."
+      - "Used to verify downloads against the MD5 checksum their publishers list beside them, and wherever a system stores or expects an MD5 value, such as older package mirrors and file transfer tools."
       - "MD5 produces a 128-bit hash, written as 32 hexadecimal characters. It is broken for security: different inputs can be made to share a hash, so it fits only comparing with checksums that already exist. Text is hashed as UTF-8. Files are hashed from their bytes on your device, never uploaded, up to 200 MB, and can be compared with a published checksum. Larger files need a command-line tool such as md5sum."
 
   - path: /sha-1-digest
@@ -305,7 +305,7 @@ pages:
     presets:
       operation: SHA-1
     about:
-      - "For verifying a download against its published SHA-1 checksum, or producing the SHA-1 value a system expects."
+      - "Used to verify downloads against the SHA-1 checksum their publishers list beside them, and wherever a system stores or expects an SHA-1 value, such as Git, which names its objects by SHA-1."
       - "SHA-1 produces a 160-bit hash, written as 40 hexadecimal characters. It has not been safe for signatures since collisions were shown in 2017, but it still appears in older checksums and in the names Git gives to its objects. Text is hashed as UTF-8. Files are hashed from their bytes on your device, never uploaded, up to 200 MB, and can be compared with a published checksum. Larger files need a command-line tool such as sha1sum."
 
   - path: /sha-256-digest
@@ -316,7 +316,7 @@ pages:
     presets:
       operation: SHA-256
     about:
-      - "For verifying a download against its published SHA-256 checksum, or producing the SHA-256 value a system expects."
+      - "Used to verify downloads against the SHA-256 checksum their publishers list beside them, and wherever a system stores or expects an SHA-256 value, such as package managers, container images and software signatures."
       - "SHA-256, part of the SHA-2 family, produces a 256-bit hash, written as 64 hexadecimal characters. It is the usual choice for download checksums and software signatures, and no practical attack on it is known. Like any fast hash, it is not suitable for storing passwords. Text is hashed as UTF-8. Files are hashed from their bytes on your device, never uploaded, up to 200 MB, and can be compared with a published checksum. Larger files need a command-line tool such as sha256sum."
 
   - path: /sha-384-digest
@@ -327,7 +327,7 @@ pages:
     presets:
       operation: SHA-384
     about:
-      - "For verifying a download against its published SHA-384 checksum, or producing the SHA-384 value a system expects."
+      - "Used to verify downloads against the SHA-384 checksum their publishers list beside them, and wherever a system stores or expects an SHA-384 value, such as TLS certificates and integrity checks on web scripts."
       - "SHA-384, part of the SHA-2 family, produces a 384-bit hash, written as 96 hexadecimal characters. It is a shortened form of SHA-512, used in TLS certificates and where security standards ask for more than 256 bits. Like any fast hash, it is not suitable for storing passwords. Text is hashed as UTF-8. Files are hashed from their bytes on your device, never uploaded, up to 200 MB, and can be compared with a published checksum. Larger files need a command-line tool such as sha384sum."
 
   - path: /sha-512-digest
@@ -338,7 +338,7 @@ pages:
     presets:
       operation: SHA-512
     about:
-      - "For verifying a download against its published SHA-512 checksum, or producing the SHA-512 value a system expects."
+      - "Used to verify downloads against the SHA-512 checksum their publishers list beside them, and wherever a system stores or expects an SHA-512 value, such as Linux distributions and some package managers."
       - "SHA-512 is the longest SHA-2 hash: 512 bits, written as 128 hexadecimal characters. It is often faster than SHA-256 on 64-bit processors and is used where a longer fingerprint is wanted. Like any fast hash, it is not suitable for storing passwords. Text is hashed as UTF-8. Files are hashed from their bytes on your device, never uploaded, up to 200 MB, and can be compared with a published checksum. Larger files need a command-line tool such as sha512sum."
 
   - path: /hmac-generator
@@ -347,7 +347,7 @@ pages:
     calculator: string
     mode: hmac
     about:
-      - "For checking webhook signatures, signing API requests and testing authentication code."
+      - "Used to sign and check webhooks and API requests, and to test authentication code."
       - "An HMAC (hash-based message authentication code) combines a message with a secret key through a hash function such as SHA-256. Only someone with the same key can produce the same value, so a receiver can tell that a message is genuine and unchanged; payment providers and code hosts sign their webhooks this way. The result can be hex or Base64. The key and message are read as UTF-8 text and are never saved, put in the address or shared with a result."
     example:
       text: The message "what do ya want for nothing?" with the key "Jefe" gives 5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843 (HMAC-SHA-256).
@@ -359,7 +359,7 @@ pages:
     calculator: string
     mode: replace
     about:
-      - "For bulk edits to text: renaming a term, cleaning up spacing or reformatting a list."
+      - "Used for bulk edits to text and code: renaming a term, cleaning up spacing or reformatting a list."
       - "A plain-text search changes every exact match. A regular expression matches a pattern instead, such as any number or any line starting with a word, and the replacement can reuse parts of each match with $1, $2 and so on. Matching can follow capitals or ignore them. Patterns run apart from the page, so one that never finishes is stopped instead of freezing it."
     example:
       text: Replacing a with o in banana gives bonono.
@@ -371,7 +371,7 @@ pages:
     calculator: string
     mode: diff
     about:
-      - "For seeing what changed between two versions of a document, a configuration file or some code."
+      - "Used to see what changed between two versions of a document, a configuration file or some code."
       - "The comparison works line by line: lines only in the earlier text are marked with a minus, lines only in the later text with a plus, and lines in both are shown as they are. It also counts how many lines changed."
 
   - path: /data-converter
@@ -380,7 +380,7 @@ pages:
     calculator: data
     mode: convert
     about:
-      - "For moving data between tools that expect different formats: configuration files, API responses and spreadsheets."
+      - "Used to move data between tools that expect different formats: configuration files, API responses and spreadsheets."
       - "JSON is the usual format of web APIs. YAML is common in configuration files, as it is easier to read and edit by hand. CSV is how spreadsheets import and export tables. The converter reads any of the three and writes any other, with JSON indented or compact. JSON input may use JSON5 conveniences such as comments and trailing commas, and CSV needs a first line naming the columns."
 
   - path: /json-to-yaml
@@ -392,7 +392,7 @@ pages:
       from: json
       to: yaml
     about:
-      - "For turning a JSON API response or settings file into YAML for Kubernetes, build pipelines or other configuration."
+      - "Used to turn JSON API responses and settings into YAML for Kubernetes, build pipelines and other configuration."
       - "YAML holds the same values, lists and maps as JSON but drops most braces, brackets and quotes, using indentation for structure, which makes configuration easier to read and edit. Every JSON document is also valid YAML, so nothing is lost converting. JSON5 input with comments and trailing commas is accepted."
 
   - path: /yaml-to-json
@@ -405,7 +405,7 @@ pages:
       to: json
       layout: compact
     about:
-      - "For feeding YAML configuration to a tool or API that only accepts JSON."
+      - "Used to feed YAML configuration to tools and APIs that only accept JSON."
       - "YAML documents made of plain values, lists and maps can all be written as JSON. The result can be compact, on one line, or indented for reading. YAML comments are dropped, as JSON has none."
 
   - path: /csv-to-json
@@ -417,7 +417,7 @@ pages:
       from: csv
       to: json
     about:
-      - "For turning a spreadsheet export into data a program or API can use."
+      - "Used to turn spreadsheet exports into data a program or API can read."
       - "CSV stores a table as lines of comma-separated values. With the first line naming the columns, each later line becomes a JSON object with those names as keys, and the file becomes a list of them. Values stay as text, since CSV does not record types."
 
   - path: /schema-validator
@@ -426,7 +426,7 @@ pages:
     calculator: data
     mode: validate
     about:
-      - "For catching mistakes in configuration files and API payloads before they cause errors, and checking that data keeps to an agreed shape."
+      - "Used to catch mistakes in configuration files and API payloads before they cause errors, and to check that data keeps to an agreed shape."
       - "JSON Schema describes the shape of a JSON document: which fields it must have, their types and their allowed values. YAML documents can be checked too, as they hold the same kinds of data. Validation lists every place a document breaks its schema, with the path to each problem. A document's own $schema address can supply the schema; nothing is downloaded without asking, and the document itself is never sent. Formats are not checked, and remote $ref and draft-04 schemas are not supported."
 
   - path: /javascript-runner
@@ -435,7 +435,7 @@ pages:
     calculator: data
     mode: script
     about:
-      - "For one-off data jobs that need a little code: filtering a list, totalling a column or reshaping an API response."
+      - "Used for one-off data jobs that need a little code: filtering a list, totalling a column or reshaping an API response."
       - "The script is the body of a JavaScript function that returns its result, with the JSON or YAML document available as input and any console output listed with the result. It runs in a sandboxed frame that cannot read anything this site has stored, and is stopped if it runs too long. It can still make network requests, so only run code you trust."
 
   - path: /time-zones

@@ -705,7 +705,7 @@ test('the HMAC page signs a message with a key, and the key stays out of the res
 test('the hash pages explain verifying a download', async ({ page }) => {
   await page.goto('/sha-256-digest');
 
-  await expect(page.locator('.about')).toContainText('verifying a download');
+  await expect(page.locator('.about')).toContainText('verify downloads');
   await expect(page.locator('.about')).toContainText('sha256sum');
 });
 
@@ -714,7 +714,7 @@ test('page text says why and what, without usage steps', async ({ page }) => {
 
   const about = await page.locator('.about').innerText();
 
-  expect(about).toMatch(/^Base64 Encoder\s+For /);
+  expect(about).toMatch(/^Base64 Encoder\s+Used /);
   expect(about).not.toMatch(/Type or paste|press Run|Paste |Enter |Choose /);
 });
 
