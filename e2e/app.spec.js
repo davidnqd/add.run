@@ -673,7 +673,16 @@ test('the hash pages explain verifying a download', async ({ page }) => {
   await page.goto('/sha-256-digest');
 
   await expect(page.locator('.about')).toContainText('verifying a download');
-  await expect(page.locator('.about')).toContainText('sha256sum file');
+  await expect(page.locator('.about')).toContainText('sha256sum');
+});
+
+test('page text says why and what, without usage steps', async ({ page }) => {
+  await page.goto('/base64-encoder');
+
+  const about = await page.locator('.about').innerText();
+
+  expect(about).toMatch(/^Base64 Encoder\s+For /);
+  expect(about).not.toMatch(/Type or paste|press Run|Paste |Enter |Choose /);
 });
 
 test('wide screens list every tool in a sidebar, with this one marked', async ({ page }) => {
