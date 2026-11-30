@@ -216,7 +216,7 @@ pages:
     # A fresh UUID is ready as the page opens.
     autorun: true
     about:
-      - A new random version 4 UUID is ready when the page opens. Press v4 or v7 for another. Both are made from your browser's cryptographic random number generator.
+      - Both versions are made from your browser's cryptographic random number generator.
       - "Version 4 is random apart from a few fixed bits that mark the version, about 122 bits of chance in all. It says nothing about when or where it was made, so it suits identifiers that shouldn't reveal anything, and any system that only needs them to be unique."
       - "Version 7, standardised in RFC 9562, starts with the time in milliseconds and fills the rest with random bits. Newer ones sort after older ones, which suits database keys: new rows land at the end of an index instead of scattered through it, and you can sort records by creation without a separate column. The cost is that anyone holding one can read when it was made."
       - "Neither is a password or secret: use them to name things, not to grant access."
