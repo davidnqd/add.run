@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import yaml from 'js-yaml';
 import { calculators } from '../src/lib/calculators/index.js';
 import { VALIDATORS } from '../src/lib/tools/schema.js';
-import { canonicalUrl, findPage, modePath, opened } from '../src/router.js';
+import { canonicalUrl, findPage, headTitle, modePath, opened } from '../src/router.js';
 import { reuseTarget, rowsFor, startingValues, takesQuery } from '../src/form.js';
 import { pageHtml, sitemap } from '../build/pages.js';
 
@@ -115,6 +115,31 @@ test('each address gets its own title and escaped description', () => {
 });
 
 const shown = pages.filter((page) => !page.canonical);
+
+// Ranges common SEO audit tools ask for; search engines may still shorten what they show.
+test('every search title is 50 to 60 characters', () => {
+  const all = shown;
+
+  const outside = all.map((page) => [page.path, headTitle(page).length]).filter(([, length]) => length < 50 || length > 60);
+
+  assert.deepEqual(outside, []);
+});
+
+test('every description is 140 to 160 characters', () => {
+  const all = shown;
+
+  const outside = all.map((page) => [page.path, page.description.length]).filter(([, length]) => length < 140 || length > 160);
+
+  assert.deepEqual(outside, []);
+});
+
+test('every search title is unique', () => {
+  const all = shown;
+
+  const titles = new Set(all.map(headTitle));
+
+  assert.equal(titles.size, all.length);
+});
 
 test('every page has its own title and description', () => {
   const all = shown;

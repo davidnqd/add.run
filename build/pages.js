@@ -5,7 +5,7 @@ import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { About } from '../src/lib/about.js';
 import { Sidebar } from '../src/lib/sidebar.js';
-import { canonicalUrl, findPage, SITE } from '../src/router.js';
+import { canonicalUrl, findPage, headTitle, SITE } from '../src/router.js';
 
 const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
@@ -16,7 +16,7 @@ const preview = (page, name) => Object.entries({
 }).map(([property, content]) => `<meta property="${property}" content="${escape(content)}">`).join('\n  ');
 
 export function pageHtml(template, page, pages, sections) {
-  const name = page.path === '/' ? page.title : `${page.title} - add.run`;
+  const name = headTitle(page);
   const side = sections && !page.home ? renderToString(h(Sidebar, { sections, current: page.canonical ?? page.path })) : '';
   const body = side + renderToString(h('main', { class: 'prerender' }, h(About, { pages, page })));
   return template

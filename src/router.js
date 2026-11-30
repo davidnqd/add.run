@@ -13,6 +13,8 @@ export function modePath(pages, calculator, mode) {
 }
 
 export const SITE = 'https://add.run';
+// The title in the browser tab and in search results. The heading on the page stays short.
+export const headTitle = (page) => page.headTitle ?? (page.home ? page.title : `${page.title} - add.run`);
 // The one address search engines should keep for what a page shows.
 export const canonicalUrl = (page) => SITE + (page.canonical ?? page.path);
 

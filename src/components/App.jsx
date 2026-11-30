@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { registerSW } from 'virtual:pwa-register';
 import routes from '../routes.yml';
-import { canonicalUrl, findPage, inAppLink, modePath, opened } from '../router.js';
+import { canonicalUrl, findPage, headTitle, inAppLink, modePath, opened } from '../router.js';
 import { calculators } from '../lib/calculators/index.js';
 import { Calculator } from './Calculator.jsx';
 import { Home } from './Home.jsx';
@@ -82,7 +82,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    document.title = page.home ? page.title : `${page.title} - add.run`;
+    document.title = headTitle(page);
     document.querySelector('meta[name="description"]')?.setAttribute('content', page.description);
     document.querySelector('link[rel="canonical"]')?.setAttribute('href', canonicalUrl(page));
   }, [page.path]);

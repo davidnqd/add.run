@@ -2,11 +2,13 @@
 // shows the same thing, so it is plain `h` calls that both can load.
 import { h } from 'preact';
 
+// Why running locally matters, then what each calculator keeps.
+const LOCAL = 'What you type and the files you choose are worked on here and never sent to a server, so there is nothing to log or track, and results are instant because nothing waits on a round trip.';
 const NOTES = {
-  date: 'Runs in your browser. Results are kept in this browser’s history until you clear it.',
-  number: 'Runs in your browser. Results are kept in this browser’s history until you clear it.',
-  string: 'Runs in your browser. What you type is not saved.',
-  data: 'Runs in your browser. What you type is not saved.',
+  date: `${LOCAL} Results are kept in this browser’s history until you clear it.`,
+  number: `${LOCAL} Results are kept in this browser’s history until you clear it.`,
+  string: `${LOCAL} Nothing you type is saved.`,
+  data: `${LOCAL} Nothing you type is saved.`,
 };
 
 
@@ -23,6 +25,6 @@ export function About({ pages, page }) {
   return h('div', { class: 'about' },
     home ? homeIntro(page) : [h('h1', { key: 'h1' }, page.title), ...page.about.map((text) => h('p', { key: text }, text))],
     page.example && h('p', { class: 'example' }, `Example: ${page.example.text}`),
-    !home && h('p', { class: 'note' }, NOTES[page.calculator]),
+    !home && h('p', { class: 'note' }, h('strong', null, 'Runs 100% in your browser.'), ' ', NOTES[page.calculator]),
     home && links(pages.filter((other) => other.calculator && !other.canonical)));
 }

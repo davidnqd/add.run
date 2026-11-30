@@ -3,14 +3,16 @@
 pages:
   - path: /
     title: 'add.run: browser tools for dates, numbers, text and data'
-    description: Free tools for timestamps, units, encoding, hashes, JSON and YAML that run in your browser.
+    headTitle: "add.run: Free Online Tools for Dates, Numbers, Text and Data"
+    description: "Free tools that run in your browser: convert timestamps and time zones, calculate, encode Base64, hash files, generate UUIDs, and convert JSON, YAML and CSV."
     subtitle: Free tools that run in your browser
     details: >-
       add.run is a free set of small tools for everyday jobs with dates, numbers, text and data. Convert Unix timestamps and time zones, count the days between two dates or read a cron expression. Use a scientific calculator, switch between decimal, hex and binary, convert units and colors, or check a color pair against the WCAG contrast levels. Encode and decode Base64, URLs and hex, generate UUIDs and hashes, compare two pieces of text, and convert or validate JSON, YAML and CSV. The work happens in your browser, so there is no account to create and nothing to upload. Date and number results can be kept as history on your device, while text and documents are not saved. Results appear as you type, every tool has its own address you can bookmark or share, and you can install add.run on a phone or computer like an app. The source code is open under the AGPL license.
     home: true
   - path: /date
     title: Date Calculator
-    description: Convert times, add and compare dates, count down and read cron schedules.
+    headTitle: "Date Calculator: Timestamps, Date Math and Cron - add.run"
+    description: "Convert Unix timestamps and time zones, add days or business days to a date, count the days between dates, find an age, count down, and read cron schedules."
     calculator: date
     about:
       - "Used when planning, scheduling and debugging: reading timestamps in logs, counting the days to a deadline, working out ages and countdowns, and checking when a cron job will run."
@@ -18,7 +20,8 @@ pages:
 
   - path: /number
     title: Number Calculator
-    description: A scientific calculator with number bases, units and colors.
+    headTitle: "Number Calculator: Scientific, Bases, Units - add.run"
+    description: "A scientific calculator with history, plus decimal, hex, octal and binary conversion, unit conversion, color formats and a WCAG contrast check in one place."
     calculator: number
     about:
       - "Used in everyday arithmetic, in code that works with hexadecimal and binary, and in design work with units, colors and accessible contrast."
@@ -26,7 +29,8 @@ pages:
 
   - path: /string
     title: String Tools
-    description: Encode, hash and compare text, and generate UUIDs, in your browser.
+    headTitle: "String Tools: Encode, Hash, HMAC and UUIDs - add.run"
+    description: "Encode and decode Base64, URL, hex and binary, hash text and files with MD5 or SHA, sign with HMAC, generate UUIDs, count words and compare text, privately."
     calculator: string
     about:
       - "Used in programming and web work: reading encoded strings, checking file hashes, signing webhooks, generating IDs, counting words and renaming identifiers."
@@ -34,7 +38,8 @@ pages:
 
   - path: /data
     title: Data Tools
-    description: Convert JSON, YAML and CSV, validate against a schema and run scripts over data.
+    headTitle: "Data Tools: Convert JSON, YAML and CSV, Validate - add.run"
+    description: "Convert between JSON, YAML and CSV, validate JSON or YAML against a JSON Schema, and run your own JavaScript over a document, all inside your web browser."
     calculator: data
     about:
       - "Used with configuration files, API responses and spreadsheet exports: turning one format into another, checking documents against a schema, and quick scripted changes."
@@ -42,7 +47,8 @@ pages:
 
   - path: /timestamp
     title: Unix Timestamp Converter
-    description: Convert Unix timestamps and ISO 8601 dates between time zones.
+    headTitle: "Unix Timestamp Converter with Time Zones - add.run"
+    description: "Convert Unix timestamps in seconds or milliseconds to readable dates and ISO 8601 in any time zone and locale, or turn a date and time back into a timestamp."
     calculator: date
     mode: convert
     # The current time, converted, is ready as the page opens.
@@ -53,7 +59,8 @@ pages:
 
   - path: /date-math
     title: Add Days to a Date
-    description: Add or subtract days, weeks or business days from a date and time.
+    headTitle: "Add Days to a Date: Days, Weeks, Business Days - add.run"
+    description: "Find the date a number of days, weeks or business days after or before another date and time, in any time zone, shown as a date, ISO 8601 or Unix time."
     calculator: date
     mode: add
     about:
@@ -65,7 +72,8 @@ pages:
       gives: [Date, '2026-11-30']
   - path: /days-between
     title: Days Between Dates
-    description: Count the days, weeks and business days between two dates.
+    headTitle: "Days Between Dates Calculator, Business Days - add.run"
+    description: "Count the days between two dates, with full weeks, business days and the span in years, months and days, for notice periods, projects and invoice periods."
     calculator: date
     mode: difference
     about:
@@ -77,7 +85,8 @@ pages:
       gives: [Days, 30]
   - path: /age-calculator
     title: Age Calculator
-    description: Work out an age in years from a birthday.
+    headTitle: "Age Calculator: How Old Someone Is Today - add.run"
+    description: "Work out an age in whole years from a date of birth, for forms, age limits and eligibility rules, with today taken in the time zone you choose to use."
     calculator: date
     mode: age
     about:
@@ -86,7 +95,8 @@ pages:
 
   - path: /countdown
     title: Countdown Timer to a Date
-    description: See the time left until a date and time, in any time zone.
+    headTitle: "Countdown Timer to a Date and Time Online - add.run"
+    description: "Count down the days, hours, minutes and seconds to any date and time in any time zone, updating live, and share a link that opens the countdown still running."
     calculator: date
     mode: countdown
     about:
@@ -95,7 +105,8 @@ pages:
 
   - path: /cron
     title: Cron Expression Explainer
-    description: Read a cron schedule in plain English and list its next runs.
+    headTitle: "Cron Expression Explainer and Next Run Times - add.run"
+    description: "Read a five-field cron expression in plain English and list its next five run times in any time zone, as readable dates, ISO 8601 or Unix timestamps."
     calculator: date
     mode: cron
     about:
@@ -104,7 +115,8 @@ pages:
 
   - path: /calculator
     title: Scientific Calculator
-    description: A scientific calculator with history, in degrees or radians.
+    headTitle: "Scientific Calculator Online with History - add.run"
+    description: "A free scientific calculator with brackets, powers, percentages, roots, logarithms and trigonometry in degrees or radians, with earlier results kept as history."
     calculator: number
     mode: keypad
     about:
@@ -116,7 +128,8 @@ pages:
       gives: [Result, '14']
   - path: /number-base-converter
     title: Binary, Hex, Octal and Decimal Converter
-    description: Convert whole numbers between decimal, hexadecimal, octal and binary.
+    headTitle: "Binary, Hex, Octal and Decimal Converter - add.run"
+    description: "Convert whole numbers of any size between decimal, hexadecimal, octal and binary at once, with 0x prefixes and underscores between the digits accepted."
     calculator: number
     mode: base
     about:
@@ -128,7 +141,8 @@ pages:
       gives: [Hex, ff]
   - path: /unit-converter
     title: Unit Converter
-    description: Convert length, data size, CSS px and rem, and temperature.
+    headTitle: "Unit Converter: Length, Data Size, Temperature - add.run"
+    description: "Convert metric and imperial lengths, decimal and binary data sizes such as GB and GiB, CSS pixels and rem, and temperatures in Celsius, Fahrenheit and Kelvin."
     calculator: number
     mode: units
     about:
@@ -140,7 +154,8 @@ pages:
       gives: [cm, '2.54']
   - path: /color-converter
     title: 'Color Converter: HEX, RGB, HSL, OKLCH'
-    description: Convert a color between HEX, RGB, HSL and OKLCH.
+    headTitle: "Color Converter: HEX, RGB, HSL and OKLCH - add.run"
+    description: "Convert a color between HEX, RGB, HSL and OKLCH in one step, for moving colors between design tools, CSS and code, with every format shown side by side."
     calculator: number
     mode: color
     about:
@@ -152,7 +167,8 @@ pages:
       gives: [RGB, 'rgb(255, 0, 0)']
   - path: /color-contrast
     title: Color Contrast Checker (WCAG)
-    description: Check the contrast ratio of text and background colors against WCAG.
+    headTitle: "Color Contrast Checker for WCAG AA and AAA - add.run"
+    description: "Check the contrast ratio between a text color and a background color, and whether it passes WCAG AA and AAA for normal and large text, before you ship it."
     calculator: number
     mode: contrast
     about:
@@ -164,7 +180,8 @@ pages:
       gives: [Ratio, '21:1']
   - path: /encode-decode
     title: Base64, URL, Hex and Binary Encoder and Decoder
-    description: Encode and decode Base64, URL, hex and binary in your browser.
+    headTitle: "Base64, URL, Hex and Binary Encoder, Decoder - add.run"
+    description: "Encode and decode Base64, URL percent-encoding, hex and binary in one place, from text or a file, with UTF-8 handled correctly so accents and emoji survive."
     calculator: string
     mode: encode
     about:
@@ -176,7 +193,8 @@ pages:
       gives: [Base64, YWJj]
   - path: /hash-generator
     title: Hash Generator (MD5, SHA-1, SHA-256, SHA-512)
-    description: Generate MD5, SHA-1, SHA-256, SHA-384 and SHA-512 hashes of text in your browser.
+    headTitle: "Hash Generator: MD5, SHA-1, SHA-256, SHA-512 - add.run"
+    description: "Generate MD5, SHA-1, SHA-256, SHA-384 and SHA-512 hashes of text or files on your own device, and check a download against its published checksum."
     calculator: string
     mode: hash
     about:
@@ -185,7 +203,8 @@ pages:
 
   - path: /base64-encoder
     title: Base64 Encoder
-    description: Encode text with Base64 in your browser.
+    headTitle: "Base64 Encoder: Text and Files to Base64 - add.run"
+    description: "Encode text or a file to Base64 for data URIs, HTTP Basic credentials and JSON payloads. UTF-8 text such as accents and emoji is handled correctly, privately."
     calculator: string
     mode: encode
     presets:
@@ -199,7 +218,8 @@ pages:
       gives: [Base64, YWJj]
   - path: /base64-decoder
     title: Base64 Decoder
-    description: Decode Base64 into text in your browser.
+    headTitle: "Base64 Decoder: Base64 to Text, URL-Safe Too - add.run"
+    description: "Decode Base64 back into readable text, including the URL-safe variant with - and _, ignoring spaces and line breaks, to see what a token or payload says."
     calculator: string
     mode: encode
     presets:
@@ -213,7 +233,8 @@ pages:
       gives: [Text, abc]
   - path: /url-encoder
     title: URL Encoder and Decoder
-    description: Percent-encode text for a URL, or decode it.
+    headTitle: "URL Encoder and Decoder, Percent-Encoding - add.run"
+    description: "Percent-encode text for links, query strings and form data, or decode an address full of % codes back into readable text, with UTF-8 handled correctly."
     calculator: string
     mode: encode
     presets:
@@ -227,7 +248,8 @@ pages:
       gives: [URL encoded, a%20b%26c]
   - path: /hex-encoder
     title: Text to Hex Converter
-    description: Convert text to hexadecimal and back.
+    headTitle: "Text to Hex Converter and Hex to Text Online - add.run"
+    description: "Turn text or a file into the hexadecimal of its UTF-8 bytes, or decode hex back into text, to inspect hidden characters, encodings and line endings."
     calculator: string
     mode: encode
     presets:
@@ -241,7 +263,8 @@ pages:
       gives: [Hex, '616263']
   - path: /binary-converter
     title: Text to Binary Converter
-    description: Convert text to binary and back.
+    headTitle: "Text to Binary Converter and Binary to Text - add.run"
+    description: "Turn text into the eight bits of each UTF-8 byte, separated by spaces, or decode binary back into text, for learning how computers store text or debugging."
     calculator: string
     mode: encode
     presets:
@@ -255,7 +278,8 @@ pages:
       gives: [Binary, '01000001']
   - path: /generate-uuid
     title: UUID Generator
-    description: Generate version 4 or version 7 UUIDs in your browser.
+    headTitle: "UUID Generator: Random v4 and Time-Ordered v7 - add.run"
+    description: "Generate random version 4 or time-ordered version 7 UUIDs with your browser's cryptographic random generator, ready to copy as soon as the page opens."
     calculator: string
     mode: uuid
     # A fresh UUID is ready as the page opens.
@@ -266,7 +290,8 @@ pages:
 
   - path: /word-counter
     title: Word and Character Counter
-    description: Count the words, characters and lines in text.
+    headTitle: "Word Counter and Character Counter Online - add.run"
+    description: "Count the words, characters and lines in text or a text file, with emoji and accented letters counted as one character each, for essays, posts and forms."
     calculator: string
     mode: count
     about:
@@ -278,7 +303,8 @@ pages:
       gives: [Words, 3]
   - path: /case-converter
     title: camelCase, snake_case and kebab-case Converter
-    description: Change text to camelCase, snake_case or kebab-case.
+    headTitle: "camelCase, snake_case and kebab-case Converter - add.run"
+    description: "Change a phrase or identifier to camelCase, snake_case or kebab-case to match a naming convention for variables, keys, files, URLs and CSS classes."
     calculator: string
     mode: case
     about:
@@ -290,7 +316,8 @@ pages:
       gives: [camelCase, helloWorld]
   - path: /md5-digest
     title: MD5 Hash Generator
-    description: Generate the MD5 hash of text in your browser.
+    headTitle: "MD5 Hash Generator for Text and Files Online - add.run"
+    description: "Generate the MD5 hash of text or a file on your own device and compare it with a published checksum to verify a download. MD5 is not safe for security."
     calculator: string
     mode: hash
     presets:
@@ -301,7 +328,8 @@ pages:
 
   - path: /sha-1-digest
     title: SHA-1 Hash Generator
-    description: Generate the SHA-1 hash of text in your browser.
+    headTitle: "SHA-1 Hash Generator for Text and Files Online - add.run"
+    description: "Generate the SHA-1 hash of text or a file on your own device and compare it with a published checksum. SHA-1 still appears in Git and in older checksums."
     calculator: string
     mode: hash
     presets:
@@ -312,7 +340,8 @@ pages:
 
   - path: /sha-256-digest
     title: SHA-256 Hash Generator
-    description: Generate the SHA-256 hash of text in your browser.
+    headTitle: "SHA-256 Hash Generator and Checksum Checker - add.run"
+    description: "Generate the SHA-256 hash of text or a file on your own device and check a download against its published checksum. Nothing is uploaded, up to 200 MB."
     calculator: string
     mode: hash
     presets:
@@ -323,7 +352,8 @@ pages:
 
   - path: /sha-384-digest
     title: SHA-384 Hash Generator
-    description: Generate the SHA-384 hash of text in your browser.
+    headTitle: "SHA-384 Hash Generator and Checksum Checker - add.run"
+    description: "Generate the SHA-384 hash of text or a file on your own device and check it against a published checksum. Used in TLS certificates and web script checks."
     calculator: string
     mode: hash
     presets:
@@ -334,7 +364,8 @@ pages:
 
   - path: /sha-512-digest
     title: SHA-512 Hash Generator
-    description: Generate the SHA-512 hash of text in your browser.
+    headTitle: "SHA-512 Hash Generator and Checksum Checker - add.run"
+    description: "Generate the SHA-512 hash of text or a file on your own device and check a download against its published checksum, as many Linux distributions publish."
     calculator: string
     mode: hash
     presets:
@@ -345,7 +376,8 @@ pages:
 
   - path: /hmac-generator
     title: HMAC Generator (SHA-256, SHA-1, SHA-512)
-    description: Generate an HMAC of a message with a secret key, in your browser.
+    headTitle: "HMAC Generator: SHA-256, SHA-1 and SHA-512 - add.run"
+    description: "Generate an HMAC signature of a message with a secret key using SHA-256, SHA-1, SHA-384 or SHA-512, in hex or Base64, to check webhooks and sign API calls."
     calculator: string
     mode: hmac
     about:
@@ -357,7 +389,8 @@ pages:
       gives: [HMAC-SHA-256, 5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843]
   - path: /find-and-replace
     title: Find and Replace Text
-    description: Find and replace in text, as plain text or a regular expression.
+    headTitle: "Find and Replace Text Online, Regular Expressions - add.run"
+    description: "Find and replace in text or a file, as plain text or with regular expressions and $1 groups, matching capitals or ignoring them, for quick bulk edits."
     calculator: string
     mode: replace
     about:
@@ -369,7 +402,8 @@ pages:
       gives: [3 replaced, bonono]
   - path: /text-diff
     title: Compare Two Texts (Diff)
-    description: Compare two texts line by line.
+    headTitle: "Compare Two Texts Online: Line by Line Diff - add.run"
+    description: "Compare two versions of a text, configuration file or code line by line, with removed lines marked by a minus, added lines by a plus, and the changes counted."
     calculator: string
     mode: diff
     about:
@@ -378,7 +412,8 @@ pages:
 
   - path: /data-converter
     title: JSON, YAML and CSV Converter
-    description: Convert between JSON, YAML and CSV in your browser.
+    headTitle: "JSON, YAML and CSV Converter Online, Both Ways - add.run"
+    description: "Convert between JSON, YAML and CSV in any direction, with JSON indented or compact and JSON5 comments accepted, for configuration files, APIs and spreadsheets."
     calculator: data
     mode: convert
     about:
@@ -387,7 +422,8 @@ pages:
 
   - path: /json-to-yaml
     title: JSON to YAML Converter
-    description: Convert JSON to YAML in your browser.
+    headTitle: "JSON to YAML Converter Online for Config Files - add.run"
+    description: "Convert JSON to YAML for Kubernetes, build pipelines and other configuration, keeping every value and type, with JSON5 comments and trailing commas accepted."
     calculator: data
     mode: convert
     presets:
@@ -399,7 +435,8 @@ pages:
 
   - path: /yaml-to-json
     title: YAML to JSON Converter
-    description: Convert YAML to JSON in your browser.
+    headTitle: "YAML to JSON Converter Online, Compact or Indented - add.run"
+    description: "Convert YAML configuration to JSON for tools and APIs that only accept JSON, as compact single-line JSON or indented for reading, with comments dropped."
     calculator: data
     mode: convert
     presets:
@@ -412,7 +449,8 @@ pages:
 
   - path: /csv-to-json
     title: CSV to JSON Converter
-    description: Convert CSV with a header row to JSON.
+    headTitle: "CSV to JSON Converter Online with a Header Row - add.run"
+    description: "Convert a CSV file or spreadsheet export with a header row into a JSON list of objects, one for each row, keyed by the column names, ready for a program or API."
     calculator: data
     mode: convert
     presets:
@@ -424,7 +462,8 @@ pages:
 
   - path: /schema-validator
     title: JSON Schema Validator for JSON and YAML
-    description: Validate a JSON or YAML document against a JSON Schema.
+    headTitle: "JSON Schema Validator for JSON and YAML Online - add.run"
+    description: "Validate a JSON or YAML document against a JSON Schema and list every error with its path, using a pasted schema or the document's own $schema address."
     calculator: data
     mode: validate
     about:
@@ -433,7 +472,8 @@ pages:
 
   - path: /javascript-runner
     title: Run JavaScript on JSON or YAML
-    description: Run your own JavaScript over JSON or YAML in a sandbox.
+    headTitle: "Run JavaScript on JSON or YAML in a Sandbox - add.run"
+    description: "Run your own JavaScript over a JSON or YAML document in a sandboxed frame, with the document as input and console output listed, for quick one-off data jobs."
     calculator: data
     mode: script
     about:

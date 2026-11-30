@@ -960,9 +960,21 @@ main[data-calculator] {
   margin: 0.4rem 0;
 }
 
-.about .note,
 .about .example {
   color: var(--muted);
+}
+
+/* Privacy and speed, set apart so it isn't missed. */
+.about .note {
+  padding: 0.5rem 0.7rem;
+  color: var(--text);
+  background-color: var(--selected);
+  border-left: 4px solid var(--accent);
+  border-radius: 0.4rem;
+}
+
+.about .note strong {
+  color: var(--selected-text);
 }
 
 .about .links {
