@@ -228,6 +228,21 @@ test('each mode lists only its own results', async ({ page }) => {
   await expect(entries(page).first()).toContainText('UUID v4');
 });
 
+test('Copy still works where the browser offers no clipboard access', async ({ page }) => {
+  // As on a plain http address.
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { value: undefined }); });
+  await page.goto('/generate-uuid');
+  const shown = (await entries(page).last().innerText()).match(UUID_V4)[0];
+
+  await entries(page).last().getByRole('button', { name: 'Copy' }).click();
+
+  await expect(page.locator('#snackbar')).toHaveText('Output copied to clipboard!');
+  await page.goto('/string');
+  await page.getByRole('textbox', { name: 'Text' }).click();
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+v' : 'Control+v');
+  await expect(page.getByRole('textbox', { name: 'Text' })).toHaveValue(shown);
+});
+
 test('other String pages do not run as they open', async ({ page }) => {
   const address = '/sha-256-digest';
 
