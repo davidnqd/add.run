@@ -353,6 +353,17 @@ test('the Hash mode shows the hash as you type, and one tap changes algorithm', 
   await expect(page.locator('.operations button[value="SHA-256"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('without secure-page hashing, SHA explains itself instead of failing', async ({ page }) => {
+  // As over plain http on a local network.
+  await page.addInitScript(() => { Object.defineProperty(crypto, 'subtle', { value: undefined }); });
+  await page.goto('/sha-256-digest');
+
+  await page.getByRole('textbox', { name: 'Text' }).fill('abc');
+
+  await expect(entries(page).last()).toContainText('only allows SHA hashing on secure pages', { timeout: 5000 });
+  await expect(entries(page).last()).not.toContainText('undefined');
+});
+
 test('one tap encodes or decodes the text', async ({ page }) => {
   await page.goto('/encode-decode');
   await page.getByRole('textbox', { name: 'Text' }).fill('YWJj');
