@@ -398,20 +398,19 @@ test('the editor actions sit under the editor', async ({ page }) => {
   await expect(page.locator('.menu').getByRole('button', { name: 'Clear input' })).toHaveCount(0);
 });
 
-test('Clear history sits beside Run and asks first', async ({ page }) => {
+test('Clear history sits beside Run and clears at once', async ({ page }) => {
   await page.goto('/calculator');
   const clear = page.getByRole('button', { name: 'Clear history' });
   await expect(clear).toBeDisabled();
   await page.locator('#field-expression').fill('1+1');
   await run(page);
+  let asked = false;
+  page.on('dialog', (dialog) => { asked = true; dialog.dismiss(); });
 
-  page.once('dialog', (dialog) => dialog.dismiss());
-  await clear.click();
-  await expect(entries(page)).toHaveCount(1);
-  page.once('dialog', (dialog) => dialog.accept());
   await clear.click();
 
   await expect(entries(page)).toHaveCount(0);
+  expect(asked).toBe(false);
   const [a, b] = await Promise.all([clear.boundingBox(), page.getByRole('button', { name: 'Run', exact: true }).boundingBox()]);
   expect(b.x - (a.x + a.width)).toBeLessThan(16);
 });

@@ -246,10 +246,6 @@ export function Calculator({ calculator, page, query, onMode }) {
     else rows.push([item]);
     return rows;
   }, []);
-  // Clearing can't be undone, and the icon sits beside Run, so it asks first.
-  const confirmClear = () => {
-    if (window.confirm('Clear all results in this calculator?')) clearHistory();
-  };
 
   const menu = (
     <>
@@ -304,7 +300,7 @@ export function Calculator({ calculator, page, query, onMode }) {
         mode={mode.short}
         menu={menu}
         form={formId}
-        onClear={entries.length ? confirmClear : null}
+        onClear={entries.length ? clearHistory : null}
         menuOpen={menuOpen}
         setMenuOpen={setMenuOpen}
       />
