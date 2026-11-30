@@ -10,7 +10,7 @@ export const SearchButton = () => (
 );
 
 // The controls, gathered at the bottom right. `menu` is shown above the mode button.
-export function Bar({ title, mode, menu, form, menuOpen, setMenuOpen }) {
+export function Bar({ title, mode, menu, form, onClear, menuOpen, setMenuOpen }) {
   const area = useRef(null);
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -40,6 +40,11 @@ export function Bar({ title, mode, menu, form, menuOpen, setMenuOpen }) {
         </button>
       )}
       <SearchButton />
+      {form && (
+        <button type="button" class="round" aria-label="Clear history" title="Clear history" disabled={!onClear} onClick={onClear}>
+          <Icon><path d="M4 7h16" /><path d="M10 11v6m4-6v6" /><path d="M6 7l1 13h10l1-13" /><path d="M9 7V4h6v3" /></Icon>
+        </button>
+      )}
       {form && <button type="submit" form={form} class="round run" aria-label="Run" title="Run">▶</button>}
       {menu && menuOpen && <div class="menu" role="group" aria-label="Mode and options">{menu}</div>}
     </nav>

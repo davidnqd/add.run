@@ -246,9 +246,9 @@ export function Calculator({ calculator, page, query, onMode }) {
     else rows.push([item]);
     return rows;
   }, []);
-  const act = (action) => () => {
-    setMenuOpen(false);
-    action();
+  // Clearing can't be undone, and the icon sits beside Run, so it asks first.
+  const confirmClear = () => {
+    if (window.confirm('Clear all results in this calculator?')) clearHistory();
   };
 
   const menu = (
@@ -259,12 +259,6 @@ export function Calculator({ calculator, page, query, onMode }) {
         </button>
       ))}
       {mode.fields.some((f) => f.menu) && <div class="options">{mode.fields.filter((f) => f.menu).map(field)}</div>}
-      <div class="menu-actions">
-        {code.length > 0 && <button type="button" onClick={act(() => editor()?.search())}>Find &amp; replace</button>}
-        {formattable && <button type="button" onClick={act(format)}>Format</button>}
-        {code.length > 0 && <button type="button" onClick={act(() => change(code.at(-1).id, '', true))}>Clear input</button>}
-        <button type="button" onClick={act(clearHistory)}>Clear history</button>
-      </div>
     </>
   );
 
@@ -289,17 +283,28 @@ export function Calculator({ calculator, page, query, onMode }) {
         })}
       </ol>
       <form id={formId} key={mode.id} class="inputs" onSubmit={submit} onKeyDown={keys}>
-        {inRows(mode.fields.filter((item) => !item.menu)).map((row) => (row.length === 1 ? field(row[0]) : (
-          <div key={row[0].row} class="side-by-side">
-            {row.map((item) => <div key={item.id}>{field(item)}</div>)}
-          </div>
-        )))}
+        {inRows(mode.fields.filter((item) => !item.menu)).map((row) => [
+          row.length === 1 ? field(row[0]) : (
+            <div key={row[0].row} class="side-by-side">
+              {row.map((item) => <div key={item.id}>{field(item)}</div>)}
+            </div>
+          ),
+          // The editor's own actions sit under it.
+          row.includes(code.at(-1)) && (
+            <div key="editor-actions" class="editor-actions">
+              <button type="button" onClick={() => editor()?.search()}>Find &amp; replace</button>
+              {formattable && <button type="button" onClick={format}>Format</button>}
+              <button type="button" onClick={() => change(code.at(-1).id, '', true)}>Clear input</button>
+            </div>
+          ),
+        ])}
       </form>
       <Bar
         title={calculator.name}
         mode={mode.short}
         menu={menu}
         form={formId}
+        onClear={entries.length ? confirmClear : null}
         menuOpen={menuOpen}
         setMenuOpen={setMenuOpen}
       />

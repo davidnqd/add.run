@@ -386,6 +386,36 @@ test('the converter formats are on the screen, not in the menu', async ({ page }
   expect(await page.locator('.inputs').evaluate((form) => form.scrollWidth - form.clientWidth)).toBe(0);
 });
 
+test('the editor actions sit under the editor', async ({ page }) => {
+  await page.goto('/data-converter');
+  await editor(page).click();
+  await page.keyboard.type('{a: 1}');
+
+  await page.locator('.inputs').getByRole('button', { name: 'Clear input' }).click();
+
+  await expect.poll(() => text(page)).toBe('');
+  await page.locator('.round.mode').click();
+  await expect(page.locator('.menu').getByRole('button', { name: 'Clear input' })).toHaveCount(0);
+});
+
+test('Clear history sits beside Run and asks first', async ({ page }) => {
+  await page.goto('/calculator');
+  const clear = page.getByRole('button', { name: 'Clear history' });
+  await expect(clear).toBeDisabled();
+  await page.locator('#field-expression').fill('1+1');
+  await run(page);
+
+  page.once('dialog', (dialog) => dialog.dismiss());
+  await clear.click();
+  await expect(entries(page)).toHaveCount(1);
+  page.once('dialog', (dialog) => dialog.accept());
+  await clear.click();
+
+  await expect(entries(page)).toHaveCount(0);
+  const [a, b] = await Promise.all([clear.boundingBox(), page.getByRole('button', { name: 'Run', exact: true }).boundingBox()]);
+  expect(b.x - (a.x + a.width)).toBeLessThan(16);
+});
+
 test('search opens a tool by name', async ({ page, isMobile }) => {
   await page.goto('/');
   if (isMobile) await page.getByRole('button', { name: 'Search tools' }).click();

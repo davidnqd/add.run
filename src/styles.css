@@ -789,16 +789,21 @@ main[data-calculator] {
   font-weight: bold;
 }
 
-.menu-actions {
+.editor-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
+  margin-top: 0.4rem;
 }
 
-.menu-actions button {
+.editor-actions button {
   flex: 1 1 auto;
   padding: 0 0.6rem;
   font-size: 0.85rem;
+}
+
+.bar .round:disabled {
+  opacity: 0.4;
 }
 
 /* The best match sits at the bottom, next to the search box. */
@@ -903,8 +908,9 @@ main[data-calculator] {
   }
 }
 
-/* Too narrow for the name: it stays readable to screen readers. */
-@media (max-width: 389px) {
+/* Phones have no room for the name beside six controls; the page heading names the tool.
+   It stays readable to screen readers. */
+@media (max-width: 479px) {
   .bar .name {
     position: absolute;
     width: 1px;
