@@ -349,15 +349,28 @@ test('a shared countdown opens running', async ({ page, browser, baseURL }) => {
   await other.close();
 });
 
-test('the countdown time zone sits beside Until', async ({ page }) => {
-  await page.goto('/countdown');
+for (const [address, field] of [['/countdown', 'target'], ['/timestamp', 'value']]) {
+  test(`the time zone sits beside the time on ${address}`, async ({ page }) => {
+    await page.goto(address);
 
-  const until = await page.locator('#field-target').boundingBox();
-  const zone = await page.locator('#field-zone').boundingBox();
+    const time = await page.locator(`#field-${field}`).boundingBox();
+    const zone = await page.locator('#field-zone').boundingBox();
 
-  expect(Math.abs(until.y - zone.y)).toBeLessThan(4);
-  expect(zone.x).toBeGreaterThanOrEqual(until.x + until.width);
-  expect(await page.locator('.inputs').evaluate((form) => form.scrollWidth - form.clientWidth)).toBe(0);
+    expect(Math.abs(time.y - zone.y)).toBeLessThan(4);
+    expect(zone.x).toBeGreaterThanOrEqual(time.x + time.width);
+    expect(await page.locator('.inputs').evaluate((form) => form.scrollWidth - form.clientWidth)).toBe(0);
+  });
+}
+
+test('the timestamp converter starts at the current Unix time', async ({ page }) => {
+  const before = Math.floor(Date.now() / 1000);
+  await page.goto('/timestamp');
+
+  const shown = Number(await page.locator('#field-value').inputValue());
+
+  expect(shown).toBeGreaterThanOrEqual(before - 5);
+  expect(shown).toBeLessThanOrEqual(Math.floor(Date.now() / 1000) + 5);
+  await expect(page.locator('#field-value')).not.toHaveAttribute('placeholder', /./);
 });
 
 test('search opens a tool by name', async ({ page, isMobile }) => {

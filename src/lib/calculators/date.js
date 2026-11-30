@@ -25,8 +25,9 @@ export const date = {
       short: 'Convert',
       label: 'Convert a time',
       fields: [
-        { id: 'value', label: 'Time (empty means now)', optional: true, placeholder: '1700000000 or 2026-11-29T12:00' },
-        zoneField(),
+        // Starts at the current Unix time. Empty still means now.
+        { id: 'value', label: 'Time', optional: true, value: () => String(Math.floor(Date.now() / 1000)), row: 'time' },
+        { ...zoneField(), row: 'time' },
         { id: 'locale', label: 'Locale (optional)', optional: true, placeholder: 'en-GB, fr-FR, ja-JP' },
       ],
       run({ value, zone, locale }, { now = new Date() } = {}) {

@@ -38,7 +38,7 @@ pages:
     calculator: date
     mode: convert
     about:
-      - Enter a Unix timestamp or a date and time to see it as ISO 8601, Unix seconds, Unix milliseconds and readable text. Leave it empty for the current time.
+      - Enter a Unix timestamp such as 1700000000, or a date and time such as 2026-11-29T12:00, to see it as ISO 8601, Unix seconds, Unix milliseconds and readable text. It starts at the current time as a Unix timestamp, and an empty box also means now.
       - Pick a time zone to read the input and show the result in it. An optional locale such as en-GB or ja-JP changes how the readable form is written.
   - path: /date-math
     title: Add Days to a Date
