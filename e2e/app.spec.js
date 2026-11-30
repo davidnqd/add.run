@@ -181,12 +181,34 @@ test('the home page keeps the copyright, tip jar and search on one line', async 
   expect(search.x - (cup.x + cup.width)).toBeLessThan(24);
 });
 
-test('the UUID generator address makes a version 4 UUID on Run', async ({ page }) => {
+const UUID_V4 = /[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}/;
+
+test('the UUID generator shows a version 4 UUID as it opens', async ({ page }) => {
+  const address = '/generate-uuid';
+
+  await page.goto(address);
+
+  await expect(entries(page)).toHaveCount(1);
+  await expect(entries(page).last()).toContainText(UUID_V4);
+});
+
+test('Run on the UUID generator makes a different one', async ({ page }) => {
   await page.goto('/generate-uuid');
+  const first = (await entries(page).last().innerText()).match(UUID_V4)[0];
 
   await run(page);
 
-  await expect(entries(page).last()).toContainText(/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}/);
+  await expect(entries(page).last()).toContainText(UUID_V4);
+  expect((await entries(page).last().innerText()).match(UUID_V4)[0]).not.toBe(first);
+});
+
+test('other String pages do not run as they open', async ({ page }) => {
+  const address = '/sha-256-digest';
+
+  await page.goto(address);
+
+  await expect(page.locator('.about')).toBeVisible();
+  await expect(entries(page)).toHaveCount(0);
 });
 
 test('the address and heading follow the mode', async ({ page }) => {

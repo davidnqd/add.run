@@ -215,8 +215,10 @@ pages:
     mode: quick
     presets:
       operation: uuid-v4
+    # A fresh UUID is ready as the page opens.
+    autorun: true
     about:
-      - Press v4 for a random UUID, or v7 for one that starts with the current time, so newer ones sort after older ones. No text is needed.
+      - A new random version 4 UUID is ready when the page opens. Press v4 for another, or v7 for one that starts with the current time, so newer ones sort after older ones. No text is needed.
   - path: /word-counter
     title: Word and Character Counter
     description: Count the words, characters and lines in text.

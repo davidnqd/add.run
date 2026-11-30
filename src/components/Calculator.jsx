@@ -120,7 +120,8 @@ export function Calculator({ calculator, page, query, onMode }) {
   }, [state]);
   useEffect(() => {
     // A ?q= link fills the first field and runs, without saving to history. So does a shared mode.
-    if ((query && takesQuery(mode)) || state.opened) run(values);
+    // A page can also run once as it opens, such as the UUID generator.
+    if ((query && takesQuery(mode)) || state.opened || page.autorun) run(values);
     // \`history\` here is the results history, so the browser's is named in full.
     if (state.opened) window.history.replaceState(null, '', location.pathname + location.search);
     return stop;
