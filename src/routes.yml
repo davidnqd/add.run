@@ -162,7 +162,7 @@ pages:
     about:
       - Type or paste text, then tap an algorithm to see its hash, written in hexadecimal. The text is read as UTF-8.
       - Use SHA-256 or stronger for anything new. MD5 and SHA-1 are only for comparing with existing checksums. A fast hash like these is not suitable for storing passwords.
-      - "Common use: verifying a download. Many sites publish a file's checksum next to the download; if the file's own hash is the same, the file arrived intact. This page hashes text for now. For a file, run shasum -a 256 file on a Mac, sha256sum file on Linux or Get-FileHash file in Windows PowerShell, and compare the result with the published one."
+      - "Common use: verifying a download. Many sites publish a file's checksum next to the download; if the file's own hash is the same, the file arrived intact. Choose the file with the clip button, or drop it on the page, then paste the published checksum to check it. The file is read on your device and never uploaded. For files over 200 MB, run shasum -a 256 file on a Mac, sha256sum file on Linux or Get-FileHash file in Windows PowerShell instead."
   - path: /base64-encoder
     title: Base64 Encoder
     description: Encode text with Base64 in your browser.
@@ -273,7 +273,7 @@ pages:
     about:
       - Type or paste text to see its MD5 hash, written in hexadecimal. The text is read as UTF-8.
       - MD5 is broken for security. Use it only to compare with an existing checksum.
-      - "Common use: verifying a download. Many sites publish a file's MD5 checksum next to the download; if the file's own hash is the same, the file arrived intact. This page hashes text for now. For a file, run md5 file on a Mac, md5sum file on Linux or Get-FileHash file -Algorithm MD5 in Windows PowerShell, and compare the result with the published one."
+      - "Common use: verifying a download. Many sites publish a file's MD5 checksum next to the download; if the file's own hash is the same, the file arrived intact. Choose the file with the clip button, or drop it on the page, then paste the published checksum to check it. The file is read on your device and never uploaded. For files over 200 MB, run md5 file on a Mac, md5sum file on Linux or Get-FileHash file -Algorithm MD5 in Windows PowerShell instead."
   - path: /sha-1-digest
     title: SHA-1 Hash Generator
     description: Generate the SHA-1 hash of text in your browser.
@@ -284,7 +284,7 @@ pages:
     about:
       - Type or paste text to see its SHA-1 hash, written in hexadecimal. The text is read as UTF-8.
       - SHA-1 is no longer safe for signatures. Use SHA-256 or stronger for anything new.
-      - "Common use: verifying a download. Many sites publish a file's SHA-1 checksum next to the download; if the file's own hash is the same, the file arrived intact. This page hashes text for now. For a file, run shasum -a 1 file on a Mac, sha1sum file on Linux or Get-FileHash file -Algorithm SHA1 in Windows PowerShell, and compare the result with the published one."
+      - "Common use: verifying a download. Many sites publish a file's SHA-1 checksum next to the download; if the file's own hash is the same, the file arrived intact. Choose the file with the clip button, or drop it on the page, then paste the published checksum to check it. The file is read on your device and never uploaded. For files over 200 MB, run shasum -a 1 file on a Mac, sha1sum file on Linux or Get-FileHash file -Algorithm SHA1 in Windows PowerShell instead."
   - path: /sha-256-digest
     title: SHA-256 Hash Generator
     description: Generate the SHA-256 hash of text in your browser.
@@ -295,7 +295,7 @@ pages:
     about:
       - Type or paste text to see its SHA-256 hash, written in hexadecimal. The text is read as UTF-8.
       - A fast hash like this is not suitable for storing passwords.
-      - "Common use: verifying a download. Many sites publish a file's SHA-256 checksum next to the download; if the file's own hash is the same, the file arrived intact. This page hashes text for now. For a file, run shasum -a 256 file on a Mac, sha256sum file on Linux or Get-FileHash file in Windows PowerShell, and compare the result with the published one."
+      - "Common use: verifying a download. Many sites publish a file's SHA-256 checksum next to the download; if the file's own hash is the same, the file arrived intact. Choose the file with the clip button, or drop it on the page, then paste the published checksum to check it. The file is read on your device and never uploaded. For files over 200 MB, run shasum -a 256 file on a Mac, sha256sum file on Linux or Get-FileHash file in Windows PowerShell instead."
   - path: /sha-384-digest
     title: SHA-384 Hash Generator
     description: Generate the SHA-384 hash of text in your browser.
@@ -306,7 +306,7 @@ pages:
     about:
       - Type or paste text to see its SHA-384 hash, written in hexadecimal. The text is read as UTF-8.
       - A fast hash like this is not suitable for storing passwords.
-      - "Common use: verifying a download. Many sites publish a file's SHA-384 checksum next to the download; if the file's own hash is the same, the file arrived intact. This page hashes text for now. For a file, run shasum -a 384 file on a Mac, sha384sum file on Linux or Get-FileHash file -Algorithm SHA384 in Windows PowerShell, and compare the result with the published one."
+      - "Common use: verifying a download. Many sites publish a file's SHA-384 checksum next to the download; if the file's own hash is the same, the file arrived intact. Choose the file with the clip button, or drop it on the page, then paste the published checksum to check it. The file is read on your device and never uploaded. For files over 200 MB, run shasum -a 384 file on a Mac, sha384sum file on Linux or Get-FileHash file -Algorithm SHA384 in Windows PowerShell instead."
   - path: /sha-512-digest
     title: SHA-512 Hash Generator
     description: Generate the SHA-512 hash of text in your browser.
@@ -317,7 +317,7 @@ pages:
     about:
       - Type or paste text to see its SHA-512 hash, written in hexadecimal. The text is read as UTF-8.
       - A fast hash like this is not suitable for storing passwords.
-      - "Common use: verifying a download. Many sites publish a file's SHA-512 checksum next to the download; if the file's own hash is the same, the file arrived intact. This page hashes text for now. For a file, run shasum -a 512 file on a Mac, sha512sum file on Linux or Get-FileHash file -Algorithm SHA512 in Windows PowerShell, and compare the result with the published one."
+      - "Common use: verifying a download. Many sites publish a file's SHA-512 checksum next to the download; if the file's own hash is the same, the file arrived intact. Choose the file with the clip button, or drop it on the page, then paste the published checksum to check it. The file is read on your device and never uploaded. For files over 200 MB, run shasum -a 512 file on a Mac, sha512sum file on Linux or Get-FileHash file -Algorithm SHA512 in Windows PowerShell instead."
   - path: /hmac-generator
     title: HMAC Generator (SHA-256, SHA-1, SHA-512)
     description: Generate an HMAC of a message with a secret key, in your browser.

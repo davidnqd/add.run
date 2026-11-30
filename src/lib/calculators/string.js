@@ -6,9 +6,12 @@ import { brief } from '../history.js';
 import { diffText } from '../tools/diff.js';
 import { replaceInWorker, replaceText } from '../tools/regex.js';
 import { countText, toCamelCase, toKebabCase, toSnakeCase } from '../tools/text.js';
+import { readFile } from '../tools/files.js';
 
 const CASES = { 'camel-case': ['camelCase', toCamelCase], 'snake-case': ['snake_case', toSnakeCase], 'kebab-case': ['kebab-case', toKebabCase] };
-const hash = async (name, value) => [name, name === 'MD5' ? globalThis.SparkMD5.hash(value) : await digest(name, value)];
+// Text or a file's bytes. SparkMD5 is the global from its CDN script.
+const md5 = (value) => (typeof value === 'string' ? globalThis.SparkMD5.hash(value) : globalThis.SparkMD5.ArrayBuffer.hash(value));
+const hash = async (name, value) => [name, name === 'MD5' ? md5(value) : await digest(name, value)];
 
 const hashes = ['MD5', ...SHA_ALGORITHMS];
 
@@ -29,9 +32,14 @@ const ENCODINGS = Object.keys(FORMATS).map(pair);
 const HASHES = [{ name: 'Hash', separate: true, buttons: hashes.map((name) => [name, name]) }];
 const STYLES = [{ name: 'Change case', separate: true, buttons: Object.entries(CASES).map(([id, [name]]) => [id, name]) }];
 const operations = (groups) => ({ id: 'operation', type: 'operations', groups, options: groups.flatMap((group) => group.buttons.map(([value]) => value)) });
-const text = (value) => brief(value) || 'empty text';
+// What a result was made from: a file's name, or the start of the text.
+const text = (value, file) => file?.name ?? (brief(value) || 'empty text');
+// Encoding a large file would make a result too long to show.
+const ENCODE_LIMIT = 5e6;
 // The text box most String modes start with: one line that grows with line breaks.
 const INPUT = { id: 'input', label: 'Text', hideLabel: true, placeholder: 'Enter your text...', type: 'autotext', optional: true };
+// The same box, with a button to use a file instead of typed text.
+const INPUT_OR_FILE = { ...INPUT, file: true };
 
 // Addresses from before the modes were split, such as ?op=SHA-256, still open the right one.
 export function upgrade(mode, presets = {}) {
@@ -56,14 +64,17 @@ export const string = {
       id: 'encode',
       short: 'Encode',
       label: 'Encode and decode',
-      fields: [INPUT, operations(ENCODINGS)],
-      expression({ input, operation }) {
+      fields: [INPUT_OR_FILE, operations(ENCODINGS)],
+      expression({ input, operation }, { file } = {}) {
         const [format, direction] = operation.split('-');
-        return `${FORMATS[format]} ${direction} of ${text(input)}`;
+        return `${FORMATS[format]} ${direction} of ${text(input, file)}`;
       },
-      run({ input, operation }) {
+      // A file is encoded from its bytes; it is read as text to decode it or to URL-encode it.
+      async run({ input, operation }, { file } = {}) {
         const [label, convert] = CODECS[operation];
-        return [[label, convert(input)]];
+        const bytes = /^(base64|hex|binary)-encode$/.test(operation);
+        const value = file ? (bytes ? new Uint8Array(await readFile(file, 'bytes', ENCODE_LIMIT)) : await readFile(file, 'text', ENCODE_LIMIT)) : input;
+        return [[label, convert(value)]];
       },
     },
     {
@@ -72,9 +83,20 @@ export const string = {
       label: 'Hash',
       // SparkMD5 is the global from its CDN script.
       libraries: ({ operation }) => (operation === 'MD5' ? ['spark-md5'] : []),
-      fields: [INPUT, operations(HASHES)],
-      expression: ({ input, operation }) => `${operation} of ${text(input)}`,
-      run: async ({ input, operation }) => [await hash(operation, input)],
+      // Results go back into the text, never the checksum box.
+      main: 'input',
+      fields: [
+        INPUT_OR_FILE,
+        { id: 'expected', label: 'Expected checksum (optional)', optional: true, placeholder: 'Paste the published hash to compare' },
+        operations(HASHES),
+      ],
+      expression: ({ input, operation }, { file } = {}) => `${operation} of ${text(input, file)}`,
+      async run({ input, operation, expected = '' }, { file } = {}) {
+        const result = await hash(operation, file ? await readFile(file, 'bytes') : input);
+        const wanted = expected.trim().toLowerCase();
+        if (!wanted) return [result];
+        return [result, ['Check', result[1].toLowerCase() === wanted ? '✓ Matches the expected checksum' : '✗ Does not match the expected checksum']];
+      },
     },
     {
       id: 'uuid',
@@ -111,10 +133,10 @@ export const string = {
       id: 'count',
       short: 'Count',
       label: 'Count words and characters',
-      fields: [INPUT],
-      expression: ({ input }) => `Count of ${text(input)}`,
-      run({ input }) {
-        const counts = countText(input);
+      fields: [INPUT_OR_FILE],
+      expression: ({ input }, { file } = {}) => `Count of ${text(input, file)}`,
+      async run({ input }, { file } = {}) {
+        const counts = countText(file ? await readFile(file, 'text') : input);
         return [['Words', counts.words], ['Characters', counts.characters], ['Lines', counts.lines]];
       },
     },

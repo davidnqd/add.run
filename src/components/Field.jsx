@@ -3,6 +3,16 @@ import { CodeEditor } from './CodeEditor.jsx';
 import { resolve, rowsFor, SEGMENTS } from '../form.js';
 import { copyText } from './Snackbar.jsx';
 import { Icon } from './Icon.jsx';
+import { fileSize } from '../lib/tools/files.js';
+
+// Opens the system file picker; the file is only read on this device.
+export const FilePicker = ({ label, accept, onFile, children }) => (
+  <label class="file-button" title={label}>
+    {children}
+    <input type="file" class="visually-hidden" aria-label={label} accept={accept} onChange={(event) => { const [chosen] = event.currentTarget.files; event.currentTarget.value = ''; if (chosen) onFile(chosen); }} />
+  </label>
+);
+const Clip = () => <Icon><path d="M21 12.5 12.5 21a5 5 0 0 1-7-7l9-9a3.5 3.5 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8" /></Icon>;
 
 const caption = (field, option) => field.captions?.[option] ?? option;
 
@@ -15,7 +25,7 @@ function Choice({ value, chosen, onRun, children, label }) {
   );
 }
 
-export function Field({ field, value, values, revision, onChange, onRun, latest }) {
+export function Field({ field, value, values, revision, onChange, onRun, latest, file, onFile }) {
   const id = `field-${field.id}`;
   if (field.code) {
     return (
@@ -87,6 +97,16 @@ export function Field({ field, value, values, revision, onChange, onRun, latest 
       </>
     );
   }
+  // A chosen file stands in for the text until it is removed.
+  if (field.file && file) {
+    return (
+      <div class="file-chip">
+        <span aria-hidden="true">📄</span>
+        <div><strong>{file.name}</strong><span>{fileSize(file.size)} · read on this device, not uploaded</span></div>
+        <button type="button" class="icon" aria-label="Remove file" title="Remove file" onClick={() => onFile(null)}>✕</button>
+      </div>
+    );
+  }
   const common = { id, value, autocomplete: 'off', spellcheck: false, placeholder: field.placeholder, 'aria-label': field.hideLabel ? field.label : undefined, onInput: (event) => onChange(event.currentTarget.value) };
   return (
     <>
@@ -97,6 +117,9 @@ export function Field({ field, value, values, revision, onChange, onRun, latest 
         </select>
       )}
       {field.type === 'textarea' && <textarea {...common} />}
+      {field.type === 'autotext' && field.file && (
+        <FilePicker label="Choose a file" onFile={onFile}><Clip /></FilePicker>
+      )}
       {field.type === 'autotext' && (
         <textarea
           {...common}

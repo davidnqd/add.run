@@ -1228,3 +1228,100 @@ p.details {
     font-size: 0.75rem;
   }
 }
+
+/* A clip button inside the text box opens a file instead. */
+.inputs .file-button:has(+ textarea.auto) {
+  position: absolute;
+  right: 1rem;
+  z-index: 2;
+  margin-top: 0.35rem;
+}
+
+.inputs form, .inputs {
+  position: relative;
+}
+
+.inputs textarea.auto:has(~ *), .inputs .file-button + textarea.auto {
+  padding-right: 3rem;
+}
+
+.file-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0 0.6rem;
+  color: var(--text);
+  background-color: var(--button);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  cursor: pointer;
+}
+
+.file-button:focus-within {
+  outline: 2px solid var(--focus);
+}
+
+.editor-actions .file-button {
+  flex: 1 1 auto;
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+}
+
+/* A chosen file, in place of the text box. */
+.file-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  background-color: var(--selected);
+  border: 1px solid var(--accent);
+  border-radius: 0.6rem;
+}
+
+.file-chip > div {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.file-chip strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-chip > div > span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* Shown over the calculator while a file is dragged across it. */
+main[data-calculator] {
+  position: relative;
+}
+
+.drop-target {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  pointer-events: none;
+  color: var(--text);
+  background-color: color-mix(in srgb, var(--selected) 92%, transparent);
+  border: 3px dashed var(--focus);
+  border-radius: 1rem;
+  font-size: 1.1rem;
+}
+
+.drop-target span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}

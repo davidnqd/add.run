@@ -364,6 +364,52 @@ test('without secure-page hashing, SHA explains itself instead of failing', asyn
   await expect(entries(page).last()).not.toContainText('undefined');
 });
 
+// SHA-256 of the bytes "abc", which a file of those three letters holds.
+const ABC_SHA256 = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
+const abcFile = { name: 'abc.txt', mimeType: 'text/plain', buffer: Buffer.from('abc') };
+
+test('a chosen file is hashed on the device and checked against a published checksum', async ({ page }) => {
+  await page.goto('/sha-256-digest');
+
+  await page.getByLabel('Choose a file').setInputFiles(abcFile);
+
+  await expect(page.locator('.file-chip')).toContainText('abc.txt');
+  await expect(entries(page).last()).toContainText(ABC_SHA256);
+  await expect(entries(page).last()).toContainText('SHA-256 of abc.txt');
+  await page.locator('#field-expected').fill(ABC_SHA256.toUpperCase());
+  await expect(entries(page).last()).toContainText('✓ Matches the expected checksum');
+  await page.locator('#field-expected').fill('deadbeef');
+  await expect(entries(page).last()).toContainText('✗ Does not match');
+  await page.getByRole('button', { name: 'Remove file' }).click();
+  await expect(page.getByRole('textbox', { name: 'Text' })).toBeVisible();
+});
+
+test('a file dropped on the calculator is hashed', async ({ page }) => {
+  await page.goto('/sha-256-digest');
+  await expect(page.locator('.about')).toBeVisible();
+
+  await page.evaluate(() => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File(['abc'], 'dropped.txt'));
+    const main = document.querySelector('main[data-calculator]');
+    main.dispatchEvent(new DragEvent('dragover', { dataTransfer: transfer, bubbles: true, cancelable: true }));
+    main.dispatchEvent(new DragEvent('drop', { dataTransfer: transfer, bubbles: true, cancelable: true }));
+  });
+
+  await expect(page.locator('.file-chip')).toContainText('dropped.txt');
+  await expect(entries(page).last()).toContainText(ABC_SHA256);
+});
+
+test('Open file puts a document in the Data editor and picks its format', async ({ page }) => {
+  await page.goto('/data-converter');
+
+  await page.getByLabel('Open file').setInputFiles({ name: 'config.yaml', mimeType: 'text/yaml', buffer: Buffer.from('name: pen\nprice: 2') });
+
+  await expect.poll(() => text(page)).toBe('name: pen\nprice: 2');
+  await expect(page.locator('#field-from input[value="yaml"]')).toBeChecked();
+  await expect(entries(page).last()).toContainText('"name"');
+});
+
 test('one tap encodes or decodes the text', async ({ page }) => {
   await page.goto('/encode-decode');
   await page.getByRole('textbox', { name: 'Text' }).fill('YWJj');

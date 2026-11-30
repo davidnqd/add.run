@@ -9,7 +9,8 @@ import { openLink, readOpen } from '../share.js';
 import { About } from '../lib/about.js';
 import { Bar } from './Bar.jsx';
 import { Entry } from './Entry.jsx';
-import { Field } from './Field.jsx';
+import { Field, FilePicker } from './Field.jsx';
+import { formatOf, readFile } from '../lib/tools/files.js';
 import { setActions, setOptions } from './Spotlight.jsx';
 
 // How long typing has to pause before a result shows, and before a complaint does.
@@ -53,6 +54,12 @@ export function Calculator({ calculator, page, query, onMode }) {
   const pending = useRef(null);
   const previewing = useRef(false);
   const tape = useRef(null);
+  // A file chosen in place of typed text. It is never saved or shared.
+  const [file, setFile] = useState(null);
+  const fileRef = useRef(null);
+  fileRef.current = file;
+  const [dragging, setDragging] = useState(false);
+  const dragTimer = useRef(null);
   const mode = calculator.functions.find((m) => m.id === state.modeId);
   const values = state.values[mode.id];
   const { live } = state;
@@ -76,7 +83,7 @@ export function Calculator({ calculator, page, query, onMode }) {
   // The newest keypad result is what Ans stands for.
   const answer = () => Number(history.list().find((entry) => entry.fn === 'keypad')?.rows?.[0]?.[1] ?? 0);
 
-  async function run(current, { save = false, confirmed, tick, preview = false } = {}) {
+  async function run(current, { save = false, confirmed, tick, preview = false, file: given = fileRef.current } = {}) {
     const id = ++latest.current;
     if (!tick) {
       previewing.current = preview;
@@ -90,9 +97,9 @@ export function Calculator({ calculator, page, query, onMode }) {
       if (missing) throw new Error(`Fill in "${missing.label}"`);
       const needed = typeof mode.libraries === 'function' ? mode.libraries(current) : mode.libraries ?? [];
       await Promise.all(needed.map(loadLibrary));
-      const outcome = await mode.run(current, { confirmed, ans: answer() });
+      const outcome = await mode.run(current, { confirmed, ans: answer(), file: given });
       if (id !== latest.current) return;
-      const expression = mode.expression?.(current) ?? '';
+      const expression = mode.expression?.(current, { file: given }) ?? '';
       if (outcome.confirm) {
         setLive({ at, rows: [], expression, confirm: outcome.confirm, preview });
         return;
@@ -133,7 +140,8 @@ export function Calculator({ calculator, page, query, onMode }) {
     if (!state.typed) return undefined;
     clearTimeout(pending.current);
     pending.current = setTimeout(() => {
-      if (previews(mode, values)) {
+      // With a file chosen, a change to the other fields shows a new result too.
+      if (fileRef.current || previews(mode, values)) {
         run(values, { preview: true });
         return;
       }
@@ -146,6 +154,7 @@ export function Calculator({ calculator, page, query, onMode }) {
 
   const choose = (modeId, given) => {
     stop();
+    setFile(null);
     const next = calculator.functions.find((m) => m.id === modeId) ?? calculator.functions[0];
     setState((current) => ({
       modeId: next.id,
@@ -172,6 +181,7 @@ export function Calculator({ calculator, page, query, onMode }) {
   };
   const restore = (entry) => {
     stop();
+    setFile(null);
     const next = calculator.functions.find((m) => m.id === entry.fn);
     if (!next) return;
     setState((current) => ({
@@ -182,6 +192,52 @@ export function Calculator({ calculator, page, query, onMode }) {
       live: null,
     }));
   };
+  // A file for the text box: it runs at once.
+  const fileField = mode.fields.find((item) => item.file);
+  const useFile = (chosen) => {
+    setFile(chosen);
+    if (chosen) run(values, { save: true, file: chosen });
+    else setLive(null);
+  };
+  // A file for the code editor: its text goes in, and Data's From follows its type.
+  const openInEditor = async (chosen) => {
+    const target = code.at(-1);
+    try {
+      const contents = await readFile(chosen, 'text', 10e6);
+      const format = formatOf(chosen.name);
+      const next = { ...values, [target.id]: contents };
+      if (format && mode.fields.some((item) => item.id === 'from')) {
+        next.from = format;
+        // Converting to the same format would change nothing, so To moves to the other one.
+        if (next.to === format) next.to = format === 'json' ? 'yaml' : 'json';
+      }
+      setState((current) => ({ ...current, revision: current.revision + 1, values: { ...current.values, [mode.id]: next } }));
+      run(next, { preview: true });
+    } catch (error) {
+      setLive({ at: Date.now(), rows: [], expression: chosen.name, error: `Error: ${error.message}` });
+    }
+  };
+  // Checked when a file arrives: the editor fields are found further down.
+  const takesFiles = () => Boolean(fileField || code.length);
+  const dropped = (chosen) => (fileField ? useFile(chosen) : openInEditor(chosen));
+  // The whole calculator is a drop target while a file is dragged over it.
+  const drag = {
+    onDragOver: (event) => {
+      if (!takesFiles() || !event.dataTransfer?.types?.includes('Files')) return;
+      event.preventDefault();
+      setDragging(true);
+      clearTimeout(dragTimer.current);
+      dragTimer.current = setTimeout(() => setDragging(false), 200);
+    },
+    onDrop: (event) => {
+      if (!takesFiles()) return;
+      event.preventDefault();
+      setDragging(false);
+      const [chosen] = event.dataTransfer?.files ?? [];
+      if (chosen) dropped(chosen);
+    },
+  };
+
   // Puts a result into this mode's input, when there is one obvious place for it.
   const reuse = (rows) => {
     const field = reuseTarget(mode, rows ?? []);
@@ -238,6 +294,8 @@ export function Calculator({ calculator, page, query, onMode }) {
       revision={state.revision}
       value={values[item.id] ?? resolve(item.value) ?? ''}
       latest={newest}
+      file={file}
+      onFile={useFile}
       onChange={(value) => change(item.id, value)}
       onRun={(value) => {
         change(item.id, value, false, true);
@@ -263,7 +321,8 @@ export function Calculator({ calculator, page, query, onMode }) {
   useEffect(() => () => setOptions(null), []);
 
   return (
-    <main data-calculator={calculator.id}>
+    <main data-calculator={calculator.id} {...drag}>
+      {dragging && <div class="drop-target" aria-hidden="true"><strong>Drop to open</strong><span>Read on this device, never uploaded</span></div>}
       <ol class="tape" ref={tape} aria-label="Results">
         {/* What this page is, above the oldest result. */}
         <li class="intro"><About pages={routes.pages} page={about} /></li>
@@ -292,6 +351,7 @@ export function Calculator({ calculator, page, query, onMode }) {
           // The editor's own actions sit under it.
           row.includes(code.at(-1)) && (
             <div key="editor-actions" class="editor-actions">
+              <FilePicker label="Open file" accept=".json,.yaml,.yml,.csv,.txt" onFile={openInEditor}>Open file</FilePicker>
               <button type="button" onClick={() => editor()?.search()}>Find &amp; replace</button>
               <button type="button" onClick={() => change(code.at(-1).id, '', true)}>Clear input</button>
             </div>
