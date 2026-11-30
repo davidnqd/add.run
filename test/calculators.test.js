@@ -1,7 +1,7 @@
 // What each calculator gives for set values, at a fixed "now".
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import cronstrue from 'cronstrue';
 import SparkMD5 from 'spark-md5';
 import JSON5 from 'json5';
@@ -9,7 +9,7 @@ import jsyaml from 'js-yaml';
 import Papa from 'papaparse';
 import * as Diff from 'diff';
 import { calculators } from '../src/lib/calculators/index.js';
-import { startingValues } from '../src/form.js';
+import { startingValues, takesQuery } from '../src/form.js';
 import { validateDocument } from '../src/lib/calculators/data.js';
 import { brief, createHistory, LIMIT, memoryStorage } from '../src/lib/history.js';
 import { evaluate, formatNumber } from '../src/lib/tools/expression.js';
@@ -542,4 +542,34 @@ test('change case is no longer a separate mode', () => {
   const found = modes.includes('case');
 
   assert.equal(found, false);
+});
+
+// Checked against Node's own HMAC, a separate implementation.
+for (const algorithm of ['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512']) {
+  for (const output of ['hex', 'base64']) {
+    test(`HMAC-${algorithm} in ${output} matches a reference`, async () => {
+      const values = { input: 'héllo wörld', key: 'sécret', algorithm, output };
+
+      const rows = await run('string', 'hmac', values);
+
+      const reference = createHmac(algorithm.replace('-', '').toLowerCase(), 'sécret').update('héllo wörld').digest(output);
+      assert.equal(rows[`HMAC-${algorithm}`], reference);
+    });
+  }
+}
+
+test('the HMAC description never includes the key', () => {
+  const mode = calculators.string.functions.find((m) => m.id === 'hmac');
+
+  const shown = mode.expression({ input: 'message', key: 'TOPSECRETKEY', algorithm: 'SHA-256' });
+
+  assert.ok(!shown.includes('TOPSECRETKEY'));
+});
+
+test('a link can fill the HMAC message but never the key', () => {
+  const mode = calculators.string.functions.find((m) => m.id === 'hmac');
+
+  const field = takesQuery(mode);
+
+  assert.equal(field.id, 'input');
 });

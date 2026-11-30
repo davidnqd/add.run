@@ -1,6 +1,6 @@
 // Never saved to the device: inputs here can be tokens or secrets.
 import * as enc from '../tools/encoding.js';
-import { digest, SHA_ALGORITHMS } from '../tools/digest.js';
+import { digest, hmac, SHA_ALGORITHMS } from '../tools/digest.js';
 import { uuidv4, uuidv7 } from '../tools/generate.js';
 import { brief } from '../history.js';
 import { diffText } from '../tools/diff.js';
@@ -77,6 +77,22 @@ export const string = {
         }
         return [await hash(operation, value)];
       },
+    },
+    {
+      id: 'hmac',
+      short: 'HMAC',
+      label: 'HMAC with a key',
+      // A result goes back into the message, never the key.
+      main: 'input',
+      fields: [
+        { id: 'input', label: 'Message', type: 'textarea', optional: true },
+        { id: 'key', label: 'Key' },
+        { id: 'algorithm', label: 'Hash', type: 'select', options: ['SHA-256', 'SHA-1', 'SHA-384', 'SHA-512'] },
+        { id: 'output', label: 'Output', type: 'select', options: ['hex', 'base64'], captions: { hex: 'Hex', base64: 'Base64' } },
+      ],
+      // The key is never part of the description, so it isn't shared with a result.
+      expression: ({ input, algorithm }) => `HMAC-${algorithm} of ${brief(input) || 'empty text'}`,
+      run: async ({ input, key, algorithm, output }) => [[`HMAC-${algorithm}`, await hmac(algorithm, key, input, output)]],
     },
     {
       id: 'replace',

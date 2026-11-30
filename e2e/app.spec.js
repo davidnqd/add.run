@@ -454,6 +454,27 @@ test('the mode button opens search with the modes and options', async ({ page })
   await expect(search).toHaveCount(0);
 });
 
+test('the HMAC page signs a message with a key, and the key stays out of the result', async ({ page }) => {
+  await page.goto('/hmac-generator');
+  await page.locator('#field-input').fill('what do ya want for nothing?');
+
+  await page.locator('#field-key').fill('Jefe');
+
+  const result = entries(page).last();
+  await expect(result).toContainText('5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843');
+  await expect(result).not.toContainText('Jefe');
+  expect(page.url()).not.toContain('Jefe');
+  await page.locator('label', { hasText: 'Base64' }).click();
+  await expect(result).toContainText('W9zBRr9gdU5qBCQmCJV1x1oAPwidJzmDnexYuWTsOEM=');
+});
+
+test('the hash pages explain verifying a download', async ({ page }) => {
+  await page.goto('/sha-256-digest');
+
+  await expect(page.locator('.about')).toContainText('verifying a download');
+  await expect(page.locator('.about')).toContainText('sha256sum file');
+});
+
 test('search opens a tool by name', async ({ page, isMobile }) => {
   await page.goto('/');
   if (isMobile) await page.getByRole('button', { name: 'Search tools' }).click();

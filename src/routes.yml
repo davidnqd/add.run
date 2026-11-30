@@ -253,6 +253,7 @@ pages:
     about:
       - Type or paste text to see its MD5 hash, written in hexadecimal. The text is read as UTF-8.
       - MD5 is broken for security. Use it only to compare with an existing checksum.
+      - "Common use: verifying a download. Many sites publish a file's MD5 checksum next to the download; if the file's own hash is the same, the file arrived intact. This page hashes text for now. For a file, run md5 file on a Mac, md5sum file on Linux or Get-FileHash file -Algorithm MD5 in Windows PowerShell, and compare the result with the published one."
   - path: /sha-1-digest
     title: SHA-1 Hash Generator
     description: Generate the SHA-1 hash of text in your browser.
@@ -263,6 +264,7 @@ pages:
     about:
       - Type or paste text to see its SHA-1 hash, written in hexadecimal. The text is read as UTF-8.
       - SHA-1 is no longer safe for signatures. Use SHA-256 or stronger for anything new.
+      - "Common use: verifying a download. Many sites publish a file's SHA-1 checksum next to the download; if the file's own hash is the same, the file arrived intact. This page hashes text for now. For a file, run shasum -a 1 file on a Mac, sha1sum file on Linux or Get-FileHash file -Algorithm SHA1 in Windows PowerShell, and compare the result with the published one."
   - path: /sha-256-digest
     title: SHA-256 Hash Generator
     description: Generate the SHA-256 hash of text in your browser.
@@ -273,6 +275,7 @@ pages:
     about:
       - Type or paste text to see its SHA-256 hash, written in hexadecimal. The text is read as UTF-8.
       - A fast hash like this is not suitable for storing passwords.
+      - "Common use: verifying a download. Many sites publish a file's SHA-256 checksum next to the download; if the file's own hash is the same, the file arrived intact. This page hashes text for now. For a file, run shasum -a 256 file on a Mac, sha256sum file on Linux or Get-FileHash file in Windows PowerShell, and compare the result with the published one."
   - path: /sha-384-digest
     title: SHA-384 Hash Generator
     description: Generate the SHA-384 hash of text in your browser.
@@ -283,6 +286,7 @@ pages:
     about:
       - Type or paste text to see its SHA-384 hash, written in hexadecimal. The text is read as UTF-8.
       - A fast hash like this is not suitable for storing passwords.
+      - "Common use: verifying a download. Many sites publish a file's SHA-384 checksum next to the download; if the file's own hash is the same, the file arrived intact. This page hashes text for now. For a file, run shasum -a 384 file on a Mac, sha384sum file on Linux or Get-FileHash file -Algorithm SHA384 in Windows PowerShell, and compare the result with the published one."
   - path: /sha-512-digest
     title: SHA-512 Hash Generator
     description: Generate the SHA-512 hash of text in your browser.
@@ -293,6 +297,19 @@ pages:
     about:
       - Type or paste text to see its SHA-512 hash, written in hexadecimal. The text is read as UTF-8.
       - A fast hash like this is not suitable for storing passwords.
+      - "Common use: verifying a download. Many sites publish a file's SHA-512 checksum next to the download; if the file's own hash is the same, the file arrived intact. This page hashes text for now. For a file, run shasum -a 512 file on a Mac, sha512sum file on Linux or Get-FileHash file -Algorithm SHA512 in Windows PowerShell, and compare the result with the published one."
+  - path: /hmac-generator
+    title: HMAC Generator (SHA-256, SHA-1, SHA-512)
+    description: Generate an HMAC of a message with a secret key, in your browser.
+    calculator: string
+    mode: hmac
+    about:
+      - Enter a message and a secret key to get its HMAC, the keyed hash that APIs and webhooks use to sign requests. Choose SHA-256, SHA-1, SHA-384 or SHA-512, and hex or Base64 output.
+      - The key and message are read as UTF-8 text. Neither is saved, put in the address or shared with a result.
+    example:
+      text: The message "what do ya want for nothing?" with the key "Jefe" gives 5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843 (HMAC-SHA-256).
+      values: {input: what do ya want for nothing?, key: Jefe, algorithm: SHA-256, output: hex}
+      gives: [HMAC-SHA-256, 5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843]
   - path: /find-and-replace
     title: Find and Replace Text
     description: Find and replace in text, as plain text or a regular expression.
@@ -401,6 +418,7 @@ sections:
       - {href: /generate-uuid, title: UUID, mark: id, text: Generate version 4 or 7}
       - {href: /word-counter, title: Count, mark: '123', text: 'Characters, words and lines'}
       - {href: /sha-256-digest, title: Hash, mark: '#!', text: MD5 and SHA digests}
+      - {href: /hmac-generator, title: HMAC, mark: 'K#', text: Keyed hash for signing requests}
       - {href: /find-and-replace, title: Find and replace, mark: a→b, text: Plain text or a regular expression}
       - {href: https://regex101.com/, title: Regular expression ↗, mark: .*, text: Test a pattern on regex101.com}
       - {href: /text-diff, title: Compare text, mark: ±, text: Line by line differences}
