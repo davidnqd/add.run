@@ -1071,3 +1071,76 @@ p.details {
   background-color: var(--error);
   border-color: var(--error);
 }
+
+/* Every tool down the left, on wide screens only. Phones keep each page's related tools. */
+.sidebar {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 2;
+    display: block;
+    width: 15rem;
+    overflow-y: auto;
+    padding: 1rem 0.75rem 2rem;
+    background-color: var(--panel);
+    border-right: 1px solid var(--border);
+  }
+
+  body:has(> .sidebar) {
+    padding-left: calc(15rem + 1rem);
+  }
+
+  /* The sidebar already links every tool. */
+  body:has(> .sidebar) .about nav[aria-label="Related tools"] {
+    display: none;
+  }
+
+  .sidebar-home {
+    display: block;
+    margin: 0 0.5rem 0.5rem;
+    color: var(--text);
+    font-weight: bold;
+    font-size: 1.1rem;
+    text-decoration: none;
+  }
+
+  .sidebar h2 {
+    margin: 0.9rem 0.5rem 0.25rem;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .sidebar h2 a {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .sidebar ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sidebar li a {
+    display: block;
+    padding: 0.3rem 0.5rem;
+    color: var(--text);
+    border-radius: 0.5rem;
+    text-decoration: none;
+  }
+
+  .sidebar li a:hover {
+    background-color: var(--button);
+  }
+
+  .sidebar li a[aria-current="page"] {
+    color: var(--selected-text);
+    background-color: var(--selected);
+    font-weight: bold;
+  }
+}

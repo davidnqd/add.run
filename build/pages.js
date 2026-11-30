@@ -4,6 +4,7 @@ import path from 'node:path';
 import { h } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { About } from '../src/lib/about.js';
+import { Sidebar } from '../src/lib/sidebar.js';
 import { canonicalUrl, findPage, SITE } from '../src/router.js';
 
 const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -14,9 +15,10 @@ const preview = (page, name) => Object.entries({
   'og:url': canonicalUrl(page), 'og:image': `${SITE}/assets/icons/icon-512.png`,
 }).map(([property, content]) => `<meta property="${property}" content="${escape(content)}">`).join('\n  ');
 
-export function pageHtml(template, page, pages) {
+export function pageHtml(template, page, pages, sections) {
   const name = page.path === '/' ? page.title : `${page.title} - add.run`;
-  const body = renderToString(h('main', { class: 'prerender' }, h(About, { pages, page })));
+  const side = sections && !page.home ? renderToString(h(Sidebar, { sections, current: page.canonical ?? page.path })) : '';
+  const body = side + renderToString(h('main', { class: 'prerender' }, h(About, { pages, page })));
   return template
     .replace(/<title>[^<]*<\/title>/, () => `<title>${escape(name)}</title>`)
     .replace(/(<meta name="description" content=")[^"]*(")/, (match, open, close) => `${open}${escape(page.description)}${close}`)
@@ -30,7 +32,7 @@ ${pages.filter((page) => !page.canonical).map((page) => `  <url><loc>${escape(ca
 </urlset>
 `;
 
-export const staticPages = (pages) => {
+export const staticPages = (pages, sections) => {
   let out;
   return {
     name: 'static-pages',
@@ -42,7 +44,7 @@ export const staticPages = (pages) => {
       const template = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
       for (const { path: address } of pages) {
         const page = findPage(pages, address);
-        fs.writeFileSync(path.join(out, address === '/' ? 'index.html' : `${address.slice(1)}.html`), pageHtml(template, page, pages));
+        fs.writeFileSync(path.join(out, address === '/' ? 'index.html' : `${address.slice(1)}.html`), pageHtml(template, page, pages, sections));
       }
       fs.writeFileSync(path.join(out, 'sitemap.xml'), sitemap(pages));
     },

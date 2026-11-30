@@ -8,7 +8,7 @@ import { staticPages } from './build/pages.js';
 import { VALIDATORS } from './src/lib/tools/schema.js';
 
 const read = (file) => yaml.load(fs.readFileSync(new URL(file, import.meta.url), 'utf8'));
-const { pages } = read('./src/routes.yml');
+const { pages, sections } = read('./src/routes.yml');
 // Cached when the app installs, so they work offline before first use.
 const libraries = [...read('./src/libraries.yml'), ...Object.values(VALIDATORS)];
 
@@ -23,7 +23,7 @@ export default defineConfig({
   plugins: [
     yamlModules(),
     preact(),
-    staticPages(pages),
+    staticPages(pages, sections),
     VitePWA({
       filename: 'sw.js',
       registerType: 'prompt',

@@ -202,6 +202,8 @@ test('the address and heading follow the mode', async ({ page }) => {
 });
 
 test('a related link opens that tool', async ({ page }) => {
+  // Related tools show where the sidebar doesn't.
+  await page.setViewportSize({ width: 800, height: 800 });
   await page.goto('/word-counter');
 
   await page.locator('.about').getByRole('link', { name: 'UUID Generator' }).click();
@@ -211,7 +213,8 @@ test('a related link opens that tool', async ({ page }) => {
 });
 
 test('a page has its heading and text before any script runs', async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  // Phone width, where the page's own related tools show.
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL, viewport: { width: 800, height: 800 } });
   const page = await context.newPage();
 
   await page.goto('/base64-decoder');
@@ -473,6 +476,43 @@ test('the hash pages explain verifying a download', async ({ page }) => {
 
   await expect(page.locator('.about')).toContainText('verifying a download');
   await expect(page.locator('.about')).toContainText('sha256sum file');
+});
+
+test('wide screens list every tool in a sidebar, with this one marked', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/days-between');
+  const sidebar = page.getByRole('navigation', { name: 'All tools' });
+
+  await expect(sidebar).toBeVisible();
+  await expect(sidebar.locator('[aria-current="page"]')).toHaveText('Days between');
+  await expect(page.locator('.about nav[aria-label="Related tools"]')).toBeHidden();
+  await sidebar.getByRole('link', { name: 'Units' }).click();
+
+  await expect(page).toHaveURL(/\/unit-converter$/);
+  await expect(sidebar.locator('[aria-current="page"]')).toHaveText('Units');
+  const [side, main] = await Promise.all([sidebar.boundingBox(), page.locator('main').boundingBox()]);
+  expect(main.x).toBeGreaterThanOrEqual(side.x + side.width);
+});
+
+test('phones have no sidebar, and the home page has none', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/days-between');
+  await expect(page.getByRole('navigation', { name: 'All tools' })).toBeHidden();
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+
+  await expect(page.getByRole('navigation', { name: 'All tools' })).toHaveCount(0);
+});
+
+test('the sidebar is in the HTML before any script runs', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL, viewport: { width: 1280, height: 800 } });
+  const page = await context.newPage();
+
+  await page.goto('/hmac-generator');
+
+  await expect(page.getByRole('navigation', { name: 'All tools' }).getByRole('link', { name: 'HMAC' })).toHaveAttribute('aria-current', 'page');
+  await context.close();
 });
 
 test('search opens a tool by name', async ({ page, isMobile }) => {

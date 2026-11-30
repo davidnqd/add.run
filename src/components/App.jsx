@@ -11,6 +11,7 @@ import { SharedResult } from './SharedResult.jsx';
 import { Spotlight } from './Spotlight.jsx';
 import { TipCup } from './TipJar.jsx';
 import { homeIntro } from '../lib/about.js';
+import { Sidebar } from '../lib/sidebar.js';
 import { SiteShare } from './SiteShare.jsx';
 import { SearchButton } from './Bar.jsx';
 import { readShared } from '../share.js';
@@ -89,6 +90,8 @@ export function App() {
   const query = new URLSearchParams(address.search).get('q');
   return (
     <>
+      {/* Wide screens only; the home page already lists every tool. */}
+      {!page.home && <Sidebar sections={routes.sections} current={page.canonical ?? page.path} />}
       {page.calculator ? (
         <>
           {shared && <SharedResult result={shared} onClose={() => setShared(null)} />}
