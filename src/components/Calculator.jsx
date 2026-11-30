@@ -29,7 +29,9 @@ function browserStorage() {
   }
 }
 
-function initialState(calculator, page, query) {
+function initialState(calculator, given, query) {
+  // An address from an older layout of the calculator opens its new mode.
+  const page = { ...given, ...calculator.upgrade?.(given.mode, given.presets) };
   const before = remembered.get(calculator.id);
   // A link that opens a mode with its inputs, such as a shared countdown.
   const opened = readOpen(location.hash, calculator);

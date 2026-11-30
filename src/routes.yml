@@ -25,7 +25,7 @@ pages:
     description: Encode, hash and compare text, and generate UUIDs, in your browser.
     calculator: string
     about:
-      - Encode, decode, hash, count and change the case of text. Type or paste, then press the button for what you want.
+      - Encode, hash, count and change the case of text, generate UUIDs and sign messages with HMAC. Pick what to do from the mode button at the bottom.
   - path: /data
     title: Data Tools
     description: Convert JSON, YAML and CSV, validate against a schema and run scripts over data.
@@ -142,13 +142,35 @@ pages:
       text: Black on white has a ratio of 21:1.
       values: {text: '#000000', background: '#ffffff'}
       gives: [Ratio, '21:1']
+  - path: /encode-decode
+    title: Base64, URL, Hex and Binary Encoder and Decoder
+    description: Encode and decode Base64, URL, hex and binary in your browser.
+    calculator: string
+    mode: encode
+    about:
+      - Type or paste text, pick a format and choose Encode or Decode. The result shows as you type. Text is read as UTF-8, so accents and emoji work.
+      - Base64, URL encoding, hex and binary are encodings, not encryption, so anyone can decode them.
+    example:
+      text: abc encodes to YWJj in Base64.
+      values: {input: abc, format: base64, direction: encode}
+      gives: [Base64, YWJj]
+  - path: /hash-generator
+    title: Hash Generator (MD5, SHA-1, SHA-256, SHA-512)
+    description: Generate MD5, SHA-1, SHA-256, SHA-384 and SHA-512 hashes of text in your browser.
+    calculator: string
+    mode: hash
+    about:
+      - Type or paste text and pick an algorithm to see its hash, written in hexadecimal. The text is read as UTF-8.
+      - Use SHA-256 or stronger for anything new. MD5 and SHA-1 are only for comparing with existing checksums. A fast hash like these is not suitable for storing passwords.
+      - "Common use: verifying a download. Many sites publish a file's checksum next to the download; if the file's own hash is the same, the file arrived intact. This page hashes text for now. For a file, run shasum -a 256 file on a Mac, sha256sum file on Linux or Get-FileHash file in Windows PowerShell, and compare the result with the published one."
   - path: /base64-encoder
     title: Base64 Encoder
     description: Encode text with Base64 in your browser.
     calculator: string
-    mode: quick
+    mode: encode
     presets:
-      operation: base64-encode
+      format: base64
+      direction: encode
     about:
       - Type or paste text to see it encoded, and press Run to keep the result. The text is read as UTF-8, so accents and emoji work.
       - 'Base64 is an encoding, not encryption: anyone can decode it.'
@@ -160,9 +182,10 @@ pages:
     title: Base64 Decoder
     description: Decode Base64 into text in your browser.
     calculator: string
-    mode: quick
+    mode: encode
     presets:
-      operation: base64-decode
+      format: base64
+      direction: decode
     about:
       - Paste Base64 to see the text. The URL-safe characters - and _ are accepted, and spaces and line breaks are ignored.
     example:
@@ -173,9 +196,10 @@ pages:
     title: URL Encoder and Decoder
     description: Percent-encode text for a URL, or decode it.
     calculator: string
-    mode: quick
+    mode: encode
     presets:
-      operation: url-encode
+      format: url
+      direction: encode
     about:
       - Encode text so it can go in part of a URL, or decode an address back into readable text. Encoding treats the text as one component, so / ? and & are encoded too.
     example:
@@ -186,9 +210,10 @@ pages:
     title: Text to Hex Converter
     description: Convert text to hexadecimal and back.
     calculator: string
-    mode: quick
+    mode: encode
     presets:
-      operation: hex-encode
+      format: hex
+      direction: encode
     about:
       - Turn text into the hexadecimal of its UTF-8 bytes, or decode hex back into text.
     example:
@@ -199,9 +224,10 @@ pages:
     title: Text to Binary Converter
     description: Convert text to binary and back.
     calculator: string
-    mode: quick
+    mode: encode
     presets:
-      operation: binary-encode
+      format: binary
+      direction: encode
     about:
       - Turn text into eight bits for each UTF-8 byte, separated by spaces, or decode binary back into text.
     example:
@@ -224,9 +250,7 @@ pages:
     title: Word and Character Counter
     description: Count the words, characters and lines in text.
     calculator: string
-    mode: quick
-    presets:
-      operation: count-words
+    mode: count
     about:
       - Paste text to count its words, or press Characters or Lines. An emoji or an accented letter counts as one character.
     example:
@@ -237,9 +261,7 @@ pages:
     title: camelCase, snake_case and kebab-case Converter
     description: Change text to camelCase, snake_case or kebab-case.
     calculator: string
-    mode: quick
-    presets:
-      operation: camel-case
+    mode: case
     about:
       - Turn a phrase or an identifier into camelCase, snake_case or kebab-case.
     example:
@@ -250,9 +272,9 @@ pages:
     title: MD5 Hash Generator
     description: Generate the MD5 hash of text in your browser.
     calculator: string
-    mode: quick
+    mode: hash
     presets:
-      operation: MD5
+      algorithm: MD5
     about:
       - Type or paste text to see its MD5 hash, written in hexadecimal. The text is read as UTF-8.
       - MD5 is broken for security. Use it only to compare with an existing checksum.
@@ -261,9 +283,9 @@ pages:
     title: SHA-1 Hash Generator
     description: Generate the SHA-1 hash of text in your browser.
     calculator: string
-    mode: quick
+    mode: hash
     presets:
-      operation: SHA-1
+      algorithm: SHA-1
     about:
       - Type or paste text to see its SHA-1 hash, written in hexadecimal. The text is read as UTF-8.
       - SHA-1 is no longer safe for signatures. Use SHA-256 or stronger for anything new.
@@ -272,9 +294,9 @@ pages:
     title: SHA-256 Hash Generator
     description: Generate the SHA-256 hash of text in your browser.
     calculator: string
-    mode: quick
+    mode: hash
     presets:
-      operation: SHA-256
+      algorithm: SHA-256
     about:
       - Type or paste text to see its SHA-256 hash, written in hexadecimal. The text is read as UTF-8.
       - A fast hash like this is not suitable for storing passwords.
@@ -283,9 +305,9 @@ pages:
     title: SHA-384 Hash Generator
     description: Generate the SHA-384 hash of text in your browser.
     calculator: string
-    mode: quick
+    mode: hash
     presets:
-      operation: SHA-384
+      algorithm: SHA-384
     about:
       - Type or paste text to see its SHA-384 hash, written in hexadecimal. The text is read as UTF-8.
       - A fast hash like this is not suitable for storing passwords.
@@ -294,9 +316,9 @@ pages:
     title: SHA-512 Hash Generator
     description: Generate the SHA-512 hash of text in your browser.
     calculator: string
-    mode: quick
+    mode: hash
     presets:
-      operation: SHA-512
+      algorithm: SHA-512
     about:
       - Type or paste text to see its SHA-512 hash, written in hexadecimal. The text is read as UTF-8.
       - A fast hash like this is not suitable for storing passwords.
@@ -420,7 +442,7 @@ sections:
       - {href: /binary-converter, title: Binary, mark: '0101', text: Text to bits and back}
       - {href: /generate-uuid, title: UUID, mark: id, text: Generate version 4 or 7}
       - {href: /word-counter, title: Count, mark: '123', text: 'Characters, words and lines'}
-      - {href: /sha-256-digest, title: Hash, mark: '#!', text: MD5 and SHA digests}
+      - {href: /hash-generator, title: Hash, mark: '#!', text: MD5 and SHA digests}
       - {href: /hmac-generator, title: HMAC, mark: 'K#', text: Keyed hash for signing requests}
       - {href: /find-and-replace, title: Find and replace, mark: a→b, text: Plain text or a regular expression}
       - {href: https://regex101.com/, title: Regular expression ↗, mark: .*, text: Test a pattern on regex101.com}

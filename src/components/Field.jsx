@@ -25,22 +25,6 @@ export function Field({ field, value, values, revision, onChange, onRun, latest 
       </>
     );
   }
-  if (field.type === 'operations') {
-    return (
-      <div class="operations">
-        {field.groups.map(({ name, buttons, separate, wide }) => (
-          <div key={name} class={separate || wide ? 'group wide' : 'group'}>
-            <span>{name}</span>
-            <div class={separate ? 'buttons' : 'pill'}>
-              {buttons.map(([option, text]) => (
-                <Choice key={option} value={option} chosen={value} onRun={onRun} label={separate ? undefined : `${name} ${text}`}>{text}</Choice>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    );
-  }
   if (field.type === 'latest') {
     return (
       <div class="latest">
@@ -75,7 +59,7 @@ export function Field({ field, value, values, revision, onChange, onRun, latest 
     return (
       <>
         <div class="field-label"><span id={`${id}-label`}>{field.label}</span></div>
-        <div class="pill segmented" id={id} role="radiogroup" aria-labelledby={`${id}-label`}>
+        <div class={options.length > SEGMENTS ? 'pill segmented many' : 'pill segmented'} id={id} role="radiogroup" aria-labelledby={`${id}-label`}>
           {options.map((option) => (
             <label key={option}>
               <input type="radio" name={id} value={option} checked={option === value} onChange={() => onChange(option)} />

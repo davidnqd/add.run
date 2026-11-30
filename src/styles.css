@@ -323,73 +323,6 @@ form {
 }
 
 
-/* Pills wrap side by side and stop growing on wide screens. */
-.operations {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin-top: 0.75rem;
-}
-
-.operations .group {
-  flex: 1 1 9.5rem;
-}
-
-.operations .group > span {
-  display: block;
-  margin-bottom: 0.2rem;
-  text-align: center;
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-
-.operations .wide {
-  flex-basis: 19rem;
-}
-
-/* The hash buttons start their own row. */
-.operations .wide:has(.buttons) {
-  flex-basis: 100%;
-}
-
-/* Phones fill the width. Larger screens don't need to. */
-@media (min-width: 601px) {
-  .operations .group {
-    max-width: 14rem;
-  }
-
-  .operations .wide {
-    max-width: 24rem;
-  }
-
-  .operations .wide:has(.buttons) {
-    max-width: 44rem;
-  }
-}
-
-.operations button {
-  font-size: 0.9rem;
-  padding: 0 0.25rem;
-}
-
-.operations .buttons {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
-  gap: 0.5rem;
-}
-
-.operations .buttons button {
-  min-width: 0;
-  min-height: 3rem;
-  border-radius: 1.5rem;
-}
-
-.operations .buttons button[aria-pressed="true"] {
-  background-color: var(--selected);
-  color: var(--selected-text);
-  font-weight: bold;
-}
-
 .result-actions {
   display: inline-flex;
   gap: 0.5rem;
@@ -1201,4 +1134,30 @@ p.details {
   color: var(--muted);
   font-size: 0.72rem;
   font-weight: normal;
+}
+
+/* Five or more choices stay on one line each, in slightly smaller text. */
+.pill.segmented.many {
+  display: flex;
+}
+
+.pill.segmented.many > label {
+  flex: 1 1 0;
+  padding: 0 0.1rem;
+}
+
+/* Every divider shows: the three-column grid above leaves some out. */
+.pill.segmented.many > * + *::before {
+  content: "";
+}
+
+.pill.segmented.many label span {
+  white-space: nowrap;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 359px) {
+  .pill.segmented.many label span {
+    font-size: 0.75rem;
+  }
 }

@@ -91,9 +91,9 @@ for (const [pathname, expected] of [['/', '/'], ['/index.html', '/'], ['/number'
 test('a preset that is not an option is ignored', () => {
   const [mode] = calculators.string.functions;
 
-  const values = startingValues(mode, { operation: 'rot13' });
+  const values = startingValues(mode, { format: 'rot13' });
 
-  assert.equal(values.operation, 'base64-encode');
+  assert.equal(values.format, 'base64');
 });
 
 test('a ?q= link fills the first text field', () => {
@@ -149,7 +149,7 @@ test('the sitemap lists each page once, and no other address', () => {
   assert.deepEqual(listed, shown.map(canonicalUrl));
 });
 
-for (const [calculator, mode, expected] of [['date', 'age', '/age-calculator'], ['data', 'convert', '/data-converter'], ['string', 'quick', '/string'], ['number', 'units', '/unit-converter']]) {
+for (const [calculator, mode, expected] of [['date', 'age', '/age-calculator'], ['data', 'convert', '/data-converter'], ['string', 'encode', '/encode-decode'], ['string', 'hash', '/hash-generator'], ['number', 'units', '/unit-converter']]) {
   test(`the address for ${calculator} ${mode} is ${expected}`, () => {
     const given = [calculator, mode];
 
@@ -173,7 +173,7 @@ for (const page of shown.filter((p) => p.example)) {
 
 test('every library a calculator asks for is listed', () => {
   const names = new Set(libraries.map((library) => library.name));
-  const values = [{ operation: 'SHA-1', from: 'json', to: 'yaml' }, { operation: 'MD5', from: 'csv', to: 'csv' }];
+  const values = [{ algorithm: 'SHA-1', from: 'json', to: 'yaml' }, { algorithm: 'MD5', from: 'csv', to: 'csv' }];
 
   const asked = Object.values(calculators).flatMap((c) => c.functions)
     .flatMap((f) => (typeof f.libraries === 'function' ? values.flatMap(f.libraries) : f.libraries ?? []));
@@ -207,13 +207,13 @@ test('pinned library versions match the ones package.json tests with', () => {
 const modeOf = (calculator, id) => calculators[calculator].functions.find((mode) => mode.id === id);
 
 for (const [name, calculator, id, rows, expected] of [
-  ['an encoded string', 'string', 'quick', [['Base64', 'YWJj']], 'input'],
+  ['an encoded string', 'string', 'encode', [['Base64', 'YWJj']], 'input'],
   ['a keypad result', 'number', 'keypad', [['Result', '42']], 'expression'],
   ['converted data with line breaks', 'data', 'convert', [['Output', 'a: 1\n']], 'input'],
-  ['line breaks in the growing box', 'string', 'quick', [['Text', 'a\nb']], 'input'],
+  ['line breaks in the growing box', 'string', 'encode', [['Text', 'a\nb']], 'input'],
   ['line breaks and a single-line field', 'number', 'units', [['cm', 'a\nb']], undefined],
-  ['several results', 'string', 'quick', [['MD5', 'a'], ['SHA-1', 'b']], undefined],
-  ['no result yet', 'string', 'quick', [], undefined],
+  ['several results', 'string', 'count', [['Words', 1], ['Characters', 1]], undefined],
+  ['no result yet', 'string', 'encode', [], undefined],
   ['a mode with two inputs', 'string', 'diff', [['Differences', 'x']], undefined],
   ['a mode that names its main input', 'string', 'replace', [['1 replaced', 'x']], 'input'],
 ]) {

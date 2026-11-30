@@ -165,7 +165,7 @@ test('the main text box is named by its placeholder, without a visible label', a
   const box = page.getByRole('textbox', { name: 'Text' });
 
   await expect(box).toHaveAttribute('placeholder', 'Enter your text...');
-  await expect(page.locator('.inputs .field-label')).toHaveCount(0);
+  await expect(page.locator('label[for="field-input"]')).toHaveCount(0);
 });
 
 test('the home page keeps the copyright, tip jar and search on one line', async ({ page }) => {
@@ -220,9 +220,9 @@ test('each mode lists only its own results', async ({ page }) => {
   await expect(entries(page)).toHaveCount(1);
 
   await page.locator('.round.mode').click();
-  await page.locator('.spotlight [data-mode="quick"]').click();
+  await page.locator('.spotlight [data-mode="encode"]').click();
 
-  await expect(page.locator('.round.mode')).toContainText('Tools');
+  await expect(page.locator('.round.mode')).toContainText('Encode');
   await expect(entries(page)).toHaveCount(0);
   await page.locator('.round.mode').click();
   await page.locator('.spotlight [data-mode="uuid"]').click();
@@ -342,15 +342,34 @@ test('Run pressed straight after typing is kept in history', async ({ page }) =>
   await expect(page.locator('.tape > li.preview')).toHaveCount(0);
 });
 
-test('a button that runs at once gives one result', async ({ page }) => {
+test('the Hash mode shows the hash as you type, and one tap changes algorithm', async ({ page }) => {
   await page.goto('/md5-digest');
+
   await page.getByRole('textbox', { name: 'Text' }).fill('abc');
 
-  await page.locator('.operations button[value="MD5"]').click();
-  await page.waitForTimeout(600);
-
+  await expect(entries(page).last()).toContainText('900150983cd24fb0d6963f7d28e17f72');
+  await page.locator('.inputs label', { hasText: /^SHA-256$/ }).click();
+  await expect(entries(page).last()).toContainText('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
   await expect(entries(page)).toHaveCount(1);
-  await expect(page.locator('.tape > li.preview')).toHaveCount(0);
+});
+
+test('the Encode mode has just a text box and two choices', async ({ page }) => {
+  await page.goto('/base64-decoder');
+
+  await page.getByRole('textbox', { name: 'Text' }).fill('YWJj');
+
+  await expect(entries(page).last()).toContainText('abc');
+  await expect(page.locator('.inputs button')).toHaveCount(0);
+  await expect(page.locator('.inputs [role="radiogroup"]')).toHaveCount(2);
+});
+
+test('an old ?op= link opens the matching mode', async ({ page }) => {
+  const address = '/string?mode=quick&op=SHA-256';
+
+  await page.goto(address);
+
+  await expect(page.locator('.round.mode')).toContainText('Hash');
+  await expect(page.locator('.inputs input[value="SHA-256"]')).toBeChecked();
 });
 
 test('typing in the editor shows the converted data', async ({ page }) => {

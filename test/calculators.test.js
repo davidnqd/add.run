@@ -215,9 +215,9 @@ test('number bases', async () => {
 const TEXT = 'héllo <b> & 😀';
 for (const [name, algorithm] of [['MD5', 'md5'], ['SHA-1', 'sha1'], ['SHA-256', 'sha256'], ['SHA-384', 'sha384'], ['SHA-512', 'sha512']]) {
   test(`${name} matches the reference implementation`, async () => {
-    const values = { input: TEXT, operation: name };
+    const values = { input: TEXT, algorithm: name };
 
-    const rows = await run('string', 'quick', values);
+    const rows = await run('string', 'hash', values);
 
     assert.equal(rows[name], createHash(algorithm).update(TEXT).digest('hex'));
   });
@@ -234,9 +234,10 @@ for (const [operation, input, label, expected] of [
   ['binary-decode', '0110100011000011 10101001', 'Text', 'hé'],
 ]) {
   test(operation, async () => {
-    const values = { input, operation };
+    const [format, direction] = operation.split('-');
+    const values = { input, format, direction };
 
-    const rows = await run('string', 'quick', values);
+    const rows = await run('string', 'encode', values);
 
     assert.equal(rows[label], expected);
   });
@@ -252,20 +253,44 @@ for (const [given, version] of [['v4', '4'], ['v7', '7']]) {
   });
 }
 
-test('every one-way function has its own button', () => {
-  const [{ fields }] = calculators.string.functions;
+test('the Hash mode offers every algorithm', () => {
+  const mode = calculators.string.functions.find((m) => m.id === 'hash');
 
-  const hashes = fields[1].groups.find((group) => group.separate).buttons.map(([value]) => value);
+  const algorithms = mode.fields.find((f) => f.id === 'algorithm').options;
 
-  assert.deepEqual(hashes, ['MD5', 'SHA-1', 'SHA-256', 'SHA-384', 'SHA-512']);
+  assert.deepEqual(algorithms, ['MD5', 'SHA-1', 'SHA-256', 'SHA-384', 'SHA-512']);
 });
 
-test('the String calculator opens on a single-line input', () => {
+test('the String calculator opens on Encode with a single-line input', () => {
   const [first] = calculators.string.functions;
 
   const field = first.fields[0];
 
-  assert.deepEqual([first.id, field.type], ['quick', 'autotext']);
+  assert.deepEqual([first.id, field.type], ['encode', 'autotext']);
+});
+
+for (const [name, given, expected] of [
+  ['an encoding', { operation: 'base64-decode' }, { mode: 'encode', presets: { format: 'base64', direction: 'decode' } }],
+  ['a hash', { operation: 'SHA-256' }, { mode: 'hash', presets: { algorithm: 'SHA-256' } }],
+  ['a count', { operation: 'count-words' }, { mode: 'count', presets: {} }],
+  ['a case', { operation: 'snake-case' }, { mode: 'case', presets: { style: 'snake-case' } }],
+  ['a UUID', { operation: 'uuid-v7' }, { mode: 'uuid', presets: { version: 'v7' } }],
+]) {
+  test(`an old ?op= address for ${name} opens its new mode`, () => {
+    const presets = given;
+
+    const opened = calculators.string.upgrade('quick', presets);
+
+    assert.deepEqual(opened, expected);
+  });
+}
+
+test('a current address is left alone', () => {
+  const presets = { algorithm: 'SHA-1' };
+
+  const opened = calculators.string.upgrade('hash', presets);
+
+  assert.equal(opened, null);
 });
 
 test('JSON5 converts to YAML', async () => {
@@ -442,14 +467,15 @@ test('a long input is shortened to one line', () => {
   assert.equal(short, 'a a a a a…');
 });
 
-for (const [operation, input, expected] of [
-  ['base64-encode', 'abc', 'Base64 encode of abc'],
-  ['SHA-1', '', 'SHA-1 of empty text'],
+for (const [id, values, expected] of [
+  ['encode', { input: 'abc', format: 'base64', direction: 'encode' }, 'Base64 encode of abc'],
+  ['hash', { input: '', algorithm: 'SHA-1' }, 'SHA-1 of empty text'],
+  ['case', { input: 'a b', style: 'kebab-case' }, 'kebab-case of a b'],
 ]) {
-  test(`the history line for ${operation}`, () => {
-    const [mode] = calculators.string.functions;
+  test(`the history line for ${id}`, () => {
+    const mode = calculators.string.functions.find((m) => m.id === id);
 
-    const line = mode.expression({ input, operation });
+    const line = mode.expression(values);
 
     assert.equal(line, expected);
   });
@@ -457,34 +483,20 @@ for (const [operation, input, expected] of [
 
 for (const bad of ['0101', '0000000x', '012345678']) {
   test(`binary decoding rejects ${bad}`, async () => {
-    const values = { input: bad, operation: 'binary-decode' };
+    const values = { input: bad, format: 'binary', direction: 'decode' };
 
-    const result = run('string', 'quick', values);
+    const result = run('string', 'encode', values);
 
     await assert.rejects(result, /eight bits/);
   });
 }
 
-for (const [operation, label, expected] of [
-  ['count-characters', 'Characters', 13],
-  ['count-words', 'Words', 3],
-  ['count-lines', 'Lines', 2],
-]) {
-  test(`${operation} gives that one number`, async () => {
-    const values = { input: 'one two\nthree', operation };
+test('Count gives words, characters and lines together', async () => {
+  const values = { input: 'one two\nthree' };
 
-    const rows = await run('string', 'quick', values);
+  const rows = await run('string', 'count', values);
 
-    assert.deepEqual(rows, { [label]: expected });
-  });
-}
-
-test('count is no longer a separate mode', () => {
-  const modes = calculators.string.functions.map((mode) => mode.id);
-
-  const found = modes.includes('count');
-
-  assert.equal(found, false);
+  assert.deepEqual(rows, { Words: 3, Characters: 13, Lines: 2 });
 });
 
 for (const [address, expected] of [
@@ -526,22 +538,15 @@ for (const [operation, label, expected] of [
   ['snake-case', 'snake_case', 'parse_html_string'],
   ['kebab-case', 'kebab-case', 'parse-html-string'],
 ]) {
-  test(`${label} is a button on the main screen`, async () => {
-    const values = { input: 'parse HTML\nstring', operation };
+  test(`${label} in the Case mode`, async () => {
+    const values = { input: 'parse HTML\nstring', style: operation };
 
-    const rows = await run('string', 'quick', values);
+    const rows = await run('string', 'case', values);
 
     assert.deepEqual(rows, { [label]: expected });
   });
 }
 
-test('change case is no longer a separate mode', () => {
-  const modes = calculators.string.functions.map((mode) => mode.id);
-
-  const found = modes.includes('case');
-
-  assert.equal(found, false);
-});
 
 // Checked against Node's own HMAC, a separate implementation.
 for (const algorithm of ['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512']) {
@@ -576,9 +581,9 @@ test('a link can fill the HMAC message but never the key', () => {
 test('clearing one mode keeps the other modes\' results', () => {
   const history = createHistory('test', memoryStorage());
   history.add({ fn: 'uuid', expression: 'UUID v4', values: {}, rows: [] });
-  history.add({ fn: 'quick', expression: 'Base64 of a', values: {}, rows: [] });
+  history.add({ fn: 'encode', expression: 'Base64 of a', values: {}, rows: [] });
 
   history.clear('uuid');
 
-  assert.deepEqual(history.list().map((entry) => entry.fn), ['quick']);
+  assert.deepEqual(history.list().map((entry) => entry.fn), ['encode']);
 });

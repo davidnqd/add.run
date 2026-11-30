@@ -7,10 +7,10 @@ import { startingValues } from '../src/form.js';
 const modeOf = (calculator, id) => calculators[calculator].functions.find((mode) => mode.id === id);
 
 for (const [name, calculator, id, given, expected] of [
-  ['typed text', 'string', 'quick', { input: 'abc' }, true],
-  ['an empty text box', 'string', 'quick', { input: '' }, false],
+  ['typed text', 'string', 'encode', { input: 'abc' }, true],
+  ['an empty text box', 'string', 'encode', { input: '' }, false],
   ['a UUID, which is random', 'string', 'uuid', { version: 'v4' }, false],
-  ['a Base64 encoding', 'string', 'quick', { input: 'abc', operation: 'base64-encode' }, true],
+  ['a hash', 'string', 'hash', { input: 'abc', algorithm: 'SHA-256' }, true],
   ['a script', 'data', 'script', { script: 'return 1' }, false],
   ['a calculation', 'number', 'keypad', { expression: '1+1' }, true],
   ['a missing second date', 'date', 'difference', { from: '2026-01-01', to: '' }, false],

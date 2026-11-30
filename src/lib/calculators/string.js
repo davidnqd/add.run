@@ -22,54 +22,54 @@ const CODECS = {
   'binary-encode': ['Binary', enc.bytesToBinary],
   'binary-decode': ['Text', (value) => enc.fromBytes(enc.binaryToBytes(value))],
 };
-const pair = (name, id) => ({ name, buttons: [[`${id}-encode`, 'Encode'], [`${id}-decode`, 'Decode']] });
-const COUNTS = { 'count-characters': ['Characters', 'characters'], 'count-words': ['Words', 'words'], 'count-lines': ['Lines', 'lines'] };
-// One group of buttons per heading, side by side.
-const OPERATIONS = [
-  pair('Base64', 'base64'),
-  pair('URL', 'url'),
-  pair('Hex', 'hex'),
-  pair('Binary', 'binary'),
-  { name: 'Count', wide: true, buttons: [['count-characters', 'Characters'], ['count-words', 'Words'], ['count-lines', 'Lines']] },
-  // One-way functions get a button each rather than a shared pill.
-  { name: 'Hash', separate: true, buttons: hashes.map((name) => [name, name]) },
-  { name: 'Change case', separate: true, buttons: Object.entries(CASES).map(([id, [label]]) => [id, label]) },
-];
+const FORMATS = { base64: 'Base64', url: 'URL', hex: 'Hex', binary: 'Binary' };
+const text = (value) => brief(value) || 'empty text';
+// The text box most String modes start with: one line that grows with line breaks.
+const INPUT = { id: 'input', label: 'Text', hideLabel: true, placeholder: 'Enter your text...', type: 'autotext', optional: true };
+
+// Addresses from before the modes were split, such as ?op=SHA-256, still open the right one.
+export function upgrade(mode, presets = {}) {
+  const op = presets.operation;
+  if (mode !== 'quick' && !op) return null;
+  const coded = /^(base64|url|hex|binary)-(encode|decode)$/.exec(op ?? '');
+  if (coded) return { mode: 'encode', presets: { format: coded[1], direction: coded[2] } };
+  if (hashes.includes(op)) return { mode: 'hash', presets: { algorithm: op } };
+  if (op?.startsWith('count-')) return { mode: 'count', presets: {} };
+  if (CASES[op]) return { mode: 'case', presets: { style: op } };
+  if (op === 'uuid-v4' || op === 'uuid-v7') return { mode: 'uuid', presets: { version: op.slice(5) } };
+  return { mode: 'encode', presets: {} };
+}
 
 export const string = {
   id: 'string',
+  upgrade,
   name: 'String',
   history: false,
   functions: [
     {
-      id: 'quick',
-      short: 'Tools',
-      label: 'Encode, hash and count',
-      // Looks like one line, and grows when the text has line breaks.
-      libraries: ({ operation }) => (operation === 'MD5' ? ['spark-md5'] : []),
+      id: 'encode',
+      short: 'Encode',
+      label: 'Encode and decode',
       fields: [
-        { id: 'input', label: 'Text', hideLabel: true, placeholder: 'Enter your text...', type: 'autotext', optional: true },
-        { id: 'operation', type: 'operations', groups: OPERATIONS, options: OPERATIONS.flatMap((group) => group.buttons.map(([value]) => value)) },
+        INPUT,
+        { id: 'format', label: 'Format', type: 'select', options: Object.keys(FORMATS), captions: FORMATS },
+        { id: 'direction', label: 'Direction', type: 'select', options: ['encode', 'decode'], captions: { encode: 'Encode', decode: 'Decode' } },
       ],
-      expression({ input: value, operation }) {
-        if (COUNTS[operation]) return `${COUNTS[operation][0]} in ${brief(value) || 'empty text'}`;
-        if (CASES[operation]) return `${CASES[operation][0]} of ${brief(value) || 'empty text'}`;
-        const name = operation.replace(/^(base64|url|hex|binary)-/, (match, kind) => `${{ base64: 'Base64', url: 'URL', hex: 'Hex', binary: 'Binary' }[kind]} `);
-        return `${name} of ${brief(value) || 'empty text'}`;
+      expression: ({ input, format, direction }) => `${FORMATS[format]} ${direction} of ${text(input)}`,
+      run({ input, format, direction }) {
+        const [label, convert] = CODECS[`${format}-${direction}`];
+        return [[label, convert(input)]];
       },
+    },
+    {
+      id: 'hash',
+      short: 'Hash',
+      label: 'Hash',
       // SparkMD5 is the global from its CDN script.
-      async run({ input: value, operation }) {
-        if (COUNTS[operation]) {
-          const [label, key] = COUNTS[operation];
-          return [[label, countText(value)[key]]];
-        }
-        const converter = CODECS[operation] ?? CASES[operation];
-        if (converter) {
-          const [label, convert] = converter;
-          return [[label, convert(value)]];
-        }
-        return [await hash(operation, value)];
-      },
+      libraries: ({ algorithm }) => (algorithm === 'MD5' ? ['spark-md5'] : []),
+      fields: [INPUT, { id: 'algorithm', label: 'Algorithm', type: 'select', segmented: true, options: hashes }],
+      expression: ({ input, algorithm }) => `${algorithm} of ${text(input)}`,
+      run: async ({ input, algorithm }) => [await hash(algorithm, input)],
     },
     {
       id: 'uuid',
@@ -101,6 +101,25 @@ export const string = {
       // The key is never part of the description, so it isn't shared with a result.
       expression: ({ input, algorithm }) => `HMAC-${algorithm} of ${brief(input) || 'empty text'}`,
       run: async ({ input, key, algorithm, output }) => [[`HMAC-${algorithm}`, await hmac(algorithm, key, input, output)]],
+    },
+    {
+      id: 'count',
+      short: 'Count',
+      label: 'Count words and characters',
+      fields: [INPUT],
+      expression: ({ input }) => `Count of ${text(input)}`,
+      run({ input }) {
+        const counts = countText(input);
+        return [['Words', counts.words], ['Characters', counts.characters], ['Lines', counts.lines]];
+      },
+    },
+    {
+      id: 'case',
+      short: 'Case',
+      label: 'Change case',
+      fields: [INPUT, { id: 'style', label: 'Case', type: 'select', options: Object.keys(CASES), captions: Object.fromEntries(Object.entries(CASES).map(([id, [name]]) => [id, name])) }],
+      expression: ({ input, style }) => `${CASES[style][0]} of ${text(input)}`,
+      run: ({ input, style }) => [[CASES[style][0], CASES[style][1](input)]],
     },
     {
       id: 'replace',
