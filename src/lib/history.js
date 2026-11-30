@@ -33,6 +33,7 @@ export function createHistory(name, storage) {
   return {
     list,
     add: (entry) => save([entry, ...list()].slice(0, LIMIT)),
-    clear: () => save([]),
+    // With a mode, only that mode's results go.
+    clear: (fn) => save(fn ? list().filter((entry) => entry.fn !== fn) : []),
   };
 }

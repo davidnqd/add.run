@@ -213,6 +213,21 @@ test('the UUID mode has no text box, and v7 makes a time-ordered one', async ({ 
   await expect(page.getByRole('button', { name: 'v4 (random)' })).toHaveCount(0);
 });
 
+test('each mode lists only its own results', async ({ page }) => {
+  await page.goto('/generate-uuid');
+  await page.getByRole('button', { name: 'v4 (random)' }).click();
+  await expect(entries(page)).toHaveCount(1);
+
+  await page.locator('.round.mode').click();
+  await page.locator('.spotlight [data-mode="quick"]').click();
+
+  await expect(page.locator('.round.mode')).toContainText('Tools');
+  await expect(entries(page)).toHaveCount(0);
+  await page.locator('.round.mode').click();
+  await page.locator('.spotlight [data-mode="uuid"]').click();
+  await expect(entries(page).first()).toContainText('UUID v4');
+});
+
 test('other String pages do not run as they open', async ({ page }) => {
   const address = '/sha-256-digest';
 

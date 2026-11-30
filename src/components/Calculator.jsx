@@ -191,13 +191,15 @@ export function Calculator({ calculator, page, query, onMode }) {
     return openLink(location.origin + modePath(routes.pages, calculator.id, itemMode.id), itemMode, item.values ?? values);
   };
   const clearHistory = () => {
-    history.clear();
-    setEntries([]);
+    history.clear(mode.id);
+    setEntries(history.list());
     setLive(null);
   };
 
   // The tape reads oldest to newest, so the latest result sits next to the inputs.
-  const items = [...entries].reverse();
+  // Each mode lists only its own results, oldest first.
+  const ownEntries = entries.filter((entry) => entry.fn === mode.id);
+  const items = [...ownEntries].reverse();
   const saved = live && items.at(-1)?.at === live.at;
   if (saved) items[items.length - 1] = { ...items.at(-1), ...live };
   else if (live) items.push(live);
@@ -294,7 +296,7 @@ export function Calculator({ calculator, page, query, onMode }) {
         title={calculator.name}
         mode={mode.short}
         form={formId}
-        onClear={entries.length ? clearHistory : null}
+        onClear={ownEntries.length ? clearHistory : null}
       />
     </main>
   );

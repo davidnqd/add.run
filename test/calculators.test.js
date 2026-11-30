@@ -572,3 +572,13 @@ test('a link can fill the HMAC message but never the key', () => {
 
   assert.equal(field.id, 'input');
 });
+
+test('clearing one mode keeps the other modes\' results', () => {
+  const history = createHistory('test', memoryStorage());
+  history.add({ fn: 'uuid', expression: 'UUID v4', values: {}, rows: [] });
+  history.add({ fn: 'quick', expression: 'Base64 of a', values: {}, rows: [] });
+
+  history.clear('uuid');
+
+  assert.deepEqual(history.list().map((entry) => entry.fn), ['quick']);
+});
