@@ -78,7 +78,10 @@ export const string = {
       // Random, so nothing previews: each tap makes a new one.
       manual: true,
       fields: [
-        { id: 'version', label: 'Version', type: 'actions', options: ['v4', 'v7'], captions: { v4: 'v4 (random)', v7: 'v7 (time ordered)' } },
+        // Shows the newest result, centered, with its own Copy button.
+        { id: 'latest', label: 'Latest', type: 'latest', optional: true },
+        // A caption given as [name, note] shows the note under the name.
+        { id: 'version', label: 'Generate UUID', type: 'actions', heading: true, center: true, options: ['v4', 'v7'], captions: { v4: ['v4', 'random'], v7: ['v7', 'time ordered'] } },
       ],
       expression: ({ version }) => `UUID ${version}`,
       run: ({ version }) => [['UUID', version === 'v7' ? uuidv7() : uuidv4()]],

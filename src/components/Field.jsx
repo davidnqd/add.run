@@ -1,6 +1,8 @@
 import { Keypad } from './Keypad.jsx';
 import { CodeEditor } from './CodeEditor.jsx';
 import { resolve, rowsFor, SEGMENTS } from '../form.js';
+import { copyText } from './Snackbar.jsx';
+import { Icon } from './Icon.jsx';
 
 const caption = (field, option) => field.captions?.[option] ?? option;
 
@@ -13,7 +15,7 @@ function Choice({ value, chosen, onRun, children, label }) {
   );
 }
 
-export function Field({ field, value, values, revision, onChange, onRun }) {
+export function Field({ field, value, values, revision, onChange, onRun, latest }) {
   const id = `field-${field.id}`;
   if (field.code) {
     return (
@@ -39,12 +41,34 @@ export function Field({ field, value, values, revision, onChange, onRun }) {
       </div>
     );
   }
-  if (field.type === 'actions') {
+  if (field.type === 'latest') {
     return (
-      <div class={field.options.length > SEGMENTS ? 'pill actions many' : 'pill actions'}>
-        {field.options.map((option) => <Choice key={option} value={option} chosen={value} onRun={onRun}>{caption(field, option)}</Choice>)}
+      <div class="latest">
+        <label for={id}>{latest ? `Latest · ${latest.tag}` : field.label}</label>
+        <div class="latest-row">
+          <textarea id={id} readOnly rows={2} value={latest?.text ?? ''} onFocus={(event) => event.currentTarget.select()} />
+          <button type="button" class="icon" aria-label="Copy latest" title="Copy" disabled={!latest} onClick={() => copyText(latest.text)}>
+            <Icon><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h8" /></Icon>
+          </button>
+        </div>
       </div>
     );
+  }
+  if (field.type === 'actions') {
+    const buttons = (
+      <div class={['pill', 'actions', field.options.length > SEGMENTS && 'many', field.center && 'center'].filter(Boolean).join(' ')}>
+        {field.options.map((option) => {
+          const shown = caption(field, option);
+          const [name, note] = Array.isArray(shown) ? shown : [shown];
+          return (
+            <Choice key={option} value={option} chosen={value} onRun={onRun} label={note ? `${name} (${note})` : undefined}>
+              {note ? <span>{name}<small>{note}</small></span> : name}
+            </Choice>
+          );
+        })}
+      </div>
+    );
+    return field.heading ? <div class="actions-group"><span>{field.label}</span>{buttons}</div> : buttons;
   }
   const options = field.type === 'select' ? resolve(field.options) : null;
   if (options && (field.segmented || options.length <= SEGMENTS)) {

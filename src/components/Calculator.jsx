@@ -203,6 +203,9 @@ export function Calculator({ calculator, page, query, onMode }) {
   const saved = live && items.at(-1)?.at === live.at;
   if (saved) items[items.length - 1] = { ...items.at(-1), ...live };
   else if (live) items.push(live);
+  // The newest result, for a field that shows it, such as the UUID mode's.
+  const last = items.at(-1);
+  const newest = last && !last.error && last.rows?.length ? { text: String(last.rows[0][1]), tag: last.expression.replace(/^UUID /, '') } : null;
 
   // The newest result is kept in view. With none yet, the page's heading is.
   useLayoutEffect(() => {
@@ -232,6 +235,7 @@ export function Calculator({ calculator, page, query, onMode }) {
       values={values}
       revision={state.revision}
       value={values[item.id] ?? resolve(item.value) ?? ''}
+      latest={newest}
       onChange={(value) => change(item.id, value)}
       onRun={(value) => {
         change(item.id, value, false, true);

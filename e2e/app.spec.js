@@ -205,7 +205,8 @@ test('Run on the UUID generator makes a different one', async ({ page }) => {
 test('the UUID mode has no text box, and v7 makes a time-ordered one', async ({ page }) => {
   await page.goto('/generate-uuid');
 
-  await expect(page.locator('.inputs textarea, .inputs input[type="text"]')).toHaveCount(0);
+  // Only the read-only Latest box: nothing to type into.
+  await expect(page.locator('.inputs textarea:not([readonly]), .inputs input[type="text"]')).toHaveCount(0);
   await page.getByRole('button', { name: 'v7 (time ordered)' }).click();
 
   await expect(entries(page).last()).toContainText(/[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-/);
@@ -241,6 +242,26 @@ test('Copy still works where the browser offers no clipboard access', async ({ p
   await page.getByRole('textbox', { name: 'Text' }).click();
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+v' : 'Control+v');
   await expect(page.getByRole('textbox', { name: 'Text' })).toHaveValue(shown);
+});
+
+test('the UUID mode shows the newest in a centered box with its own Copy', async ({ page }) => {
+  await page.goto('/generate-uuid');
+  const box = page.locator('#field-latest');
+  await expect(box).toHaveValue(UUID_V4);
+  await expect(box).toHaveCSS('text-align', 'center');
+  await expect(page.locator('label[for="field-latest"]')).toHaveText('Latest · v4');
+
+  await page.getByRole('button', { name: 'v7 (time ordered)' }).click();
+
+  await expect(box).toHaveValue(/^[0-9a-f]{8}-[0-9a-f]{4}-7/);
+  await expect(page.locator('label[for="field-latest"]')).toHaveText('Latest · v7');
+  await expect(page.getByRole('button', { name: 'v7 (time ordered)' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Copy latest' }).click();
+  await expect(page.locator('#snackbar')).toHaveText('Output copied to clipboard!');
+  const [heading, pill, inputs] = await Promise.all([page.getByText('Generate UUID', { exact: true }), page.locator('.pill.actions.center'), page.locator('.inputs')].map((part) => part.boundingBox()));
+  const middle = (box) => box.x + box.width / 2;
+  expect(Math.abs(middle(heading) - middle(inputs))).toBeLessThan(4);
+  expect(Math.abs(middle(pill) - middle(inputs))).toBeLessThan(4);
 });
 
 test('other String pages do not run as they open', async ({ page }) => {

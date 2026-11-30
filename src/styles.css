@@ -1141,3 +1141,69 @@ p.details {
     font-weight: bold;
   }
 }
+
+/* The newest result in a centered, read-only box with Copy beside it. */
+.latest {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-top: 0.75rem;
+}
+
+.latest label {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.latest-row {
+  display: flex;
+  gap: 0.4rem;
+  align-items: stretch;
+}
+
+.latest-row textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  /* Two lines: a UUID wraps once on a phone. */
+  height: auto;
+  min-height: 0;
+  resize: none;
+  text-align: center;
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+.latest-row .icon {
+  flex: 0 0 3rem;
+  min-height: 3rem;
+}
+
+/* A centered heading over a centered button group. */
+.actions-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.9rem;
+}
+
+.actions-group > span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.pill.actions.center {
+  width: auto;
+  margin-top: 0;
+}
+
+.pill.actions.center > button {
+  padding: 0 1.6rem;
+}
+
+.pill button small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: normal;
+}
