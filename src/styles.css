@@ -1376,3 +1376,37 @@ main[data-calculator] {
   margin: 0.8rem 0 0.2rem;
   font-size: 0.9rem;
 }
+
+/* Everything beyond the opening, one tap away. */
+.about details.more {
+  margin-top: 0.3rem;
+}
+
+.about details.more > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 0.9rem;
+  color: var(--link);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  cursor: pointer;
+  list-style: none;
+  font-weight: bold;
+}
+
+.about details.more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.about details.more > summary::after {
+  content: " ▾";
+}
+
+.about details.more[open] > summary::after {
+  content: " ▴";
+}
+
+.about .privacy {
+  color: var(--muted);
+}

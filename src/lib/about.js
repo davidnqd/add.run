@@ -22,16 +22,24 @@ export const homeIntro = (page) => [
 
 export function About({ pages, page }) {
   const home = page.home;
+  if (home) return h('div', { class: 'about' }, homeIntro(page), links(pages.filter((other) => other.calculator && !other.canonical)));
+  const [why, ...rest] = page.about;
+  // The heading, why the tool is used and the privacy line fit a phone screen with the tool.
+  // The rest is behind More info: still in the page, so search engines read it.
   return h('div', { class: 'about' },
-    home ? homeIntro(page) : [h('h1', { key: 'h1' }, page.title), ...page.about.map((text) => h('p', { key: text }, text))],
-    page.example && h('p', { class: 'example' }, `Example: ${page.example.text}`),
-    // Supporting sections under the one h1, then questions and answers.
-    !home && (page.sections ?? []).map((section) => h('section', { key: section.heading },
-      h('h2', null, section.heading),
-      section.text.map((text) => h('p', { key: text }, text)))),
-    !home && page.faq && h('section', { key: 'faq', class: 'faq' },
-      h('h2', null, 'FAQ'),
-      page.faq.map(({ question, answer }) => [h('h3', { key: question }, question), h('p', { key: answer }, answer)])),
-    !home && h('p', { class: 'note' }, h('strong', null, 'Runs 100% in your browser.'), ' ', NOTES[page.calculator]),
-    home && links(pages.filter((other) => other.calculator && !other.canonical)));
+    h('h1', null, page.title),
+    h('p', null, why),
+    h('p', { class: 'note' }, h('strong', null, 'Runs 100% in your browser.'), ' Nothing you enter leaves this device.'),
+    h('details', { class: 'more' },
+      h('summary', null, 'More info'),
+      rest.map((text) => h('p', { key: text }, text)),
+      page.example && h('p', { class: 'example' }, `Example: ${page.example.text}`),
+      // Supporting sections under the one h1, then questions and answers.
+      (page.sections ?? []).map((section) => h('section', { key: section.heading },
+        h('h2', null, section.heading),
+        section.text.map((text) => h('p', { key: text }, text)))),
+      page.faq && h('section', { key: 'faq', class: 'faq' },
+        h('h2', null, 'FAQ'),
+        page.faq.map(({ question, answer }) => [h('h3', { key: question }, question), h('p', { key: answer }, answer)])),
+      h('p', { class: 'privacy' }, NOTES[page.calculator])));
 }

@@ -837,6 +837,34 @@ test('no page has more than one h1, or a heading before it', async ({ page }) =>
   }
 });
 
+test('a tool page opens short, with the rest behind More info', async ({ page }) => {
+  await page.goto('/generate-uuid');
+  const more = page.locator('details.more');
+  await expect(more).not.toHaveAttribute('open', '');
+  await expect(page.getByRole('heading', { name: 'What is UUID v4?' })).toBeHidden();
+
+  await more.locator('summary').click();
+
+  await expect(page.getByRole('heading', { name: 'What is UUID v4?' })).toBeVisible();
+  await expect(more).toContainText('never sent to a server');
+});
+
+test('on a phone, the opening text and the tool fit one screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const address of ['/sha-256-digest', '/generate-uuid', '/data-converter']) {
+    await page.goto(address);
+    await expect(page.locator('details.more summary')).toBeVisible();
+
+    // The whole opening shows in the results area without scrolling it.
+    const fits = await page.locator('.tape').evaluate((tape) => {
+      const intro = tape.querySelector('.intro').getBoundingClientRect();
+      const box = tape.getBoundingClientRect();
+      return intro.top >= box.top - 1 && intro.bottom <= box.bottom + 1;
+    });
+    expect(fits, address).toBe(true);
+  }
+});
+
 test('search opens a tool by name', async ({ page, isMobile }) => {
   await page.goto('/');
   if (isMobile) await page.getByRole('button', { name: 'Search tools' }).click();

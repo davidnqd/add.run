@@ -7,7 +7,7 @@ import { calculators } from '../src/lib/calculators/index.js';
 import { VALIDATORS } from '../src/lib/tools/schema.js';
 import { canonicalUrl, findPage, headTitle, modePath, opened } from '../src/router.js';
 import { reuseTarget, rowsFor, startingValues, takesQuery } from '../src/form.js';
-import { pageHtml, sitemap } from '../build/pages.js';
+import { pageHtml, sitemap, structuredData } from '../build/pages.js';
 
 const root = new URL('..', import.meta.url);
 const read = (file) => fs.readFileSync(new URL(file, root), 'utf8');
@@ -117,6 +117,35 @@ test('each address gets its own title and escaped description', () => {
 const shown = pages.filter((page) => !page.canonical);
 
 // Ranges common SEO audit tools ask for; search engines may still shorten what they show.
+const dataOf = (page) => [...structuredData(page).matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(([, json]) => JSON.parse(json));
+
+test('every tool page is marked up as a free web application', () => {
+  const tools = shown.filter((page) => !page.home);
+
+  const missing = tools.filter((page) => {
+    const app = dataOf(page).find((item) => item['@type'] === 'WebApplication');
+    return !app || app.url !== canonicalUrl(page) || app.offers.price !== '0';
+  });
+
+  assert.deepEqual(missing.map((page) => page.path), []);
+});
+
+test('a page with an FAQ carries matching FAQ markup', () => {
+  const uuid = shown.find((page) => page.path === '/generate-uuid');
+
+  const faq = dataOf(uuid).find((item) => item['@type'] === 'FAQPage');
+
+  assert.deepEqual(faq.mainEntity.map((q) => q.name), uuid.faq.map((q) => q.question));
+});
+
+test('structured data cannot close its own script tag', () => {
+  const page = { path: '/x', title: 'X', description: '</script><script>alert(1)</script>', calculator: 'string', about: ['a'] };
+
+  const html = structuredData(page);
+
+  assert.equal(html.match(/<\/script>/g).length, 1);
+});
+
 test('every search title is 50 to 60 characters', () => {
   const all = shown;
 

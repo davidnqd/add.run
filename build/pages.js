@@ -15,6 +15,33 @@ const preview = (page, name) => Object.entries({
   'og:url': canonicalUrl(page), 'og:image': `${SITE}/assets/icons/icon-512.png`,
 }).map(([property, content]) => `<meta property="${property}" content="${escape(content)}">`).join('\n  ');
 
+// Schema.org data for search engines, in the head. A JSON data block isn't run, so the
+// Content Security Policy doesn't apply to it; < is escaped so it can't close the tag.
+export function structuredData(page) {
+  const items = page.home
+    ? [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'add.run', url: `${SITE}/`, description: page.description }]
+    : [{
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: page.title,
+      url: canonicalUrl(page),
+      description: page.description,
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Any',
+      browserRequirements: 'Requires JavaScript',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    }];
+  if (page.faq) {
+    items.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: page.faq.map(({ question, answer }) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })),
+    });
+  }
+  return items.map((item) => `<script type="application/ld+json">${JSON.stringify(item).replace(/</g, '\\u003c')}</script>`).join('\n  ');
+}
+
 export function pageHtml(template, page, pages, sections) {
   const name = headTitle(page);
   const side = sections && !page.home ? renderToString(h(Sidebar, { sections, current: page.canonical ?? page.path })) : '';
@@ -23,6 +50,7 @@ export function pageHtml(template, page, pages, sections) {
     .replace(/<title>[^<]*<\/title>/, () => `<title>${escape(name)}</title>`)
     .replace(/(<meta name="description" content=")[^"]*(")/, (match, open, close) => `${open}${escape(page.description)}${close}`)
     .replace(/(<link rel="canonical" href=")[^"]*(">)/, (match, open, close) => `${open}${escape(canonicalUrl(page))}${close}\n  ${preview(page, name)}`)
+    .replace('</head>', () => `  ${structuredData(page)}\n</head>`)
     .replace('<body></body>', () => `<body>${body}</body>`);
 }
 
