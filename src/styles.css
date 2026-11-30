@@ -1410,3 +1410,32 @@ main[data-calculator] {
 .about .privacy {
   color: var(--muted);
 }
+
+/* A result's buttons sit in its top right corner, so the value gets the full width.
+   The first line leaves room for them. */
+.tape .answer {
+  position: relative;
+}
+
+.tape .answer > .results {
+  min-height: 3rem;
+}
+
+.tape .answer > .result-actions {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  gap: 0.25rem;
+}
+
+.tape .answer > .result-actions button.icon {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  background-color: var(--button);
+}
+
+.tape .answer .results > :first-child,
+.tape .answer .results > dl:first-child > dt:first-child,
+.tape .answer .results.error {
+  padding-right: 7.5rem;
+}

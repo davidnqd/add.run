@@ -865,6 +865,25 @@ test('on a phone, the opening text and the tool fit one screen', async ({ page }
   }
 });
 
+test('a result\'s buttons sit inside its corner without covering its text', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/sha-256-digest');
+  await page.getByRole('textbox', { name: 'Text' }).fill('abc');
+  const entry = entries(page).last();
+  await expect(entry).toContainText('ba7816bf');
+
+  const [card, actions, label, tape] = await Promise.all([entry.locator('.results'), entry.locator('.result-actions'), entry.locator('.expression'), page.locator('.tape')].map((part) => part.boundingBox()));
+  const text = await entry.locator('.expression').evaluate((el) => { const range = document.createRange(); range.selectNodeContents(el); const r = range.getBoundingClientRect(); return { right: r.right }; });
+
+  // The result spans the tape, and the buttons are inside it, top right.
+  expect(card.width).toBeGreaterThan(tape.width - 40);
+  expect(actions.x + actions.width).toBeLessThanOrEqual(card.x + card.width);
+  expect(actions.y).toBeGreaterThanOrEqual(card.y);
+  // The first line's text stops before the buttons.
+  expect(text.right).toBeLessThanOrEqual(actions.x);
+  expect(label.y).toBeLessThan(actions.y + actions.height);
+});
+
 test('search opens a tool by name', async ({ page, isMobile }) => {
   await page.goto('/');
   if (isMobile) await page.getByRole('button', { name: 'Search tools' }).click();
