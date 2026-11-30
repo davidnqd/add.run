@@ -620,6 +620,29 @@ for (const [address, field] of [['/countdown', 'target'], ['/timestamp', 'value'
   });
 }
 
+test('the timestamp converter shows the current time converted as it opens, without saving it', async ({ page }) => {
+  const address = '/timestamp';
+
+  await page.goto(address);
+
+  const entry = entries(page).last();
+  await expect(entry).toContainText('ISO 8601');
+  await expect(entry).toContainText('Unix milliseconds');
+  const shown = Number((await page.locator('#field-value').inputValue()));
+  await expect(entry).toContainText(String(shown));
+  // Not added to the history, so it doesn't pile up on every visit.
+  expect(await page.evaluate(() => localStorage.getItem('addrun-history-date'))).toBeNull();
+});
+
+test('other Date pages do not run as they open', async ({ page }) => {
+  const address = '/days-between';
+
+  await page.goto(address);
+
+  await expect(page.locator('.about')).toBeVisible();
+  await expect(entries(page)).toHaveCount(0);
+});
+
 test('the timestamp converter starts at the current Unix time', async ({ page }) => {
   const before = Math.floor(Date.now() / 1000);
   await page.goto('/timestamp');

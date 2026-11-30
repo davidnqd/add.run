@@ -45,6 +45,8 @@ pages:
     description: Convert Unix timestamps and ISO 8601 dates between time zones.
     calculator: date
     mode: convert
+    # The current time, converted, is ready as the page opens.
+    autorun: true
     about:
       - "Used to read the Unix timestamps that logs, APIs and databases store, and to turn a date into a timestamp in any time zone."
       - "A Unix timestamp counts the seconds since 1 January 1970 UTC, and many systems count milliseconds instead. ISO 8601 writes the same moment as text such as 2026-11-29T12:00:00Z, with its offset from UTC. The converter reads either, takes plain dates and times in the chosen time zone, and shows the moment as ISO 8601, Unix seconds and milliseconds, readable text in that zone and in UTC, and how far away it is. A locale such as en-GB or ja-JP changes how the readable form is written. It starts at the current time."
