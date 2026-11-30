@@ -373,6 +373,14 @@ test('the timestamp converter starts at the current Unix time', async ({ page })
   await expect(page.locator('#field-value')).not.toHaveAttribute('placeholder', /./);
 });
 
+test('the home page links to the source code', async ({ page }) => {
+  await page.goto('/');
+
+  const link = page.locator('main').getByRole('link', { name: 'on GitHub' });
+
+  await expect(link).toHaveAttribute('href', 'https://github.com/davidnqd/add.run');
+});
+
 test('search opens a tool by name', async ({ page, isMobile }) => {
   await page.goto('/');
   if (isMobile) await page.getByRole('button', { name: 'Search tools' }).click();

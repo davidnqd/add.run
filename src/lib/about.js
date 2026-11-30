@@ -17,7 +17,8 @@ const links = (list) => h('ul', { class: 'links' }, list.map((other) => h('li', 
 // The home page's heading and opening text, also used by the app's tiles page.
 export const homeIntro = (page) => [
   h('h1', { key: 'h1' }, 'add.run', h('span', { class: 'visually-hidden' }, ': '), h('span', { class: 'subtitle' }, page.subtitle)),
-  h('p', { key: 'details', class: 'details' }, page.details),
+  h('p', { key: 'details', class: 'details' }, page.details, ' The source code is open ',
+    h('a', { href: 'https://github.com/davidnqd/add.run', rel: 'noopener' }, 'on GitHub'), ' under the AGPL license.'),
 ];
 
 export function About({ pages, page }) {
