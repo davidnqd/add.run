@@ -317,7 +317,7 @@ pages:
     calculator: data
     mode: convert
     about:
-      - Paste a document and pick the formats in the mode menu. The result shows as you type. Comments in JSON5 input are accepted.
+      - Paste a document and pick the formats below it. The result shows as you type. Comments in JSON5 input are accepted.
   - path: /json-to-yaml
     title: JSON to YAML Converter
     description: Convert JSON to YAML in your browser.
@@ -327,7 +327,7 @@ pages:
       from: json
       to: yaml
     about:
-      - Paste JSON to see it as YAML. The other direction and CSV are in the mode menu.
+      - Paste JSON to see it as YAML. The other direction and CSV are a tap away.
   - path: /yaml-to-json
     title: YAML to JSON Converter
     description: Convert YAML to JSON in your browser.
@@ -338,7 +338,7 @@ pages:
       to: json
       layout: compact
     about:
-      - Paste YAML to see it as JSON, compact or indented as set in the mode menu.
+      - Paste YAML to see it as JSON, compact or indented.
   - path: /csv-to-json
     title: CSV to JSON Converter
     description: Convert CSV with a header row to JSON.

@@ -61,9 +61,9 @@ export const data = {
       fields: [
         // CSV has no highlighting of its own, so it shows as YAML.
         { id: 'input', label: 'Input', type: 'textarea', optional: true, code: ({ from }) => (from === 'json' ? 'json' : 'yaml') },
-        { id: 'from', label: 'From', menu: true, type: 'select', options: ['json', 'yaml', 'csv'] },
-        { id: 'to', label: 'To', menu: true, type: 'select', options: ['yaml', 'json', 'csv'] },
-        { id: 'layout', label: 'JSON layout', menu: true, type: 'select', options: ['indented', 'compact'] },
+        { id: 'from', label: 'From', row: 'formats', type: 'select', options: ['json', 'yaml', 'csv'] },
+        { id: 'to', label: 'To', row: 'formats', type: 'select', options: ['yaml', 'json', 'csv'] },
+        { id: 'layout', label: 'JSON layout', type: 'select', options: ['indented', 'compact'] },
       ],
       run: ({ input, from, to, layout }) => [['Output', convertData(input, from, to, { ...libraries(), minify: layout === 'compact' })]],
     },

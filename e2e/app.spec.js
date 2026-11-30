@@ -373,6 +373,19 @@ test('the timestamp converter starts at the current Unix time', async ({ page })
   await expect(page.locator('#field-value')).not.toHaveAttribute('placeholder', /./);
 });
 
+test('the converter formats are on the screen, not in the menu', async ({ page }) => {
+  await page.goto('/data-converter');
+
+  const from = page.locator('.inputs #field-from');
+  const to = page.locator('.inputs #field-to');
+
+  await expect(from).toBeVisible();
+  await expect(page.locator('.inputs #field-layout')).toBeVisible();
+  const [a, b] = await Promise.all([from.boundingBox(), to.boundingBox()]);
+  expect(Math.abs(a.y - b.y)).toBeLessThan(4);
+  expect(await page.locator('.inputs').evaluate((form) => form.scrollWidth - form.clientWidth)).toBe(0);
+});
+
 test('search opens a tool by name', async ({ page, isMobile }) => {
   await page.goto('/');
   if (isMobile) await page.getByRole('button', { name: 'Search tools' }).click();
