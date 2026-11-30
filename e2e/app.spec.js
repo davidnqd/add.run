@@ -261,7 +261,7 @@ test('the UUID mode shows the newest in a centered box with its own Copy', async
   await expect(page.getByRole('button', { name: 'v7 (time ordered)' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Copy latest' }).click();
   await expect(page.locator('#snackbar')).toHaveText('Output copied to clipboard!');
-  const [heading, pill, inputs] = await Promise.all([page.getByText('Generate UUID', { exact: true }), page.locator('.pill.actions.center'), page.locator('.inputs')].map((part) => part.boundingBox()));
+  const [heading, pill, inputs] = await Promise.all([page.locator('.actions-group > span'), page.locator('.pill.actions.center'), page.locator('.inputs')].map((part) => part.boundingBox()));
   const middle = (box) => box.x + box.width / 2;
   expect(Math.abs(middle(heading) - middle(inputs))).toBeLessThan(4);
   expect(Math.abs(middle(pill) - middle(inputs))).toBeLessThan(4);
@@ -813,6 +813,28 @@ test('the sidebar is in the HTML before any script runs', async ({ browser, base
 
   await expect(page.getByRole('navigation', { name: 'All tools' }).getByRole('link', { name: 'HMAC' })).toHaveAttribute('aria-current', 'page');
   await context.close();
+});
+
+test('the UUID page has one h1 for its purpose, then h2 sections and an FAQ', async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 900 });
+  await page.goto('/generate-uuid');
+
+  const headings = await page.locator('h1, h2, h3').evaluateAll((all) => all.map((h) => `${h.tagName} ${h.textContent.trim()}`));
+
+  expect(headings.filter((h) => h.startsWith('H1'))).toEqual(['H1 Generate UUID']);
+  expect(headings[0]).toBe('H1 Generate UUID');
+  expect(headings.filter((h) => h.startsWith('H2'))).toEqual(['H2 What is UUID v4?', 'H2 UUID v7 for databases', 'H2 FAQ']);
+  expect(headings.filter((h) => h.startsWith('H3')).length).toBe(5);
+});
+
+test('no page has more than one h1, or a heading before it', async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 900 });
+  for (const address of ['/', '/sha-256-digest', '/data-converter', '/calculator', '/days-between']) {
+    await page.goto(address);
+    await expect(page.locator('h1')).toHaveCount(1);
+    const first = await page.locator('h1, h2, h3').first().evaluate((h) => h.tagName);
+    expect(first).toBe('H1');
+  }
 });
 
 test('search opens a tool by name', async ({ page, isMobile }) => {

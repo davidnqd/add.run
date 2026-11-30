@@ -1112,14 +1112,14 @@ p.details {
     text-decoration: none;
   }
 
-  .sidebar h2 {
+  .sidebar .sidebar-group {
     margin: 0.9rem 0.5rem 0.25rem;
     font-size: 0.8rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
   }
 
-  .sidebar h2 a {
+  .sidebar .sidebar-group a {
     color: var(--muted);
     text-decoration: none;
   }
@@ -1370,4 +1370,9 @@ main[data-calculator] {
   position: sticky;
   top: 0;
   z-index: 1;
+}
+
+.about h3 {
+  margin: 0.8rem 0 0.2rem;
+  font-size: 0.9rem;
 }

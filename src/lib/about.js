@@ -25,6 +25,13 @@ export function About({ pages, page }) {
   return h('div', { class: 'about' },
     home ? homeIntro(page) : [h('h1', { key: 'h1' }, page.title), ...page.about.map((text) => h('p', { key: text }, text))],
     page.example && h('p', { class: 'example' }, `Example: ${page.example.text}`),
+    // Supporting sections under the one h1, then questions and answers.
+    !home && (page.sections ?? []).map((section) => h('section', { key: section.heading },
+      h('h2', null, section.heading),
+      section.text.map((text) => h('p', { key: text }, text)))),
+    !home && page.faq && h('section', { key: 'faq', class: 'faq' },
+      h('h2', null, 'FAQ'),
+      page.faq.map(({ question, answer }) => [h('h3', { key: question }, question), h('p', { key: answer }, answer)])),
     !home && h('p', { class: 'note' }, h('strong', null, 'Runs 100% in your browser.'), ' ', NOTES[page.calculator]),
     home && links(pages.filter((other) => other.calculator && !other.canonical)));
 }

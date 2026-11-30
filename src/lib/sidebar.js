@@ -6,7 +6,7 @@ export function Sidebar({ sections, current }) {
   return h('nav', { class: 'sidebar', 'aria-label': 'All tools' },
     h('a', { class: 'sidebar-home', href: '/' }, 'add.run'),
     sections.map((section) => h('section', { key: section.title },
-      h('h2', null, section.href ? h('a', { href: section.href }, section.title) : section.title),
+      h('p', { class: 'sidebar-group' }, section.href ? h('a', { href: section.href }, section.title) : section.title),
       h('ul', null, section.tiles.map((tile) => {
         const outside = tile.href.startsWith('https:');
         return h('li', { key: tile.href }, h('a', {

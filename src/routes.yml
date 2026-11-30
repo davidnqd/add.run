@@ -277,7 +277,7 @@ pages:
       values: {input: A}
       gives: [Binary, '01000001']
   - path: /generate-uuid
-    title: UUID Generator
+    title: Generate UUID
     headTitle: "UUID Generator: Random v4 and Time-Ordered v7 - add.run"
     description: "Generate random version 4 or time-ordered version 7 UUIDs with your browser's cryptographic random generator, ready to copy as soon as the page opens."
     calculator: string
@@ -286,8 +286,24 @@ pages:
     autorun: true
     about:
       - "Used in databases as row keys, in APIs as order, user and request IDs, in distributed systems that create records on many machines at once, and in file names and tests, wherever an identifier must be unique without a central counter to ask."
-      - "A UUID is a 128-bit identifier written as 32 hexadecimal digits in five groups. Version 4 is random apart from a few fixed bits that mark the version, about 122 bits of chance in all, and says nothing about when or where it was made, so it suits identifiers that shouldn't reveal anything. Version 7, standardised in RFC 9562, starts with the time in milliseconds and fills the rest with random bits, so newer ones sort after older ones. That suits database keys: new rows land at the end of an index rather than scattered through it, and records sort by creation without a separate column, though anyone holding one can read when it was made. Both come from the browser's cryptographic random number generator. Neither is a password or secret: they name things, they don't grant access."
-
+    sections:
+      - heading: What is UUID v4?
+        text:
+          - "A UUID (universally unique identifier) is a 128-bit value written as 32 hexadecimal digits in five groups, such as 1fbb1b5b-8860-4f5f-a68d-1df049b6c6e3. Version 4 is random apart from a few fixed bits that mark the version, about 122 bits of chance in all. It says nothing about when or where it was made, so it suits identifiers that should not reveal anything, and any system that only needs them to be unique."
+      - heading: UUID v7 for databases
+        text:
+          - "Version 7, standardised in RFC 9562 in 2024, starts with the time in milliseconds and fills the rest with random bits, so newer IDs sort after older ones. As a database key, new rows land at the end of an index instead of scattered through it, which keeps inserts fast, and records sort by creation without a separate column. The cost is that anyone holding one can read when it was made."
+    faq:
+      - question: Is a generated UUID really unique?
+        answer: "In practice, yes. A version 4 UUID has about 122 random bits, so the chance of two ever matching is far too small to matter, even across billions of IDs. Version 7 adds the time, so only IDs made in the same millisecond could clash, and their random bits make that just as unlikely."
+      - question: Are the UUIDs made on a server?
+        answer: "No. They come from your browser's cryptographic random number generator, on your device. Nothing is sent anywhere, so no one else sees, logs or keeps the IDs you make."
+      - question: What is the difference between a UUID and a GUID?
+        answer: "None in practice. GUID (globally unique identifier) is the name Microsoft uses for the same 128-bit format."
+      - question: Should I use v4 or v7?
+        answer: "Use v7 for database keys and anything you want sorted by creation time. Use v4 when an ID must not reveal when it was made, such as IDs shown to customers."
+      - question: Can a UUID be used as a password or access token?
+        answer: "No. UUIDs name things; they are not designed to keep anything secret, and v7 openly carries a timestamp. Use a dedicated secret or token generator for access."
   - path: /word-counter
     title: Word and Character Counter
     headTitle: "Word Counter and Character Counter Online - add.run"
