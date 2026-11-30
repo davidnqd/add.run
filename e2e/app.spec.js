@@ -400,6 +400,36 @@ test('a file dropped on the calculator is hashed', async ({ page }) => {
   await expect(entries(page).last()).toContainText(ABC_SHA256);
 });
 
+// Fires a file drop at an element, inside the editor's shadow root if need be.
+const dropOnto = (page, selector, contents, name) => page.evaluate(({ selector: where, contents: body, name: called }) => {
+  const host = document.querySelector('[data-field="field-input"]');
+  const target = host?.shadowRoot?.querySelector(where) ?? document.querySelector(where);
+  const transfer = new DataTransfer();
+  transfer.items.add(new File([body], called));
+  for (const kind of ['dragenter', 'dragover', 'drop']) target.dispatchEvent(new DragEvent(kind, { dataTransfer: transfer, bubbles: true, cancelable: true, composed: true, clientX: 60, clientY: 20 }));
+}, { selector, contents, name });
+
+test('a file dropped right on the text box is used', async ({ page }) => {
+  await page.goto('/sha-256-digest');
+  await expect(page.locator('#field-input')).toBeVisible();
+
+  await dropOnto(page, '#field-input', 'abc', 'onto-box.txt');
+
+  await expect(page.locator('.file-chip')).toContainText('onto-box.txt');
+  await expect(entries(page).last()).toContainText(ABC_SHA256);
+});
+
+test('a file dropped on the Data editor replaces its text once', async ({ page }) => {
+  await page.goto('/data-converter');
+  await editor(page).click();
+  await page.keyboard.type('old: text');
+
+  await dropOnto(page, '.cm-content', 'new: file', 'new.yaml');
+
+  await expect.poll(() => text(page)).toBe('new: file');
+  await expect(page.locator('#field-from input[value="yaml"]')).toBeChecked();
+});
+
 test('Open file puts a document in the Data editor and picks its format', async ({ page }) => {
   await page.goto('/data-converter');
 
