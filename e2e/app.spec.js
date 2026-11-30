@@ -348,19 +348,20 @@ test('the Hash mode shows the hash as you type, and one tap changes algorithm', 
   await page.getByRole('textbox', { name: 'Text' }).fill('abc');
 
   await expect(entries(page).last()).toContainText('900150983cd24fb0d6963f7d28e17f72');
-  await page.locator('.inputs label', { hasText: /^SHA-256$/ }).click();
+  await page.locator('.operations button[value="SHA-256"]').click();
   await expect(entries(page).last()).toContainText('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
-  await expect(entries(page)).toHaveCount(1);
+  await expect(page.locator('.operations button[value="SHA-256"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('the Encode mode has just a text box and two choices', async ({ page }) => {
-  await page.goto('/base64-decoder');
-
+test('one tap encodes or decodes the text', async ({ page }) => {
+  await page.goto('/encode-decode');
   await page.getByRole('textbox', { name: 'Text' }).fill('YWJj');
 
+  await page.getByRole('button', { name: 'Base64 Decode' }).click();
+
   await expect(entries(page).last()).toContainText('abc');
-  await expect(page.locator('.inputs button')).toHaveCount(0);
-  await expect(page.locator('.inputs [role="radiogroup"]')).toHaveCount(2);
+  await expect(entries(page)).toHaveCount(1);
+  await expect(page.locator('.inputs button')).toHaveCount(8);
 });
 
 test('an old ?op= link opens the matching mode', async ({ page }) => {
@@ -369,7 +370,7 @@ test('an old ?op= link opens the matching mode', async ({ page }) => {
   await page.goto(address);
 
   await expect(page.locator('.round.mode')).toContainText('Hash');
-  await expect(page.locator('.inputs input[value="SHA-256"]')).toBeChecked();
+  await expect(page.locator('.operations button[value="SHA-256"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('typing in the editor shows the converted data', async ({ page }) => {

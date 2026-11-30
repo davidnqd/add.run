@@ -148,11 +148,11 @@ pages:
     calculator: string
     mode: encode
     about:
-      - Type or paste text, pick a format and choose Encode or Decode. The result shows as you type. Text is read as UTF-8, so accents and emoji work.
+      - Type or paste text, then tap Encode or Decode under Base64, URL, Hex or Binary. Text is read as UTF-8, so accents and emoji work.
       - Base64, URL encoding, hex and binary are encodings, not encryption, so anyone can decode them.
     example:
       text: abc encodes to YWJj in Base64.
-      values: {input: abc, format: base64, direction: encode}
+      values: {input: abc, operation: base64-encode}
       gives: [Base64, YWJj]
   - path: /hash-generator
     title: Hash Generator (MD5, SHA-1, SHA-256, SHA-512)
@@ -160,7 +160,7 @@ pages:
     calculator: string
     mode: hash
     about:
-      - Type or paste text and pick an algorithm to see its hash, written in hexadecimal. The text is read as UTF-8.
+      - Type or paste text, then tap an algorithm to see its hash, written in hexadecimal. The text is read as UTF-8.
       - Use SHA-256 or stronger for anything new. MD5 and SHA-1 are only for comparing with existing checksums. A fast hash like these is not suitable for storing passwords.
       - "Common use: verifying a download. Many sites publish a file's checksum next to the download; if the file's own hash is the same, the file arrived intact. This page hashes text for now. For a file, run shasum -a 256 file on a Mac, sha256sum file on Linux or Get-FileHash file in Windows PowerShell, and compare the result with the published one."
   - path: /base64-encoder
@@ -169,8 +169,7 @@ pages:
     calculator: string
     mode: encode
     presets:
-      format: base64
-      direction: encode
+      operation: base64-encode
     about:
       - Type or paste text to see it encoded, and press Run to keep the result. The text is read as UTF-8, so accents and emoji work.
       - 'Base64 is an encoding, not encryption: anyone can decode it.'
@@ -184,8 +183,7 @@ pages:
     calculator: string
     mode: encode
     presets:
-      format: base64
-      direction: decode
+      operation: base64-decode
     about:
       - Paste Base64 to see the text. The URL-safe characters - and _ are accepted, and spaces and line breaks are ignored.
     example:
@@ -198,8 +196,7 @@ pages:
     calculator: string
     mode: encode
     presets:
-      format: url
-      direction: encode
+      operation: url-encode
     about:
       - Encode text so it can go in part of a URL, or decode an address back into readable text. Encoding treats the text as one component, so / ? and & are encoded too.
     example:
@@ -212,8 +209,7 @@ pages:
     calculator: string
     mode: encode
     presets:
-      format: hex
-      direction: encode
+      operation: hex-encode
     about:
       - Turn text into the hexadecimal of its UTF-8 bytes, or decode hex back into text.
     example:
@@ -226,8 +222,7 @@ pages:
     calculator: string
     mode: encode
     presets:
-      format: binary
-      direction: encode
+      operation: binary-encode
     about:
       - Turn text into eight bits for each UTF-8 byte, separated by spaces, or decode binary back into text.
     example:
@@ -274,7 +269,7 @@ pages:
     calculator: string
     mode: hash
     presets:
-      algorithm: MD5
+      operation: MD5
     about:
       - Type or paste text to see its MD5 hash, written in hexadecimal. The text is read as UTF-8.
       - MD5 is broken for security. Use it only to compare with an existing checksum.
@@ -285,7 +280,7 @@ pages:
     calculator: string
     mode: hash
     presets:
-      algorithm: SHA-1
+      operation: SHA-1
     about:
       - Type or paste text to see its SHA-1 hash, written in hexadecimal. The text is read as UTF-8.
       - SHA-1 is no longer safe for signatures. Use SHA-256 or stronger for anything new.
@@ -296,7 +291,7 @@ pages:
     calculator: string
     mode: hash
     presets:
-      algorithm: SHA-256
+      operation: SHA-256
     about:
       - Type or paste text to see its SHA-256 hash, written in hexadecimal. The text is read as UTF-8.
       - A fast hash like this is not suitable for storing passwords.
@@ -307,7 +302,7 @@ pages:
     calculator: string
     mode: hash
     presets:
-      algorithm: SHA-384
+      operation: SHA-384
     about:
       - Type or paste text to see its SHA-384 hash, written in hexadecimal. The text is read as UTF-8.
       - A fast hash like this is not suitable for storing passwords.
@@ -318,7 +313,7 @@ pages:
     calculator: string
     mode: hash
     presets:
-      algorithm: SHA-512
+      operation: SHA-512
     about:
       - Type or paste text to see its SHA-512 hash, written in hexadecimal. The text is read as UTF-8.
       - A fast hash like this is not suitable for storing passwords.

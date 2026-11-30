@@ -25,6 +25,23 @@ export function Field({ field, value, values, revision, onChange, onRun, latest 
       </>
     );
   }
+  // Groups of buttons that each set the value and run at once.
+  if (field.type === 'operations') {
+    return (
+      <div class="operations">
+        {field.groups.map(({ name, buttons, separate, wide }) => (
+          <div key={name} class={separate || wide ? 'group wide' : 'group'}>
+            <span>{name}</span>
+            <div class={separate ? 'buttons' : 'pill'}>
+              {buttons.map(([option, text]) => (
+                <Choice key={option} value={option} chosen={value} onRun={onRun} label={separate ? undefined : `${name} ${text}`}>{text}</Choice>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
   if (field.type === 'latest') {
     return (
       <div class="latest">

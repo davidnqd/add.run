@@ -91,9 +91,9 @@ for (const [pathname, expected] of [['/', '/'], ['/index.html', '/'], ['/number'
 test('a preset that is not an option is ignored', () => {
   const [mode] = calculators.string.functions;
 
-  const values = startingValues(mode, { format: 'rot13' });
+  const values = startingValues(mode, { operation: 'rot13' });
 
-  assert.equal(values.format, 'base64');
+  assert.equal(values.operation, 'base64-encode');
 });
 
 test('a ?q= link fills the first text field', () => {
@@ -173,7 +173,7 @@ for (const page of shown.filter((p) => p.example)) {
 
 test('every library a calculator asks for is listed', () => {
   const names = new Set(libraries.map((library) => library.name));
-  const values = [{ algorithm: 'SHA-1', from: 'json', to: 'yaml' }, { algorithm: 'MD5', from: 'csv', to: 'csv' }];
+  const values = [{ operation: 'SHA-1', from: 'json', to: 'yaml' }, { operation: 'MD5', from: 'csv', to: 'csv' }];
 
   const asked = Object.values(calculators).flatMap((c) => c.functions)
     .flatMap((f) => (typeof f.libraries === 'function' ? values.flatMap(f.libraries) : f.libraries ?? []));

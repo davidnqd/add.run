@@ -23,6 +23,12 @@ const CODECS = {
   'binary-decode': ['Text', (value) => enc.fromBytes(enc.binaryToBytes(value))],
 };
 const FORMATS = { base64: 'Base64', url: 'URL', hex: 'Hex', binary: 'Binary' };
+// Groups of one-tap buttons. Each button sets the operation and runs.
+const pair = (id) => ({ name: FORMATS[id], buttons: [[`${id}-encode`, 'Encode'], [`${id}-decode`, 'Decode']] });
+const ENCODINGS = Object.keys(FORMATS).map(pair);
+const HASHES = [{ name: 'Hash', separate: true, buttons: hashes.map((name) => [name, name]) }];
+const STYLES = [{ name: 'Change case', separate: true, buttons: Object.entries(CASES).map(([id, [name]]) => [id, name]) }];
+const operations = (groups) => ({ id: 'operation', type: 'operations', groups, options: groups.flatMap((group) => group.buttons.map(([value]) => value)) });
 const text = (value) => brief(value) || 'empty text';
 // The text box most String modes start with: one line that grows with line breaks.
 const INPUT = { id: 'input', label: 'Text', hideLabel: true, placeholder: 'Enter your text...', type: 'autotext', optional: true };
@@ -32,10 +38,10 @@ export function upgrade(mode, presets = {}) {
   const op = presets.operation;
   if (mode !== 'quick' && !op) return null;
   const coded = /^(base64|url|hex|binary)-(encode|decode)$/.exec(op ?? '');
-  if (coded) return { mode: 'encode', presets: { format: coded[1], direction: coded[2] } };
-  if (hashes.includes(op)) return { mode: 'hash', presets: { algorithm: op } };
+  if (coded) return { mode: 'encode', presets: { operation: op } };
+  if (hashes.includes(op)) return { mode: 'hash', presets: { operation: op } };
   if (op?.startsWith('count-')) return { mode: 'count', presets: {} };
-  if (CASES[op]) return { mode: 'case', presets: { style: op } };
+  if (CASES[op]) return { mode: 'case', presets: { operation: op } };
   if (op === 'uuid-v4' || op === 'uuid-v7') return { mode: 'uuid', presets: { version: op.slice(5) } };
   return { mode: 'encode', presets: {} };
 }
@@ -50,14 +56,13 @@ export const string = {
       id: 'encode',
       short: 'Encode',
       label: 'Encode and decode',
-      fields: [
-        INPUT,
-        { id: 'format', label: 'Format', type: 'select', options: Object.keys(FORMATS), captions: FORMATS },
-        { id: 'direction', label: 'Direction', type: 'select', options: ['encode', 'decode'], captions: { encode: 'Encode', decode: 'Decode' } },
-      ],
-      expression: ({ input, format, direction }) => `${FORMATS[format]} ${direction} of ${text(input)}`,
-      run({ input, format, direction }) {
-        const [label, convert] = CODECS[`${format}-${direction}`];
+      fields: [INPUT, operations(ENCODINGS)],
+      expression({ input, operation }) {
+        const [format, direction] = operation.split('-');
+        return `${FORMATS[format]} ${direction} of ${text(input)}`;
+      },
+      run({ input, operation }) {
+        const [label, convert] = CODECS[operation];
         return [[label, convert(input)]];
       },
     },
@@ -66,10 +71,10 @@ export const string = {
       short: 'Hash',
       label: 'Hash',
       // SparkMD5 is the global from its CDN script.
-      libraries: ({ algorithm }) => (algorithm === 'MD5' ? ['spark-md5'] : []),
-      fields: [INPUT, { id: 'algorithm', label: 'Algorithm', type: 'select', segmented: true, options: hashes }],
-      expression: ({ input, algorithm }) => `${algorithm} of ${text(input)}`,
-      run: async ({ input, algorithm }) => [await hash(algorithm, input)],
+      libraries: ({ operation }) => (operation === 'MD5' ? ['spark-md5'] : []),
+      fields: [INPUT, operations(HASHES)],
+      expression: ({ input, operation }) => `${operation} of ${text(input)}`,
+      run: async ({ input, operation }) => [await hash(operation, input)],
     },
     {
       id: 'uuid',
@@ -117,9 +122,9 @@ export const string = {
       id: 'case',
       short: 'Case',
       label: 'Change case',
-      fields: [INPUT, { id: 'style', label: 'Case', type: 'select', options: Object.keys(CASES), captions: Object.fromEntries(Object.entries(CASES).map(([id, [name]]) => [id, name])) }],
-      expression: ({ input, style }) => `${CASES[style][0]} of ${text(input)}`,
-      run: ({ input, style }) => [[CASES[style][0], CASES[style][1](input)]],
+      fields: [INPUT, operations(STYLES)],
+      expression: ({ input, operation }) => `${CASES[operation][0]} of ${text(input)}`,
+      run: ({ input, operation }) => [[CASES[operation][0], CASES[operation][1](input)]],
     },
     {
       id: 'replace',
