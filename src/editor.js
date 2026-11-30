@@ -60,6 +60,8 @@ export function createEditor(host, { value, language, label, onChange, onSubmit 
         syntaxHighlighting(highlight),
         theme,
         EditorView.contentAttributes.of({ 'aria-label': label, autocapitalize: 'off', spellcheck: 'false' }),
+        // Returning true leaves a dropped file to the app, which replaces the text with it once.
+        EditorView.domEventHandlers({ drop: (event) => Boolean(event.dataTransfer?.files?.length) }),
         EditorView.updateListener.of((update) => {
           const typed = update.docChanged && !update.transactions.some((t) => t.annotation(fromApp));
           if (typed) onChange(update.state.doc.toString());

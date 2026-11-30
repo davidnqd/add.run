@@ -55,9 +55,18 @@ export function Field({ field, value, values, revision, onChange, onRun, latest,
   if (field.type === 'latest') {
     return (
       <div class="latest">
-        <label for={id}>{latest ? `Latest · ${latest.tag}` : field.label}</label>
+        <span id={`${id}-label`} class="latest-label">{latest ? `Latest · ${latest.tag}` : field.label}</span>
         <div class="latest-row">
-          <textarea id={id} readOnly rows={2} value={latest?.text ?? ''} onFocus={(event) => event.currentTarget.select()} />
+          {/* Focusing or tapping it selects the whole value, for the system's copy menu. */}
+          <output
+            id={id}
+            class="latest-value"
+            tabIndex={0}
+            aria-labelledby={`${id}-label`}
+            onFocus={(event) => window.getSelection()?.selectAllChildren(event.currentTarget)}
+          >
+            {latest?.text ?? ''}
+          </output>
           <button type="button" class="icon" aria-label="Copy latest" title="Copy" disabled={!latest} onClick={() => copyText(latest.text)}>
             <Icon><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h8" /></Icon>
           </button>

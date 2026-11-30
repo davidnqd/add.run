@@ -10,6 +10,7 @@ import { About } from '../lib/about.js';
 import { Bar } from './Bar.jsx';
 import { Entry } from './Entry.jsx';
 import { Field, FilePicker } from './Field.jsx';
+import { ChalkHint } from './ChalkHint.jsx';
 import { formatOf, readFile } from '../lib/tools/files.js';
 import { setActions, setOptions } from './Spotlight.jsx';
 
@@ -322,6 +323,10 @@ export function Calculator({ calculator, page, query, onMode }) {
 
   return (
     <main data-calculator={calculator.id} {...drag}>
+      {/* Points at what a dropped file goes into, until there is a file or one is being dragged. */}
+      {!file && !dragging && (fileField || code.length > 0) && (
+        <ChalkHint key={mode.id} target={fileField ? '#field-input' : `[data-field="field-${code.at(-1).id}"]`} />
+      )}
       {dragging && <div class="drop-target" aria-hidden="true"><strong>Drop to open</strong><span>Read on this device, never uploaded</span></div>}
       <ol class="tape" ref={tape} aria-label="Results">
         {/* What this page is, above the oldest result. */}

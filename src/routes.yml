@@ -259,7 +259,7 @@ pages:
     # A fresh UUID is ready as the page opens.
     autorun: true
     about:
-      - "For unique identifiers in databases, APIs, file names and tests, without a central counter to ask."
+      - "Used in databases as row keys, in APIs as order, user and request IDs, in distributed systems that create records on many machines at once, and in file names and tests, wherever an identifier must be unique without a central counter to ask."
       - "A UUID is a 128-bit identifier written as 32 hexadecimal digits in five groups. Version 4 is random apart from a few fixed bits that mark the version, about 122 bits of chance in all, and says nothing about when or where it was made, so it suits identifiers that shouldn't reveal anything. Version 7, standardised in RFC 9562, starts with the time in milliseconds and fills the rest with random bits, so newer ones sort after older ones. That suits database keys: new rows land at the end of an index rather than scattered through it, and records sort by creation without a separate column, though anyone holding one can read when it was made. Both come from the browser's cryptographic random number generator. Neither is a password or secret: they name things, they don't grant access."
 
   - path: /word-counter

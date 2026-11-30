@@ -247,14 +247,17 @@ test('Copy still works where the browser offers no clipboard access', async ({ p
 test('the UUID mode shows the newest in a centered box with its own Copy', async ({ page }) => {
   await page.goto('/generate-uuid');
   const box = page.locator('#field-latest');
-  await expect(box).toHaveValue(UUID_V4);
+  await expect(box).toHaveText(UUID_V4);
   await expect(box).toHaveCSS('text-align', 'center');
-  await expect(page.locator('label[for="field-latest"]')).toHaveText('Latest · v4');
+  await expect(page.locator('#field-latest-label')).toHaveText('Latest · v4');
+  // Centered top to bottom as well as across.
+  const [outer, inner] = await Promise.all([box.boundingBox(), box.evaluate((el) => { const range = document.createRange(); range.selectNodeContents(el); const r = range.getBoundingClientRect(); return { y: r.y, height: r.height }; })]);
+  expect(Math.abs((inner.y + inner.height / 2) - (outer.y + outer.height / 2))).toBeLessThan(3);
 
   await page.getByRole('button', { name: 'v7 (time ordered)' }).click();
 
-  await expect(box).toHaveValue(/^[0-9a-f]{8}-[0-9a-f]{4}-7/);
-  await expect(page.locator('label[for="field-latest"]')).toHaveText('Latest · v7');
+  await expect(box).toHaveText(/^[0-9a-f]{8}-[0-9a-f]{4}-7/);
+  await expect(page.locator('#field-latest-label')).toHaveText('Latest · v7');
   await expect(page.getByRole('button', { name: 'v7 (time ordered)' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Copy latest' }).click();
   await expect(page.locator('#snackbar')).toHaveText('Output copied to clipboard!');
@@ -408,6 +411,36 @@ const dropOnto = (page, selector, contents, name) => page.evaluate(({ selector: 
   transfer.items.add(new File([body], called));
   for (const kind of ['dragenter', 'dragover', 'drop']) target.dispatchEvent(new DragEvent(kind, { dataTransfer: transfer, bubbles: true, cancelable: true, composed: true, clientX: 60, clientY: 20 }));
 }, { selector, contents, name });
+
+test('wide screens chalk "Drop files here" beside the text box, until a file is chosen', async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 900 });
+  await page.goto('/sha-256-digest');
+  const hint = page.locator('.chalk-hint');
+  await expect(hint).toBeVisible();
+  await expect(hint).toContainText('Drop files');
+
+  const [box, side, tip] = await Promise.all([page.locator('#field-input').boundingBox(), page.locator('main[data-calculator]').boundingBox(), hint.boundingBox()]);
+
+  expect(tip.x).toBeGreaterThanOrEqual(side.x + side.width);
+  expect(tip.x + tip.width).toBeLessThanOrEqual(1500);
+  // The arrow's tip is level with the middle of the text box.
+  expect(Math.abs(tip.y + 222 - (box.y + box.height / 2))).toBeLessThan(6);
+  await page.getByLabel('Choose a file').setInputFiles(abcFile);
+  await expect(hint).toHaveCount(0);
+});
+
+test('narrower screens and tools without files have no chalk hint', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/sha-256-digest');
+  await expect(page.locator('.about')).toBeVisible();
+  await expect(page.locator('.chalk-hint')).toBeHidden();
+
+  await page.setViewportSize({ width: 1500, height: 900 });
+  await page.goto('/calculator');
+
+  await expect(page.locator('.about')).toBeVisible();
+  await expect(page.locator('.chalk-hint')).toHaveCount(0);
+});
 
 test('a file dropped right on the text box is used', async ({ page }) => {
   await page.goto('/sha-256-digest');
