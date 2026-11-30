@@ -6,7 +6,7 @@ A static, installable app of mobile-friendly tools that run in the browser, serv
 
 - `src/routes.yml`: every address the app serves with each page's text, and the home page tiles. A calculator page may name a `mode` and `presets`; a link may too, with `?mode=` and `?op=`. `canonical` marks another address for a page. Page text states only what the tool does, and tests run each `example`.
 - `src/lib/about.js`: the heading, text and links of a page, rendered both into the built HTML and by the app.
-- `src/components/`: the Preact app. `App.jsx` routes without reloading; `Calculator.jsx` and `Field.jsx` build a calculator from its definition: a results tape (newest at the bottom), the inputs, and `Bar.jsx` with the mode menu. `Spotlight.jsx` searches the home tiles. Results preview as values are entered (`src/preview.js`) without being saved; a mode marked `manual` waits for Run.
+- `src/components/`: the Preact app. `App.jsx` routes without reloading; `Calculator.jsx` and `Field.jsx` build a calculator from its definition: a results tape (newest at the bottom), the inputs, and `Bar.jsx`, whose mode button opens search. `Spotlight.jsx` searches the home tiles and lists the calculator's modes and any `menu` fields before anything is typed. Results preview as values are entered (`src/preview.js`) without being saved; a mode marked `manual` waits for Run.
 - `src/lib/calculators/`: the Date, Number, String and Data calculators, each a list of modes with fields and a `run`.
 - `src/lib/tools/`: tool logic as ES modules with no DOM use except where noted. CDN libraries are passed in or read from globals.
 - `src/libraries.yml`: CDN libraries loaded when a mode needs them.

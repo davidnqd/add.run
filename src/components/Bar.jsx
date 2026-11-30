@@ -27,13 +27,12 @@ function useDismiss(open, area, close) {
   }, [open]);
 }
 
-// The controls, gathered at the bottom right. `menu` is shown above the mode button.
-export function Bar({ title, mode, menu, form, onClear, menuOpen, setMenuOpen }) {
+// The controls, gathered at the bottom right. The mode button opens search, which lists the modes.
+export function Bar({ title, mode, form, onClear }) {
   const area = useRef(null);
   const clearArea = useRef(null);
   // The first tap on Clear history asks; a second tap clears.
   const [asking, setAsking] = useState(false);
-  useDismiss(menuOpen, area, () => setMenuOpen(false));
   useDismiss(asking, clearArea, () => setAsking(false));
   const clear = () => {
     setAsking(false);
@@ -47,12 +46,12 @@ export function Bar({ title, mode, menu, form, onClear, menuOpen, setMenuOpen })
       <a class="round" href="/" aria-label="Home" title="Home">
         <Icon><path d="M4 11 12 4l8 7" /><path d="M6 10v10h12V10" /></Icon>
       </a>
-      {menu && (
-        <button type="button" class="round mode" aria-haspopup="true" aria-expanded={String(menuOpen)} onClick={() => setMenuOpen(!menuOpen)}>
-          {mode} {menuOpen ? '▾' : '▴'}
+      {mode ? (
+        <button type="button" class="round mode" aria-haspopup="dialog" aria-label={`${mode}: change mode or search tools`} title="Change mode or search tools (⌘K or Ctrl+K)" onClick={openSpotlight}>
+          {mode}
+          <Icon><circle cx="11" cy="11" r="6" /><path d="m20 20-4.5-4.5" /></Icon>
         </button>
-      )}
-      <SearchButton />
+      ) : <SearchButton />}
       {form && (
         <span class="clear-area" ref={clearArea}>
           <button
@@ -62,7 +61,7 @@ export function Bar({ title, mode, menu, form, onClear, menuOpen, setMenuOpen })
             aria-expanded={String(asking)}
             title="Clear history"
             disabled={!onClear}
-            onClick={() => (asking ? clear() : (setMenuOpen(false), setAsking(true)))}
+            onClick={() => (asking ? clear() : setAsking(true))}
           >
             <Icon><path d="M4 7h16" /><path d="M10 11v6m4-6v6" /><path d="M6 7l1 13h10l1-13" /><path d="M9 7V4h6v3" /></Icon>
           </button>
@@ -75,7 +74,6 @@ export function Bar({ title, mode, menu, form, onClear, menuOpen, setMenuOpen })
         </span>
       )}
       {form && <button type="submit" form={form} class="round run" aria-label="Run" title="Run">▶</button>}
-      {menu && menuOpen && <div class="menu" role="group" aria-label="Mode and options">{menu}</div>}
     </nav>
   );
 }

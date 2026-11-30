@@ -11,7 +11,7 @@ import { About } from '../lib/about.js';
 import { Bar } from './Bar.jsx';
 import { Entry } from './Entry.jsx';
 import { Field } from './Field.jsx';
-import { setActions } from './Spotlight.jsx';
+import { setActions, setOptions } from './Spotlight.jsx';
 
 // How long typing has to pause before a result shows, and before a complaint does.
 const SETTLE = 200;
@@ -46,7 +46,6 @@ export function Calculator({ calculator, page, query, onMode }) {
   const [state, setState] = useState(() => initialState(calculator, page, query));
   const history = useRef(createHistory(calculator.id, calculator.history ? browserStorage() : session)).current;
   const [entries, setEntries] = useState(() => history.list());
-  const [menuOpen, setMenuOpen] = useState(false);
   const latest = useRef(0);
   const timer = useRef(null);
   // The next preview, or its complaint. Any run cancels it.
@@ -220,10 +219,18 @@ export function Calculator({ calculator, page, query, onMode }) {
   };
   const formattable = code.length > 0 && code.at(-1).code(values) !== 'javascript';
 
+  // Search lists this calculator's modes, the current one marked, before anything is typed.
   useEffect(() => {
-    setActions([{ title: 'Clear history', section: 'Action', mark: '⌫', run: clearHistory }]);
+    setActions(calculator.functions.map((m) => ({
+      key: `mode-${m.id}`,
+      mode: m.id,
+      title: m.label,
+      section: m.id === mode.id ? `${calculator.name}: current mode` : `${calculator.name} mode`,
+      mark: m.id === mode.id ? '✓' : '›',
+      run: () => choose(m.id),
+    })));
     return () => setActions([]);
-  }, []);
+  }, [mode.id]);
 
   const field = (item) => (
     <Field
@@ -247,16 +254,14 @@ export function Calculator({ calculator, page, query, onMode }) {
     return rows;
   }, []);
 
-  const menu = (
-    <>
-      {calculator.functions.map((m) => (
-        <button key={m.id} type="button" class="item" data-mode={m.id} aria-current={m.id === mode.id ? 'true' : undefined} onClick={() => { choose(m.id); if (!m.fields.some((f) => f.menu)) setMenuOpen(false); }}>
-          {m.label}
-        </button>
-      ))}
-      {mode.fields.some((f) => f.menu) && <div class="options">{mode.fields.filter((f) => f.menu).map(field)}</div>}
-    </>
-  );
+  // Options kept off the screen, such as Deg and Rad, show in search under the modes.
+  const kept = mode.fields.filter((f) => f.menu);
+  // Only when those options change: every update redraws search.
+  const keptValues = JSON.stringify(kept.map((f) => values[f.id]));
+  useEffect(() => {
+    setOptions(kept.length ? <div class="options">{kept.map(field)}</div> : null);
+  }, [mode.id, keptValues]);
+  useEffect(() => () => setOptions(null), []);
 
   return (
     <main data-calculator={calculator.id}>
@@ -298,11 +303,8 @@ export function Calculator({ calculator, page, query, onMode }) {
       <Bar
         title={calculator.name}
         mode={mode.short}
-        menu={menu}
         form={formId}
         onClear={entries.length ? clearHistory : null}
-        menuOpen={menuOpen}
-        setMenuOpen={setMenuOpen}
       />
     </main>
   );

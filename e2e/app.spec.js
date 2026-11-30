@@ -60,8 +60,7 @@ test('switching modes and back keeps what was typed', async ({ page }) => {
 
   for (const mode of ['validate', 'convert']) {
     await page.locator('.round.mode').click();
-    await page.locator(`.menu [data-mode="${mode}"]`).click();
-    await page.keyboard.press('Escape');
+    await page.locator(`.spotlight [data-mode="${mode}"]`).click();
   }
 
   await expect.poll(() => text(page)).toBe('abc');
@@ -125,7 +124,7 @@ test('a script that never ends is stopped and the page keeps responding', async 
 
   await expect(entries(page).last()).toContainText('did not finish', { timeout: 10000 });
   await page.locator('.round.mode').click();
-  await expect(page.locator('.menu')).toBeVisible();
+  await expect(page.locator('.spotlight')).toBeVisible();
 });
 
 test('a link cannot supply a script that runs', async ({ page }) => {
@@ -156,8 +155,8 @@ test('the tip jar is beside Home and not in the mode menu', async ({ page }) => 
 
   await page.locator('.round.mode').click();
 
-  await expect(page.locator('.menu')).toBeVisible();
-  await expect(page.locator('.menu a')).toHaveCount(0);
+  await expect(page.locator('.spotlight')).toBeVisible();
+  await expect(page.locator('.spotlight a')).toHaveCount(0);
 });
 
 test('the main text box is named by its placeholder, without a visible label', async ({ page }) => {
@@ -195,7 +194,7 @@ test('the address and heading follow the mode', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Unix Timestamp Converter');
 
   await page.locator('.round.mode').click();
-  await page.locator('.menu [data-mode="age"]').click();
+  await page.locator('.spotlight [data-mode="age"]').click();
 
   await expect(page).toHaveURL(/\/age-calculator$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Age Calculator');
@@ -395,7 +394,7 @@ test('the editor actions sit under the editor', async ({ page }) => {
 
   await expect.poll(() => text(page)).toBe('');
   await page.locator('.round.mode').click();
-  await expect(page.locator('.menu').getByRole('button', { name: 'Clear input' })).toHaveCount(0);
+  await expect(page.locator('.spotlight').getByRole('button', { name: 'Clear input' })).toHaveCount(0);
 });
 
 test('Clear history asks in a menu, clears on a second tap, and a tap outside cancels', async ({ page }) => {
@@ -420,6 +419,27 @@ test('Clear history asks in a menu, clears on a second tap, and a tap outside ca
   expect(popup).toBe(false);
   const [a, b] = await Promise.all([clear.boundingBox(), page.getByRole('button', { name: 'Run', exact: true }).boundingBox()]);
   expect(b.x - (a.x + a.width)).toBeLessThan(16);
+});
+
+test('the mode button opens search with the modes and options', async ({ page }) => {
+  await page.goto('/calculator');
+  await expect(page.getByRole('button', { name: 'Search tools', exact: true })).toHaveCount(0);
+
+  await page.locator('.round.mode').click();
+
+  const search = page.locator('.spotlight');
+  await expect(search.locator('[data-mode="keypad"]')).toContainText('current mode');
+  await expect(search.locator('[data-mode="units"]')).toBeVisible();
+  // The radio button lies over its caption, as a tap finds it.
+  await search.locator('label', { hasText: 'Rad' }).click();
+  await expect(search.locator('input[value="radians"]')).toBeChecked();
+  await page.keyboard.press('Escape');
+  await page.locator('#field-expression').fill('sin(pi/2)');
+  await expect(entries(page).last()).toContainText('1');
+  await page.locator('.round.mode').click();
+  await search.locator('[data-mode="units"]').click();
+  await expect(page).toHaveURL(/\/unit-converter$/);
+  await expect(search).toHaveCount(0);
 });
 
 test('search opens a tool by name', async ({ page, isMobile }) => {

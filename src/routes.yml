@@ -93,7 +93,7 @@ pages:
     mode: keypad
     about:
       - Type a calculation or use the keys to see the result, and press Run to keep it. Earlier results stay above the keys, and Ans stands for the last one.
-      - It handles brackets, powers, percentages, factorials, roots, logarithms and trigonometry. Degrees or radians is set in the mode menu.
+      - It handles brackets, powers, percentages, factorials, roots, logarithms and trigonometry. Degrees or radians is set from the mode button.
     example:
       text: 2+3*4 gives 14.
       values: {expression: 2+3*4, angle: degrees}

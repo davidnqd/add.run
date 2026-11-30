@@ -851,6 +851,22 @@ main[data-calculator] {
   font: bold 0.75rem ui-monospace, Menlo, Consolas, monospace;
 }
 
+.spotlight-options {
+  padding: 0.4rem 0.6rem 0.6rem;
+  background-color: var(--field);
+  border: 1px solid var(--focus);
+  border-radius: 1.1rem;
+}
+
+.round.mode {
+  gap: 0.35rem;
+}
+
+.round.mode svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+
 .spotlight input {
   border-radius: 1.5rem;
   min-height: 3rem;

@@ -2,12 +2,24 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { rank } from '../search.js';
 
 const RECENT = 'addrun-recent';
+// How many recent tools show under the page's own items before anything is typed.
+const RECENT_SHOWN = 4;
 let show = () => {};
+let refresh = () => {};
 let actions = [];
+let options = null;
 
 export const openSpotlight = () => show(true);
-// What the page on screen can do, besides opening tools.
-export const setActions = (next) => { actions = next; };
+// What the page on screen offers, such as its modes. Shown first, before anything is typed.
+export const setActions = (next) => {
+  actions = next;
+  refresh();
+};
+// Controls the page keeps here rather than on screen, such as Deg and Rad.
+export const setOptions = (next) => {
+  options = next;
+  refresh();
+};
 
 function recent() {
   try {
@@ -30,6 +42,7 @@ export function Spotlight({ tools, navigate }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [at, setAt] = useState(0);
+  const [, setTick] = useState(0);
   const input = useRef(null);
 
   // Listening before the first paint, so the shortcut works as soon as the page shows.
@@ -39,6 +52,7 @@ export function Spotlight({ tools, navigate }) {
       setQuery('');
       setAt(0);
     };
+    refresh = () => setTick((count) => count + 1);
     const keys = (event) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
@@ -50,9 +64,19 @@ export function Spotlight({ tools, navigate }) {
   }, []);
   // Focused as soon as it exists, so nothing typed straight after opening is lost.
   useLayoutEffect(() => { if (open) input.current.focus(); }, [open]);
+  // Escape closes it wherever focus is, such as after choosing Deg or Rad (Safari doesn't focus those).
+  useLayoutEffect(() => {
+    if (!open) return undefined;
+    const escape = (event) => { if (event.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', escape);
+    return () => window.removeEventListener('keydown', escape);
+  }, [open]);
 
   if (!open) return null;
-  const found = rank([...tools, ...actions], query, recent()).slice(0, 8);
+  // Before anything is typed: the page's own items, then recent tools.
+  const found = query.trim()
+    ? rank([...actions, ...tools], query, recent()).slice(0, 8)
+    : [...actions, ...recent().map((href) => tools.find((tool) => tool.href === href)).filter(Boolean).slice(0, RECENT_SHOWN)];
   const choose = (item) => {
     setOpen(false);
     if (item.run) item.run();
@@ -75,8 +99,8 @@ export function Spotlight({ tools, navigate }) {
     <div class="spotlight" role="dialog" aria-modal="true" aria-label="Search tools" onPointerDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
       <ul>
         {found.map((item, i) => (
-          <li key={item.href ?? item.title}>
-            <button type="button" class="item" aria-current={i === at ? 'true' : undefined} onClick={() => choose(item)}>
+          <li key={item.key ?? item.href ?? item.title}>
+            <button type="button" class="item" data-mode={item.mode} aria-current={i === at ? 'true' : undefined} onClick={() => choose(item)}>
               <span class="badge">{item.mark}</span>
               <span>{item.title}<small>{item.section}</small></span>
             </button>
@@ -84,7 +108,8 @@ export function Spotlight({ tools, navigate }) {
         ))}
         {!found.length && <li class="placeholder">Nothing matches</li>}
       </ul>
-      <input ref={input} type="search" aria-label="Search tools and actions" placeholder="Search tools and actions…" autocomplete="off" value={query} onInput={(event) => { setQuery(event.currentTarget.value); setAt(0); }} onKeyDown={keys} />
+      {options && !query.trim() && <div class="spotlight-options">{options}</div>}
+      <input ref={input} type="search" aria-label="Search tools and actions" placeholder="Search tools and modes…" autocomplete="off" value={query} onInput={(event) => { setQuery(event.currentTarget.value); setAt(0); }} onKeyDown={keys} />
     </div>
   );
 }
