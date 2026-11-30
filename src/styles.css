@@ -1035,3 +1035,23 @@ p.details {
   overflow: hidden;
   clip-path: inset(50%);
 }
+
+/* Clear history asks in a small menu above its icon; a second tap clears. */
+.clear-area {
+  display: contents;
+}
+
+.menu.confirm {
+  width: min(16rem, 100%);
+}
+
+.menu.confirm p {
+  margin: 0;
+}
+
+.round.asking,
+.menu .danger {
+  color: var(--background);
+  background-color: var(--error);
+  border-color: var(--error);
+}

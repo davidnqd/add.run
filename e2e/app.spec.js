@@ -398,19 +398,26 @@ test('the editor actions sit under the editor', async ({ page }) => {
   await expect(page.locator('.menu').getByRole('button', { name: 'Clear input' })).toHaveCount(0);
 });
 
-test('Clear history sits beside Run and clears at once', async ({ page }) => {
+test('Clear history asks in a menu, clears on a second tap, and a tap outside cancels', async ({ page }) => {
   await page.goto('/calculator');
-  const clear = page.getByRole('button', { name: 'Clear history' });
+  const clear = page.locator('.bar .round[aria-label="Clear history"]');
   await expect(clear).toBeDisabled();
   await page.locator('#field-expression').fill('1+1');
   await run(page);
-  let asked = false;
-  page.on('dialog', (dialog) => { asked = true; dialog.dismiss(); });
+  let popup = false;
+  page.on('dialog', (dialog) => { popup = true; dialog.dismiss(); });
 
+  await clear.click();
+  await expect(page.locator('.menu.confirm')).toBeVisible();
+  await page.locator('.tape').click({ position: { x: 5, y: 5 } });
+  await expect(page.locator('.menu.confirm')).toHaveCount(0);
+  await expect(entries(page)).toHaveCount(1);
+  await clear.click();
   await clear.click();
 
   await expect(entries(page)).toHaveCount(0);
-  expect(asked).toBe(false);
+  await expect(page.locator('.menu.confirm')).toHaveCount(0);
+  expect(popup).toBe(false);
   const [a, b] = await Promise.all([clear.boundingBox(), page.getByRole('button', { name: 'Run', exact: true }).boundingBox()]);
   expect(b.x - (a.x + a.width)).toBeLessThan(16);
 });
