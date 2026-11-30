@@ -12,7 +12,6 @@ import { Spotlight } from './Spotlight.jsx';
 import { TipCup } from './TipJar.jsx';
 import { homeIntro } from '../lib/about.js';
 import { SiteShare } from './SiteShare.jsx';
-import { SourceLink } from './SourceLink.jsx';
 import { SearchButton } from './Bar.jsx';
 import { readShared } from '../share.js';
 
@@ -106,7 +105,6 @@ export function App() {
           </div>
           <nav class="bar" aria-label="Controls">
             <span class="copyright">© {new Date().getFullYear()} David Duong</span>
-            <SourceLink />
             <SiteShare />
             <TipCup />
             <SearchButton />

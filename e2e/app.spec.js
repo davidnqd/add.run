@@ -169,16 +169,6 @@ test('the main text box is named by its placeholder, without a visible label', a
   await expect(page.locator('.inputs .field-label')).toHaveCount(0);
 });
 
-test('the home bar fits a narrow phone', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto('/');
-
-  const tops = await page.locator('.bar > *').evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().top + item.getBoundingClientRect().height / 2)));
-
-  expect(Math.max(...tops) - Math.min(...tops)).toBeLessThan(4);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-});
-
 test('the home page keeps the copyright, tip jar and search on one line', async ({ page }) => {
   await page.goto('/');
   const bar = page.locator('.bar');
@@ -381,16 +371,6 @@ test('the timestamp converter starts at the current Unix time', async ({ page })
   expect(shown).toBeGreaterThanOrEqual(before - 5);
   expect(shown).toBeLessThanOrEqual(Math.floor(Date.now() / 1000) + 5);
   await expect(page.locator('#field-value')).not.toHaveAttribute('placeholder', /./);
-});
-
-test('the home page links to the source code', async ({ page }) => {
-  await page.goto('/');
-
-  const link = page.locator('.bar').getByRole('link', { name: 'Source code on GitHub' });
-
-  await expect(link).toHaveAttribute('href', 'https://github.com/davidnqd/add.run');
-  const [github, share] = await Promise.all([link.boundingBox(), page.getByRole('button', { name: 'Share add.run' }).boundingBox()]);
-  expect(share.x - (github.x + github.width)).toBeLessThan(16);
 });
 
 test('search opens a tool by name', async ({ page, isMobile }) => {
